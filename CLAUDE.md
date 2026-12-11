@@ -14,6 +14,14 @@ pnpm check              # svelte-check / tsc
 pnpm build:all
 ```
 
+## Hosting
+
+- **Vercel** (team Jollarian Federation, project `jollex-commonwealth-exchange`, `prj_LkepwfHCQKxHNEpecWOrge5nEqrX`), kept off the self-hosted TrueNAS/Coolify on purpose. Root directory `apps/exchange`, Node 22, framework SvelteKit.
+- Deploy from the repo root: `vercel deploy --prod --scope jollaria` (no Git integration yet).
+- **Private:** Vercel Authentication covers every deployment (`ssoProtection: all`). Visitors must be logged into Vercel with access to the team. Turn it off only when JEX goes public.
+- `svelte.config.js` uses `adapter-vercel` when `VERCEL=1`, otherwise `adapter-node` (the Dockerfile still works as a fallback). Stay on `@sveltejs/adapter-vercel@6`: v7 needs SvelteKit 3.
+- Local `VERCEL=1` builds fail on Windows (symlink EPERM). Let Vercel build.
+
 ## Layout
 
 ```
