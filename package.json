@@ -1,0 +1,16 @@
+{
+  "name": "jollex-commonwealth-exchange",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Jollex Commonwealth Exchange (JEX): shared banking and currency exchange for micronations",
+  "scripts": {
+    "dev:exchange": "pnpm --filter exchange dev",
+    "build:all": "pnpm -r build",
+    "test": "pnpm --filter @jex/core test",
+    "check": "pnpm -r check"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=22.6"
+  }
+}

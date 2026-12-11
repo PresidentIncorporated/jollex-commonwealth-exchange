@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jollex Commonwealth Exchange proposal</title>
+<meta name="claude:search" content="A plain-language proposal from the Jollex Commonwealth Exchange (JEX) inviting micronations to join a shared banking platform and money exchange. It explains how citizens hold, swap and trade foreign currencies, person-to-person deals with escrow, the Commonwealth Unit (CWU) capped at one billion, how prices follow supply and demand in currency pools (with a live calculator), safety rules against inflation, seizure and price pumping, public report cards, upgrades, and who is in charge. Styled as a clean black-and-white prospectus with a mint accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a proposal for micronation leaders, written in plain words a young reader can follow
+   IDEA a prospectus for a clearing house: one hub, many member banks, plain rules
+   PICTURE hub-and-spoke network of member banks around JEX, a citizen's banking app, a live currency jar
+   COLOUR white and black, one mint field (#b8f5d0); night black with mint ink
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT laptop: title over a full-width mint band with the network; sections in two columns; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0c);--ink:light-dark(#0b0c0c,#f2f4f3);--ink2:light-dark(#4a504d,#a9b2ad);--mint:light-dark(#b8f5d0,#123524);--mintink:light-dark(#0b0c0c,#b8f5d0);--line:light-dark(#d9dedb,#2a2f2c);--panel:light-dark(#f5f7f6,#141716);--acc:light-dark(#0a7a45,#7fe8ad);--warn:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+ul{padding-left:1.2em}
+li{margin-bottom:.35em}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:14px;color:var(--ink2)}
+.lede{font-size:20px;max-width:60ch}
+.mint{background:var(--mint);color:var(--mintink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:18px}
+.toc a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Inter,sans-serif;paint-order:stroke;stroke:var(--mint);stroke-width:4px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.card p,.card li{font-size:15px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.words div{border-left:4px solid var(--acc);padding:4px 0 4px 14px}
+.words b{font-family:"Space Grotesk",sans-serif;font-size:18px;display:block}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.steps li::before{counter-increment:s;content:counter(s);font:700 18px "Space Grotesk",sans-serif;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mintink)}
+.steps b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.cap{font:700 clamp(40px,7vw,80px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.phone{max-width:340px;margin:0 auto;border:10px solid var(--ink);border-radius:36px;background:var(--bg);padding:18px 16px 22px;box-shadow:0 0 0 1px var(--line)}
+.phone .bar{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:12px}
+.wal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.wal b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wal span{font-size:12px;color:var(--ink2)}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--mint);color:var(--mintink);font-weight:600;white-space:nowrap}
+.badge.w{background:color-mix(in srgb,var(--warn) 18%,var(--bg));color:var(--warn)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.acts div{text-align:center;font-size:12px;font-weight:600;padding:10px 4px;border-radius:10px;background:var(--ink);color:var(--bg)}
+.deal{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.deal b{white-space:nowrap}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:stretch}
+.ctl label{display:block;font-weight:600;font-size:15px;margin:14px 0 2px}
+.ctl output{float:right;font-variant-numeric:tabular-nums;font-weight:400}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:44px;font:600 15px Inter,sans-serif;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{margin-top:16px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 20px;margin-top:16px}
+.res div span{display:block;font-size:13px;color:var(--ink2)}
+.res div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#cap{font-size:14px;font-weight:600;color:var(--warn);min-height:1.4em;margin:10px 0 0}
+.plot{position:relative;min-height:320px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.plot>svg{position:absolute;inset:0;width:100%;height:100%}
+.plot svg text{stroke:var(--panel)}
+.parts{border:2px solid var(--ink);border-radius:12px;padding:18px;background:var(--bg)}
+.prow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.prow i{display:block;height:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.prow i span{display:block;height:100%;background:var(--acc)}
+.prow b{text-align:right;font-variant-numeric:tabular-nums}
+.score{border:2px solid var(--ink);border-radius:12px;padding:20px;background:var(--bg)}
+.score .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;margin-bottom:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--mint);color:var(--mintink);font-weight:600;font-size:14px}
+.meter{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.meter i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i span{display:block;height:100%;background:var(--acc)}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.org{display:grid;gap:10px}
+.org .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.box b{font-family:"Space Grotesk",sans-serif;display:block;font-size:17px}
+.box span{font-size:14px;color:var(--ink2)}
+.box.dark{background:var(--ink);color:var(--bg)}
+.box.dark span{color:inherit;opacity:.8}
+.arrow{text-align:center;font-size:14px;color:var(--ink2)}
+.split{display:flex;height:44px;border-radius:8px;overflow:hidden;font-size:14px;font-weight:600}
+.split div{display:grid;place-items:center;color:var(--mintink);padding:0 6px;text-align:center}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.g3{grid-template-columns:minmax(0,1fr)}.calc,.g2{grid-template-columns:minmax(0,1fr)}.org .row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left}.lede{font-size:17px}.meter,.prow{grid-template-columns:minmax(0,1fr) 4.5em}.meter i,.prow i{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <p class="note">Proposal draft, December 2026. Every rule here is a suggestion. Founding members will help decide the final version.</p>
+    <h1>A shared bank and money exchange for micronations and their citizens</h1>
+    <p class="lede">The Jollex Commonwealth Exchange (JEX) helps micronations run their own banks, and lets their citizens hold, swap and trade each other's money. Your country stays in charge of its own money. Prices are fair because they follow supply and demand. And strict rules mean no country can cheat the others.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#words">Words to know</a><a href="#citizens">For citizens</a><a href="#offer">For countries</a><a href="#design">Your design</a><a href="#unit">The Commonwealth Unit</a><a href="#rates">Prices</a><a href="#deals">Deals</a><a href="#accounts">Where money is kept</a><a href="#safety">Stopping cheaters</a><a href="#reputation">Report cards</a><a href="#upgrades">Your own tech</a><a href="#charge">Who is in charge</a><a href="#roadmap">Plan</a><a href="#join">Join</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band mint" aria-label="Network diagram">
+  <div class="wrap">
+    <div class="fig" id="net" role="img" aria-label="Diagram: each member country's bank connects to one JEX exchange in the middle. Each currency has one jar at the exchange."><svg></svg></div>
+    <p class="note" style="color:inherit;margin:8px 0 0">Every country connects once, to the middle. JEX has an account at every member's bank. "Nation A" to "Nation E" are made-up examples.</p>
+  </div>
+</section>
+
+<section class="band" id="words">
+  <div class="wrap">
+    <h2>Words to know</h2>
+    <div class="words">
+      <div><b>Central bank</b>The bank that makes a country's money and looks after all the other accounts.</div>
+      <div><b>Currency</b>A country's money, like the Jollar in Jollaria.</div>
+      <div><b>Commonwealth Unit (CWU)</b>A shared "measuring stick" money used only in the middle of swaps. Only 1 billion will ever exist. Citizens never hold it.</div>
+      <div><b>Pool (jar)</b>A jar at the exchange holding one country's money and some CWU. People trade with the jar, and the jar sets the price.</div>
+      <div><b>Wallet</b>A place in your own bank app where you keep another country's money.</div>
+      <div><b>Deal</b>A trade between two people at a price they agree, with JEX holding both sides' money until the swap.</div>
+      <div><b>Bond</b>A safety deposit each country leaves with JEX. If the country cheats, it pays back the people it hurt.</div>
+      <div><b>Hosted or connected</b>Hosted countries use JEX's banking software. Connected countries use their own and plug it in.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="citizens">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <h2>Citizens can hold, swap and trade other countries' money</h2>
+      <p>Everything happens inside each citizen's own bank app. Nobody needs an account at a foreign bank.</p>
+      <ul>
+        <li><b>Swap now:</b> change your money into another country's money in seconds, at the exchange price.</li>
+        <li><b>Wallets:</b> keep other countries' money next to your normal account.</li>
+        <li><b>Deal board:</b> trade with another person at a price you both agree.</li>
+        <li><b>Send abroad:</b> pay someone in another country. They get their own money.</li>
+        <li><b>Trust badges:</b> every currency shows its country's report card level, so you know who you're dealing with.</li>
+      </ul>
+      <p class="note">Prices go up and down. Before your first swap, the app explains that you can get back less than you put in.</p>
+    </div>
+    <div class="phone" role="img" aria-label="Sample banking app screen showing three wallets, swap, deal and send buttons, and the deal board">
+      <div class="bar"><span>Nation A Bank</span><span>Alice's wallets</span></div>
+      <div class="wal"><b>12,400 A-coins</b><span class="badge">Home</span><span>Checking account</span></div>
+      <div class="wal"><b>3,150 B-coins</b><span class="badge">Trusted</span><span>≈ 7,960 A-coins</span></div>
+      <div class="wal"><b>800 C-coins</b><span class="badge w">Probation</span><span>≈ 1,120 A-coins</span></div>
+      <div class="acts"><div>Swap now</div><div>Deal board</div><div>Send abroad</div></div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px">Deal board: B-coins</div>
+      <div class="deal"><span>Sell 4,000 B for 10,000 A</span><b>2% better</b></div>
+      <div class="deal"><span>Sell 1,500 B for 3,800 A</span><b>Same as exchange</b></div>
+      <div class="deal"><span>Buy 2,000 B for 4,900 A</span><b>3% worse</b></div>
+      <p class="note" style="margin:8px 0 0;font-size:12px">Made-up example screen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="offer">
+  <div class="wrap">
+    <h2>What each country gets</h2>
+    <div class="g3">
+      <div class="card"><h3>A central bank, ready to use</h3><ul><li>Make or remove your money, open and freeze accounts, say yes or no to requests</li><li>Alerts when something looks wrong</li><li>A record of everything your staff do, which can never be erased</li><li>Your money's name, symbol and colours</li><li>Set limits for your own citizens, like a monthly foreign swap limit</li></ul></div>
+      <div class="card"><h3>Online banking for your citizens</h3><ul><li>Designed your way: your colours, fonts, logo and words</li><li>Checking, savings and company accounts</li><li>Wallets for other countries' money</li><li>Swap now, the deal board and send abroad</li><li>Statements, history, and a button to report a payment that looks wrong</li></ul></div>
+      <div class="card"><h3>The exchange</h3><ul><li>Prices that move with supply and demand</li><li>A price stays fixed for 60 seconds while you decide</li><li>A public page with every price, its history, and who holds each currency</li><li>One simple connection for countries with their own systems</li></ul></div>
+    </div>
+    <div class="g2" style="margin-top:28px">
+      <div>
+        <h3>Two ways to join</h3>
+        <p>If your country has no banking system yet, use ours (<b>hosted</b>). If you already have one, keep it and plug it in (<b>connected</b>). Jollaria's Jollar Central Bank joins as a connected member, with the same rules and the same connection as everyone else.</p>
+      </div>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th></th><th>Hosted</th><th>Connected</th></tr></thead>
+          <tbody>
+            <tr><td data-l="">Banking software</td><td data-l="Hosted">JEX's, kept running by JEX</td><td data-l="Connected">Your own</td></tr>
+            <tr><td data-l="">Who runs the bank</td><td data-l="Hosted">Your central bank team</td><td data-l="Connected">Your central bank team</td></tr>
+            <tr><td data-l="">Your country's data</td><td data-l="Hosted">Locked away from other countries</td><td data-l="Connected">Stays in your system</td></tr>
+            <tr><td data-l="">Upgrades</td><td data-l="Hosted">Automatic; new features stay off until you switch them on</td><td data-l="Connected">Whenever you want</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="design">
+  <div class="wrap g2">
+    <div>
+      <h2>Make it yours: every country designs its own bank</h2>
+      <p>Hosted countries get a <b>branding studio</b>. Your central bank picks how your citizens' banking app looks, sees a live preview, and publishes it when it's ready. You can change it any time, and go back to an older design with one click.</p>
+      <ul>
+        <li><b>Colours:</b> your main colour, background, panels, text and highlight, plus an optional dark mode.</li>
+        <li><b>Fonts:</b> choose a heading font and a body font from a list.</li>
+        <li><b>Shape and spacing:</b> square, rounded or soft corners; compact or roomy spacing.</li>
+        <li><b>Menu:</b> along the side or across the top.</li>
+        <li><b>Your logo, bank name and tagline.</b></li>
+        <li><b>Your money's look:</b> its symbol, whether it goes before or after the number, and how numbers are written (1,000.50 or 1.000,50).</li>
+        <li><b>Your words:</b> rename menu items, like "Everyday account" instead of "Checking".</li>
+        <li><b>Your own web address</b>, like bank.yourcountry.org.</li>
+      </ul>
+      <p>Connected countries build their own apps, so they can design them any way they like.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>A few things stay the same everywhere</h3>
+        <p>So that citizens can always trust what they see, JEX draws these screens itself, and they look the same in every country:</p>
+        <ul>
+          <li>The "Confirm swap", "Confirm deal" and "Send abroad" screens</li>
+          <li>Price warnings and risk warnings</li>
+          <li>Fees</li>
+          <li>Trust badges and report card levels</li>
+        </ul>
+        <p>The studio also checks your design before it can be published. Text must be easy to read against its background, and designs can't contain hidden code. That way a design can never break the app or trick people.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band mint" id="unit">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <p class="cap">1,000,000,000</p>
+      <p style="font-size:20px;margin:8px 0 0"><b>Commonwealth Units, ever.</b> Not one more.</p>
+    </div>
+    <div>
+      <h2>The Commonwealth Unit: a middle step, not money for spending</h2>
+      <p>When Alice swaps A-coins for B-coins, the exchange goes A → CWU → B. Using one shared middle unit means each country needs just <b>one</b> jar, every country can trade with every other from day one, and no country's money sits at the centre.</p>
+      <ul>
+        <li><b>All 1 billion are made once</b>, on day one, and kept in the Commonwealth Reserve. Nobody can ever make more: not JEX, not Jollaria, not any member.</li>
+        <li><b>They only leave the Reserve</b> to start a new country's jar. That starting amount can never be taken out of the jar.</li>
+        <li><b>Citizens never hold CWU.</b> It never appears in a bank account and can't be swapped for real money.</li>
+        <li><b>Everything is measured in it:</b> prices, limits and report cards, so countries are compared fairly.</li>
+        <li>Units can be split into small pieces (six decimal places), so there will always be enough.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rates">
+  <div class="wrap">
+    <h2>Prices go up and down with supply and demand, all by themselves</h2>
+    <div class="g2">
+      <div>
+        <p>Each country's jar holds two kinds of coins: that country's money and CWU. The price is simple: <b>the CWU in the jar divided by the money in the jar.</b></p>
+        <p>When lots of people <b>sell</b> a currency, the jar fills up with it, so the price goes <b>down</b>. When lots of people <b>buy</b> it, the price goes <b>up</b>. Nobody has to set prices by hand.</p>
+      </div>
+      <div>
+        <p>The jar has one rule: its two piles multiplied together stay the same (x × y = k). The jar can always trade, but a big trade moves the price more than a small one. A bigger jar moves less.</p>
+        <p>Two countries that trade a lot can also open a <b>direct jar</b> between their two currencies. The app always picks the cheapest route: direct jar, the CWU route, or a deal from the deal board.</p>
+      </div>
+    </div>
+    <div class="calc" style="margin-top:12px">
+      <div class="card ctl">
+        <h3>Try a jar</h3>
+        <p class="note">Made-up currency EXC. Starting price 0.002 CWU for each EXC. Fee 0.3%.</p>
+        <div class="seg" role="group" aria-label="Trade direction"><button id="sell" aria-pressed="true">Sell EXC</button><button id="buy" aria-pressed="false">Buy EXC</button></div>
+        <label for="depth">Jar size <output id="depthO"></output></label>
+        <input type="range" id="depth" min="500" max="20000" step="500" value="2000">
+        <label for="size">Trade size <output id="sizeO"></output></label>
+        <input type="range" id="size" min="10000" max="500000" step="10000" value="100000">
+        <label for="paid">Paid-in CWU (put in by real buyers) <output id="paidO"></output></label>
+        <input type="range" id="paid" min="0" max="2000" step="50" value="300">
+        <div class="res">
+          <div><span>You get</span><b class="big" id="get"></b></div>
+          <div><span>New price</span><b id="np"></b></div>
+          <div><span>Price change</span><b id="chg"></b></div>
+          <div><span>Lost to a big trade</span><b id="slip"></b></div>
+        </div>
+        <p id="cap" aria-live="polite"></p>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+      <div class="plot" id="plot" role="img" aria-label="Curve of the jar's two piles, with the trade moving the jar from one point to another"><svg></svg></div>
+    </div>
+    <p class="note" style="margin-top:12px">Fees stay inside the jars, so jars slowly grow and prices get steadier. Try setting paid-in CWU to 0 and selling: you get nothing. That's the first safety rule.</p>
+  </div>
+</section>
+
+<section class="band alt" id="deals">
+  <div class="wrap g2">
+    <div>
+      <h2>Deals: trade with another person, with JEX holding the money</h2>
+      <p>Sometimes two people want to trade at their own price. JEX holds both sides' money in the middle, so nobody can run off without paying.</p>
+      <ul>
+        <li><b>Deal board:</b> public offers anyone can take. The best price is shown first.</li>
+        <li><b>Private deal:</b> an offer sent to one person by account number, like a company paying a supplier at an agreed price.</li>
+        <li><b>Cheaper:</b> deals cost 0.1%, and big deals don't move the jar's price.</li>
+        <li><b>Fair prices only:</b> a deal must be within 15% of the exchange's 7-day average price. That stops people from hiding money transfers with silly prices.</li>
+        <li><b>Real money only:</b> posting an offer holds your money straight away, so you can only offer what you have.</li>
+      </ul>
+      <p class="note">Only deals made through JEX are protected. "Pay me first and I'll send it later" deals outside the app are not.</p>
+    </div>
+    <div>
+      <p class="note">Example: Alice (Nation A) wants B-coins. Bob (Nation B) wants A-coins.</p>
+      <ol class="steps">
+        <li><div><b>Offer</b>Alice posts: "I'll give 10,000 A for 4,000 B."</div></li>
+        <li><div><b>Accept</b>Bob says yes.</div></li>
+        <li><div><b>Both pay in</b>Alice's 10,000 A goes into JEX's account at Nation A's bank. Bob's 4,000 B goes into JEX's account at Nation B's bank. Both are held.</div></li>
+        <li><div><b>Check</b>JEX makes sure both payments really arrived.</div></li>
+        <li><div><b>Swap at the same moment</b>Alice gets 4,000 B in her wallet. Bob gets 10,000 A in his.</div></li>
+        <li><div><b>Or refund</b>If one side doesn't pay within an hour, the other gets everything back.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="accounts">
+  <div class="wrap g2">
+    <div>
+      <h2>JEX has one account at every member's bank</h2>
+      <p>This is what makes the whole system work. JEX's account at Nation B's bank holds only B-coins. JEX's own records split it into parts, so it always knows whose money is whose.</p>
+      <ul>
+        <li><b>JEX never creates money.</b> It only moves money between its own accounts.</li>
+        <li><b>Every few minutes,</b> each bank reports JEX's balance, and JEX checks it against its own records.</li>
+        <li><b>Every day,</b> JEX publishes proof that what it holds matches what it owes, for every currency.</li>
+        <li><b>A country can only take its own money.</b> Nation B can't touch A-coins or C-coins. Those are kept at other countries' banks.</li>
+      </ul>
+    </div>
+    <div class="parts" aria-label="Example: JEX's account at Nation B's bank, split into parts">
+      <h3>JEX's account at Nation B's bank</h3>
+      <div id="parts"></div>
+      <p class="note" style="margin:10px 0 0">Must equal Nation B's statement, checked every few minutes. Made-up numbers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="safety">
+  <div class="wrap">
+    <h2>Stopping countries from cheating</h2>
+    <p>A country controls its own money and its own bank, so it could try to cheat in three ways. The rules below block all three. <b>The promise in our rules: the most any country could ever take from others is less than the bond it already left with us, and that bond pays the victims back.</b></p>
+    <div class="g3" style="margin-top:20px">
+      <div class="card"><h3>Trick 1: print money and dump it</h3><p>Print a billion new coins, sell them into the jar, and take out the CWU.</p><ul><li><b>Starting CWU can't leave.</b> Sellers only get CWU that real buyers put in. Dumping on day one gets nothing.</li><li><b>Bond limit:</b> a jar can never hold more paid-in CWU than the country's bond.</li><li><b>Slow taps:</b> only about 10% can come out each day. Big withdrawals wait 24 hours.</li><li><b>Honest money reports</b> every day. Big new batches must be announced first.</li></ul></div>
+      <div class="card"><h3>Trick 2: use government power to take JEX's money</h3><p>Freeze, seize or tax JEX's account, block payments, or ignore balance checks.</p><ul><li>JEX spots it within minutes. The country is <b>flagged and its trading suspended</b> straight away.</li><li>It only gets its own money, which it could print anyway.</li><li>Its bond is kept at <b>other</b> countries' banks, out of its reach, and pays the victims.</li><li>Every member must pass a law at home protecting JEX's account.</li></ul></div>
+      <div class="card"><h3>Trick 3: pump the price</h3><p>Secretly buy its own money to push the price up, tempt others to buy, then dump.</p><ul><li><b>Brakes both ways:</b> a jump of more than 20% in a day pauses buying.</li><li>Important things use the <b>7-day average price</b>, not today's.</li><li>Central banks may only trade from a <b>labelled public account</b>. Hidden trading breaks the rules.</li><li>Fake back-and-forth trading is detected and doesn't count.</li></ul></div>
+    </div>
+    <div class="g2" style="margin-top:28px">
+      <div>
+        <h3>What happens when a country is flagged</h3>
+        <ol class="steps">
+          <li><div><b>Suspended at once</b>Its jar stops paying out, its citizens can't swap or send abroad, open deals in its money are cancelled and refunded, and its currency shows a warning.</div></li>
+          <li><div><b>On the public record</b>The incident goes on its report card forever.</div></li>
+          <li><div><b>Council review within 72 hours</b>The country can explain. Honest mistakes, like a bank outage, are lifted.</div></li>
+          <li><div><b>If it was on purpose</b>The bond is used to pay victims back, and the Assembly votes on removing the country.</div></li>
+          <li><div><b>Coming back</b>Return everything taken, refill the bond, and start again at Probation.</div></li>
+        </ol>
+      </div>
+      <div class="scroll">
+        <h3>The same promise from Jollaria</h3>
+        <p>Members' bonds and their citizens' wallets are looked after by JEX, which is registered in Jollaria. So Jollaria makes the same promise everyone else does: <b>Jollarian courts and government can never seize JEX's member funds.</b> Bonds are spread across several members' banks, not kept mostly in Jollaria.</p>
+        <table class="stack">
+          <thead><tr><th>If a cheater tries this</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Trick">Dumps printed money on day one</td><td data-l="Result">Gets nothing</td></tr>
+            <tr><td data-l="Trick">Waits for buyers, then dumps</td><td data-l="Result">A little each day at most; brakes pause it within hours; bond pays victims</td></tr>
+            <tr><td data-l="Trick">Seizes JEX's account</td><td data-l="Result">Gets only its own money; suspended at once; loses its bond</td></tr>
+            <tr><td data-l="Trick">Pumps the price</td><td data-l="Result">Buying pauses; averages barely move; rules broken</td></tr>
+            <tr><td data-l="Trick">Empties other countries' jars</td><td data-l="Result">Impossible; other jars are never touched</td></tr>
+            <tr><td data-l="Trick">Swaps for real dollars</td><td data-l="Result">Not allowed for any member money</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">Bonds are paid in other members' money, never the country's own. New countries start with a small trust allowance in place of a bond, which grows with a good record.</p>
+  </div>
+</section>
+
+<section class="band" id="reputation">
+  <div class="wrap g2">
+    <div>
+      <h2>Every country gets a public report card</h2>
+      <p>Anyone can see how each member behaves. Most of the score comes from things JEX measures itself, so it can't be faked:</p>
+      <ul>
+        <li><b>On time:</b> how often payments and deals finish when they should</li>
+        <li><b>Steady prices:</b> how much the currency's price jumps around</li>
+        <li><b>Honest reports:</b> whether money reports and balances match what we see</li>
+        <li><b>Safety deposit:</b> whether the bond covers what others hold</li>
+        <li><b>Problems:</b> brakes, suspensions and complaints that turned out to be true</li>
+        <li><b>Helpfulness:</b> how fast the country answers problems</li>
+      </ul>
+      <p>Each currency's page also shows who holds it, like "62% held abroad is owned by 3 accounts", and every trade by its central bank.</p>
+      <p><b>Nothing is ever erased.</b> Every problem gets a number, a date, the decision, and the country's side of the story. JEX publishes a daily fingerprint of the record so anyone can prove it was never secretly changed.</p>
+    </div>
+    <div>
+      <div class="score" aria-label="Sample report card">
+        <div class="top"><h3 style="margin:0">Nation A</h3><span class="pill">Member level</span></div>
+        <div id="meters"></div>
+        <p class="note" style="margin:12px 0 0">Problems on record: 1 (a price brake in March, cleared after 6 hours). Member for 7 months. Made-up example.</p>
+      </div>
+      <h3 style="margin-top:24px">A better score unlocks more</h3>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Level</th><th>How you get there</th><th>Daily limit</th><th>Trust allowance</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Level">Probation</td><td data-l="How">Just joined</td><td data-l="Daily limit">2%</td><td data-l="Allowance">100 CWU</td></tr>
+            <tr><td data-l="Level">Member</td><td data-l="How">3 months, no serious problems</td><td data-l="Daily limit">10%</td><td data-l="Allowance">500 CWU</td></tr>
+            <tr><td data-l="Level">Trusted</td><td data-l="How">12 months, high score, full bond</td><td data-l="Daily limit">20%</td><td data-l="Allowance">2,000 CWU</td></tr>
+            <tr><td data-l="Level">Suspended</td><td data-l="How">Flagged for a serious problem</td><td data-l="Daily limit">Paused</td><td data-l="Allowance">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap g3">
+    <div class="card"><h3>Complaints</h3><p>Any central bank can complain about another. The other country gets 7 days to answer, then the Disputes Panel decides. True complaints lower the score and may be paid from the bond. Countries that keep making false complaints lose points too.</p></div>
+    <div class="card"><h3>Checking new members</h3><p>A new country needs a real website, a working government, citizens, and at least 3 to 6 months of history. An existing member must vouch for it, and loses points if the new country cheats. Hidden links between countries mean removal. Each country checks its own citizens' identities, and limits follow the person, not the account.</p></div>
+    <div class="card"><h3>Fair for everyone</h3><p>The scoring rules are public, and every score shows how it was worked out. Jollaria gets a report card exactly like everyone else's. Scoring rules only change with notice and a Council vote, and never backwards.</p></div>
+  </div>
+</section>
+
+<section class="band alt" id="upgrades">
+  <div class="wrap g2">
+    <div>
+      <h2>Use any technology you like, and never be forced to upgrade</h2>
+      <p>Countries only agree on one small thing: the <b>JEX language</b>, a short list of messages banks send each other. Everything inside your bank is yours to build however you want.</p>
+      <p>The first version has about eight messages: ask a price, swap, send money, check a payment, check an address, offer or accept a deal, send the daily money and wallet report, and get notified when something happens.</p>
+      <ul>
+        <li><b>Adding never breaks anything.</b> Old systems ignore what they don't understand.</li>
+        <li><b>Big changes get a new version</b> (v1, v2…). Old versions keep working for at least 12 months, and the exchange translates between them.</li>
+        <li><b>Each bank lists what it can do.</b> Fancy features only work between banks that both have them.</li>
+        <li><b>A practice network</b> with pretend money, and a test kit to check your system before you go live.</li>
+      </ul>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>If a bank does this</th><th>Who has to upgrade?</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Change">Adds new screens or features for its own citizens</td><td data-l="Upgrade">Nobody</td></tr>
+          <tr><td data-l="Change">Rebuilds its own database or software</td><td data-l="Upgrade">Nobody</td></tr>
+          <tr><td data-l="Change">Adds an optional extra to the JEX language</td><td data-l="Upgrade">Nobody; others join in when they want</td></tr>
+          <tr><td data-l="Change">A new version of the JEX language</td><td data-l="Upgrade">Everyone, slowly, with at least 12 months and the exchange translating in between</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="charge">
+  <div class="wrap">
+    <h2>Who is in charge: the members make the rules, JEX does the work</h2>
+    <p>The Jollex Commonwealth Exchange is a private company registered in Jollaria. It is not for sale to the public. To be fair to every country, the job is split in two: the <b>member countries</b> make the rules, and the <b>JEX company</b> runs the computers and follows those rules.</p>
+    <div class="g2" style="margin-top:20px">
+      <div class="org" role="img" aria-label="Chart: the Charter at the top; below it the Assembly, the Council and the Disputes Panel; then the Risk and Admissions Committee; then the JEX company that runs the exchange.">
+        <div class="box dark"><b>The Charter</b><span>The rulebook every member signs</span></div>
+        <div class="arrow">↓</div>
+        <div class="row">
+          <div class="box"><b>Assembly</b><span>Every member country, one central bank each</span></div>
+          <div class="box"><b>Council</b><span>7 seats that watch over the exchange</span></div>
+          <div class="box"><b>Disputes Panel</b><span>3 fair judges from uninvolved countries</span></div>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="box"><b>Risk & Admissions Committee</b><span>Checks new members, sets bonds, handles problems</span></div>
+        <div class="arrow">↓ follows the rules</div>
+        <div class="box dark"><b>JEX company</b><span>Runs the exchange and the banking software</span></div>
+      </div>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Decision</th><th>Who decides</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Decision">Daily running, fixing bugs</td><td data-l="Who">JEX company</td></tr>
+            <tr><td data-l="Decision">Automatic brakes and suspensions</td><td data-l="Who">The rules themselves; the Council confirms within 72 hours or they lift</td></tr>
+            <tr><td data-l="Decision">Report card levels, bond sizes</td><td data-l="Who">Risk & Admissions Committee (can be appealed)</td></tr>
+            <tr><td data-l="Decision">Limits, fees, new versions of the JEX language, new members</td><td data-l="Who">Council, by majority</td></tr>
+            <tr><td data-l="Decision">Changing the Charter, removing a member, using a big bond</td><td data-l="Who">Assembly, 2 out of 3 votes</td></tr>
+            <tr><td data-l="Decision">Fights between countries</td><td data-l="Who">Disputes Panel; final and public</td></tr>
+            <tr><td data-l="Decision">Making more Commonwealth Units</td><td data-l="Who">Nobody. The limit of 1 billion can't be changed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="g3" style="margin-top:24px">
+      <div class="card"><h3>The Council's 7 seats</h3><ul><li>1 founder seat for Jollaria</li><li>5 seats elected by the Assembly each year</li><li>1 seat for the JEX company, which can speak but not vote</li></ul><p>Jollaria has one vote out of six, so it can never win a vote alone.</p></div>
+      <div class="card"><h3>Promises to every member</h3><ul><li>A country in a dispute can't vote on it, Jollaria included</li><li>Jollar Central Bank staff can't work for JEX, and JEX staff can't look into a member's data unless a public rule allows it; every look is recorded</li><li>Jollaria's founder veto on Charter changes ends after 2 years</li><li>Fights between countries never go to Jollarian courts</li><li>Any member can leave with 30 days' notice and get its bond back</li><li>Members can read the software's code</li></ul></div>
+      <div class="card"><h3>Where the fees go</h3><p>Swaps cost 0.3% and deals 0.1%, plus small payment fees and a monthly fee for hosted banks. Each central bank may add a small fee of its own. The Assembly sets the split each year, for example:</p>
+        <div class="split" aria-label="Fee split: 50% running JEX, 30% insurance fund, 20% back to members"><div style="flex:50;background:var(--mint)">50% running JEX</div><div style="flex:30;background:color-mix(in srgb,var(--mint) 60%,var(--acc))">30% insurance</div><div style="flex:20;background:color-mix(in srgb,var(--mint) 30%,var(--acc))">20% members</div></div>
+        <p style="margin-top:10px">The insurance fund pays people back if a bond isn't enough. JEX publishes its accounts every 3 months.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="roadmap">
+  <div class="wrap">
+    <h2>The plan, in five steps</h2>
+    <ol class="steps" style="max-width:820px">
+      <li><div><b>Write the rules together</b>Founding members agree on the Charter, fees, limits, bonds and each currency's starting price in CWU.</div></li>
+      <li><div><b>Test the exchange</b>Central banks trade through the jars with Jollaria and the first partner countries, on the practice network first.</div></li>
+      <li><div><b>Citizens join in</b>Wallets, swap now, send abroad and the deal board open to citizens of every member.</div></li>
+      <li><div><b>Hosted banks</b>The first countries without a banking system go live on JEX's software.</div></li>
+      <li><div><b>Later</b>Direct jars between close partners, foreign companies on the Jollarian stock exchange, payment tools for shops, and loans.</div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band mint" id="join">
+  <div class="wrap g2">
+    <div>
+      <h2>Be a founding member</h2>
+      <p>We are looking for a small group of founding countries. Founders help write the Charter that every later member follows, and get the first chance at the Council's elected seats.</p>
+    </div>
+    <div>
+      <h3>To join, tell us</h3>
+      <ul style="margin:0">
+        <li>Your country's name and currency</li>
+        <li>Hosted (use our software) or connected (plug in your own)</li>
+        <li>About how many citizens would use it</li>
+        <li>Which rules in this proposal you would change</li>
+      </ul>
+      <p style="margin-top:1em">Reply to the JEX representative who sent you this proposal.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sig=n=>Number(n.toPrecision(3)).toLocaleString('en-US',{maximumSignificantDigits:3});
+
+const scores=[['On time',97],['Steady prices',82],['Honest reports',100],['Safety deposit',75],['Few problems',90],['Helpfulness',88]];
+$('meters').innerHTML=scores.map(([k,v])=>`<div class="meter"><span>${k}</span><i><span style="width:${v}%"></span></i><b>${v}</b></div>`).join('')+'<div class="meter" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Overall score</span><i><span style="width:89%"></span></i><b>89</b></div>';
+
+const parts=[['B-coin jar',30000],['Deals on hold',4000],["Nation A citizens' wallets",12000],["Nation C citizens' wallets",3000],['Fees collected',1000]];
+const tot=parts.reduce((a,p)=>a+p[1],0);
+$('parts').innerHTML=parts.map(([k,v])=>`<div class="prow"><span>${k}</span><i><span style="width:${v/30000*100}%"></span></i><b>${fmt(v)}</b></div>`).join('')+`<div class="prow" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Total B-coins</span><i style="background:none"></i><b>${fmt(tot)}</b></div>`;
+
+const net=$('net'),ns=net.querySelector('svg');
+const nodes=['Jollaria','Nation A','Nation B','Nation C','Nation D','Nation E'];
+const drawNet=()=>{
+  const W=net.clientWidth,H=net.clientHeight,cx=W/2,cy=H/2,small=W<520;
+  const rx=Math.min(W/2-(small?60:110),360),ry=H/2-48,hr=small?44:58;
+  let s='';
+  const pts=nodes.map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/nodes.length;return{n,x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
+  pts.forEach(p=>{const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy);s+=`<line x1="${cx+dx/d*hr}" y1="${cy+dy/d*hr}" x2="${p.x-dx/d*30}" y2="${p.y-dy/d*30}" stroke="currentColor" stroke-width="2"/>`;
+    s+=`<circle cx="${cx+dx*.55}" cy="${cy+dy*.55}" r="9" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="${hr}" fill="currentColor"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="var(--mint)" style="stroke:none;font:700 ${small?18:22}px 'Space Grotesk',sans-serif">JEX</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="var(--mint)" style="stroke:none;font-size:12px">Exchange</text>`;
+  pts.forEach(p=>{s+=`<rect x="${p.x-28}" y="${p.y-20}" width="56" height="40" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="currentColor" style="stroke:none;font:700 13px 'Space Grotesk',sans-serif">Bank</text>`;
+    s+=`<text x="${p.x}" y="${p.y>=cy?p.y+40:p.y-30}" text-anchor="middle" fill="currentColor">${p.n}</text>`});
+  if(!small){const a=-Math.PI/2+2*Math.PI/6;s+=`<text x="${cx+rx*.55*Math.cos(a)+16}" y="${cy+ry*.55*Math.sin(a)+4}" fill="currentColor" style="font-size:13px">one jar per currency</text>`}
+  ns.innerHTML=s;
+};
+const ro1=new ResizeObserver(drawNet);ro1.observe(net);
+
+const P0=0.002,FEE=0.003;let dir='sell';
+const st={depth:2000,size:100000,paid:300};
+const plot=$('plot'),ps=plot.querySelector('svg');
+let cur=null;
+const calc=()=>{
+  const y=st.depth,x=y/P0,N=st.size;let nx,ny,got,unit,capped=false;
+  if(dir==='sell'){const d=N*(1-FEE),full=y*d/(x+d),lim=Math.min(st.paid,y);got=full;if(full>lim){got=lim;capped=true}nx=x+N*(got/full||0);ny=y-got;unit='CWU'}
+  else{const spend=N*P0,d=spend*(1-FEE);got=x*d/(y+d);ny=y+spend;nx=x-got;unit='EXC'}
+  const np=ny/nx,chg=(np/P0-1)*100,slip=(1-got/(dir==='sell'?N*P0:N))*100;
+  $('depthO').textContent=fmt(y)+' CWU + '+fmt(x)+' EXC';
+  $('sizeO').textContent=dir==='sell'?'sell '+fmt(N)+' EXC':'spend '+fmt(N*P0)+' CWU';
+  $('paidO').textContent=fmt(st.paid)+' CWU';
+  $('get').textContent=(unit==='CWU'?fmt(got,2):fmt(got))+' '+unit;
+  $('np').textContent=sig(np)+' CWU per EXC';
+  $('chg').textContent=(chg>0?'+':'')+chg.toFixed(1)+'%';
+  $('slip').textContent=Math.max(0,slip).toFixed(1)+'%';
+  $('cap').textContent=capped?(st.paid===0?'Stopped: no real buyers have put CWU in, so a seller gets nothing.':'Limited: a seller can only take out the '+fmt(st.paid)+' CWU real buyers put in.'):'';
+  cur={x,y,nx,ny};drawPlot();
+};
+const drawPlot=()=>{
+  if(!cur)return;const W=plot.clientWidth,H=plot.clientHeight,m={l:W<520?44:64,r:20,t:24,b:44};
+  const k=cur.x*cur.y,xmax=Math.max(cur.x,cur.nx)*1.3,xmin=Math.min(cur.x,cur.nx)*.6;
+  const ymax=k/xmin,X=v=>m.l+(v-xmin)/(xmax-xmin)*(W-m.l-m.r),Y=v=>m.t+(1-v/ymax)*(H-m.t-m.b);
+  let d='';for(let i=0;i<=80;i++){const v=xmin+(xmax-xmin)*i/80;d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(k/v).toFixed(1)}
+  let s=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="var(--line)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}" stroke="var(--line)"/>`;
+  s+=`<path d="${d}" fill="none" stroke="var(--ink2)" stroke-width="2"/>`;
+  s+=`<line x1="${X(cur.x)}" y1="${Y(cur.y)}" x2="${X(cur.nx)}" y2="${Y(cur.ny)}" stroke="var(--acc)" stroke-width="3"/>`;
+  s+=`<circle cx="${X(cur.x)}" cy="${Y(cur.y)}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X(cur.nx)}" cy="${Y(cur.ny)}" r="7" fill="var(--acc)"/>`;
+  const up=cur.ny>cur.y,lx=(v,y,t,dy)=>`<text x="${X(v)+12}" y="${Y(y)+dy}" fill="var(--ink)">${t}</text>`;
+  s+=lx(cur.x,cur.y,'Before',up?18:-10)+lx(cur.nx,cur.ny,'After',up?-10:18);
+  s+=`<text x="${W-m.r}" y="${H-12}" text-anchor="end" fill="var(--ink2)">EXC in the jar →</text>`;
+  s+=`<text x="${m.l-8}" y="${m.t-8}" fill="var(--ink2)">CWU in the jar</text>`;
+  s+=`<text x="${W-m.r}" y="${m.t+14}" text-anchor="end" fill="var(--ink2)">x × y stays the same</text>`;
+  ps.innerHTML=s;
+};
+const ro2=new ResizeObserver(drawPlot);ro2.observe(plot);
+const setDir=v=>{dir=v;$('sell').setAttribute('aria-pressed',v==='sell');$('buy').setAttribute('aria-pressed',v==='buy');calc()};
+$('sell').addEventListener('click',()=>setDir('sell'));
+$('buy').addEventListener('click',()=>setDir('buy'));
+for(const k of ['depth','size','paid'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;calc()});
+$('reset').addEventListener('click',()=>{Object.assign(st,{depth:2000,size:100000,paid:300});$('depth').value=2000;$('size').value=100000;$('paid').value=300;setDir('sell')});
+calc();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# CLAUDE.md: Jollex Commonwealth Exchange (JEX)
+
+Shared banking and currency exchange for micronations and their citizens. JEX is a private Jollarian company. It is **not** part of the Jollarian government system: never put JEX data in the Jollarian Federation Supabase project, and never give Jollaria's apps special access. The Jollar Central Bank (JCB) joins as an ordinary "connected" member through the public API.
+
+The plain-language proposal for other micronations is `docs/proposal.html`, also published as a private claude.ai artifact (slug `4c9d485b-eec8-4313-8a25-cd2e600404b1`).
+
+## Commands
+
+```bash
+pnpm install
+pnpm test               # @jex/core unit tests (node --test, Node >= 22.6 runs .ts directly)
+pnpm dev:exchange       # http://localhost:5180  (/theme-preview = branding studio)
+pnpm check              # svelte-check / tsc
+pnpm build:all
+```
+
+## Layout
+
+```
+packages/core/   @jex/core: pure TypeScript, no I/O. Pool maths, account addresses, nation themes.
+apps/exchange/   SvelteKit 2 / Svelte 5 (adapter-node). Public exchange site + branding studio.
+supabase/migrations/  Postgres schema (ledger, pools, incidents, branding).
+docs/proposal.html    The proposal page.
+```
+
+`@jex/core` exports `.ts` source. Apps must list it in **devDependencies** so Vite bundles it (SvelteKit leaves `dependencies` external at runtime, and Node would then have to load `.ts` from node_modules).
+
+## Core rules (decided)
+
+- **Commonwealth Unit (CWU):** the trading-only middle unit. **Exactly 1,000,000,000 ever.** Created once by the genesis entry into the Commonwealth Reserve; the genesis account is locked and a second one can't be created. Citizens never hold CWU; it can't be exchanged for real money. 6 decimals (micro-units in bigint).
+- **Pools:** one constant-product pool per member currency against CWU (x·y=k), fee 30 bps kept in the pool. Hybrid: direct pair pools and person-to-person deals (escrowed by JEX) may exist too; the router picks the cheapest route.
+- **Safety rule 1:** a pool's `starting_cwu` can never be paid out. Sellers can only take CWU that buyers paid in (`pool_withdrawable_cwu`). `sellCurrency` in `@jex/core` caps payouts the same way. SQL and TS must give identical numbers.
+- **Bond:** each member's bond is held in other members' currencies, outside its own jurisdiction. Paid-in CWU in a pool may not exceed the bond.
+- **Government seizure rule:** if JEX detects a member using government power to take money from JEX (freezing, seizing or taxing JEX's account, blocking or reversing payments, ignoring balance checks), the nation is flagged and its trading is suspended at once. The Council reviews within 72 hours.
+- **JEX holds one real account at every member's bank.** Internally it is split into sub-accounts (`pool`, `escrow`, `custody` per nation, `fees`, `bond`, …) against one `member_bank` contra account, whose negated balance must equal the bank's statement.
+- **Report cards:** `incidents` is append-only; appeals are new rows with `supersedes`.
+- **Nation branding:** themes are validated JSON (`NationTheme`: palette, allowed fonts, radius, density, layout, labels, locale, symbol). Nations never supply raw CSS, HTML or JS. Text contrast is checked (WCAG 4.5:1). Safety screens (swap/deal confirmations, warnings, fees, trust badges) are locked and not themable. Every published theme is kept in `nation_branding_history`.
+
+## Database rules
+
+- Double-entry: every journal balances to zero **per currency** (deferred constraint trigger). Postings, journal entries and incidents are append-only. Account balances change only through postings (`_guard_account_update`); no overdrafts unless `allow_negative`.
+- Amounts are bigint minor units. Watch integer literals in SQL: `1000000000 * 1000000` overflows int4. Cast first (`1000000000::bigint * 1000000`).
+- RLS is on everywhere with no policies yet. Clients get access only through SECURITY DEFINER functions (to be written).
+- Migrations were tested against PGlite (Postgres in WASM, `@electric-sql/pglite`). That's a quick way to run them without Docker, which isn't installed on this laptop.
+
+## Not built yet
+
+Supabase project + RPCs (swap, deal escrow, transfers, balance reconciliation, suspension), the JEX protocol API, central bank console, hosted citizen bank app, auth, the JCB connector in the jollarian-federation repo.
