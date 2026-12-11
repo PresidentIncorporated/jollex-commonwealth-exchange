@@ -32,7 +32,7 @@ The website reads only `exchange_public_snapshot()` (read-only, granted to anon)
 
 ```
 packages/core/   @jex/core: pure TypeScript, no I/O. Pool maths, tier trading limits, account addresses, nation themes.
-apps/exchange/   SvelteKit 2 / Svelte 5. Public site with tabs: Overview, Markets, Members, Reserve, Rules, Join, Branding studio.
+apps/exchange/   SvelteKit 2 / Svelte 5. Public site with tabs (routes/(site)/): Overview, Markets, Members, Reserve, Rules, Join, Branding studio. Hosted banks in routes/bank/[nation]/.
                  Light theme from the proposal lives in src/app.css. /proposal.html is copied from docs/ at dev/build time.
 supabase/migrations/  Postgres schema (ledger, pools, incidents, branding).
 docs/proposal.html    The proposal page.
@@ -59,6 +59,21 @@ docs/proposal.html    The proposal page.
 - RLS is on everywhere with no policies yet. Clients get access only through SECURITY DEFINER functions (to be written).
 - Migrations were tested against PGlite (Postgres in WASM, `@electric-sql/pglite`). That's a quick way to run them without Docker, which isn't installed on this laptop.
 
+## Hosted banks (`/bank/<code>`)
+
+Nations with `membership = 'hosted'` get a full bank on JEX: a citizen site plus a central bank console. It's ported from the standalone features of the Jollarian bank and the JCB console. Features that depend on other government systems (JCC companies/shares, Government Banking, state holdings) are left out.
+
+- **Data:** schema `bank` (not exposed by the Data API, RLS with no policies): `staff`, `customers`, `accounts`, `transfers` (append-only), `actions` (audit, append-only). Migration `20261211000400_hosted_bank.sql`. Balances change only by inserting a transfer. A trigger locks both accounts and refuses overdrafts. Only the `issuance` account may go negative, and money supply = −issuance balance. Mint/burn is governor only.
+- **Access:** only through SECURITY DEFINER RPCs that take the nation code: `bank_*` for customers (`bank_site` is anon) and `cb_*` for staff (roles governor > officer > viewer). `jex_setup_hosted_bank(code, governor_email)` is for `jex_admins` only.
+- **Separation between nations:** one Supabase Auth user can be a customer or staff at many nations, but every record is keyed by (nation, user). Signing up at one bank creates nothing at another, so a session there shows only that nation's application form. The site uses a per-nation cookie (`jex-bank-<code>`, path `/bank/<code>`, httpOnly), so being signed in at one bank does not sign you in at another. Every RPC re-checks nation membership. Staff can't decide their own application.
+- **Signup:** at the nation's bank (email + password), then an application that the central bank approves. There's no citizenship step. Approving opens a checking account.
+- **Theme:** one `nation_branding` theme drives both the customer site and the console (`themeToCss(theme, '.bank')`). Governors publish it from Console → Branding. The send-money safety screen (`.safety`) is fixed styling.
+- **Addresses:** `CC-CB-##########-KK`, with the same mod 97-10 check digits as `@jex/core` `address.ts`.
+- **Sandbox:** nations with `is_sandbox = true` are hidden from the public snapshot and show a banner. XA Aurelia (AUR, 2 dp) and XB Borealis (BOR, 0 dp, own theme) exist for testing. Test logins are in `.env.sandbox.local` (gitignored, never commit).
+- **Supabase Auth setup needed for real users:** custom SMTP (the built-in mailer only sends to team members) and redirect URLs for `/bank/*/auth/confirm` on the production domain.
+
+Phase 2 (not built): cards, extra account applications, close requests, transaction flags, business banking, notifications, password reset, custom domains per nation.
+
 ## Not built yet
 
-RPCs (swap, deal escrow, transfers, balance reconciliation, suspension), the JEX protocol API, central bank console, hosted citizen bank app, auth, the JCB connector in the jollarian-federation repo.
+Exchange RPCs (swap, deal escrow, balance reconciliation, suspension), the JEX protocol API, the JCB connector in the jollarian-federation repo.

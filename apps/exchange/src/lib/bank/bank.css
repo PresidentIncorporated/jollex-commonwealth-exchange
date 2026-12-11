@@ -1,0 +1,286 @@
+/* Hosted bank + central bank console. Every colour, font and corner comes from the
+   nation's theme (--n-* variables from themeToCss), so both look the same. */
+.bank {
+	--gap: calc(16px * var(--n-density, 1));
+	--line: color-mix(in srgb, var(--n-ink) 14%, var(--n-bg));
+	--muted: color-mix(in srgb, var(--n-ink) 62%, var(--n-bg));
+	--good: #0a7a45;
+	--bad: #b42318;
+	min-height: 100vh;
+	background: var(--n-bg);
+	color: var(--n-ink);
+	font: 16px/1.55 var(--n-font-body);
+}
+.bank * {
+	box-sizing: border-box;
+	min-width: 0;
+}
+.bank h1,
+.bank h2,
+.bank h3 {
+	font-family: var(--n-font-heading);
+	line-height: 1.15;
+	margin: 0 0 0.5em;
+	letter-spacing: -0.01em;
+}
+.bank h1 {
+	font-size: clamp(26px, 3.4vw, 34px);
+}
+.bank h2 {
+	font-size: 21px;
+}
+.bank h3 {
+	font-size: 17px;
+}
+.bank p {
+	margin: 0 0 1em;
+	max-width: 70ch;
+}
+.bank a {
+	color: var(--n-accent);
+	text-underline-offset: 3px;
+}
+.bank .muted {
+	color: var(--muted);
+	font-size: 14px;
+}
+.bank .panel {
+	background: var(--n-surface);
+	border-radius: var(--n-radius);
+	padding: calc(var(--gap) * 1.25);
+	margin-bottom: var(--gap);
+}
+.bank .panel.plain {
+	background: var(--n-bg);
+	border: 1px solid var(--line);
+}
+.bank .grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: var(--gap);
+	margin-bottom: var(--gap);
+}
+.bank .tile {
+	background: var(--n-surface);
+	border-radius: var(--n-radius);
+	padding: var(--gap);
+	color: inherit;
+	text-decoration: none;
+	display: block;
+}
+a.tile:hover {
+	outline: 2px solid var(--n-accent);
+}
+.bank .tile span {
+	display: block;
+	font-size: 14px;
+	color: var(--muted);
+}
+.bank .tile b {
+	display: block;
+	font: 700 24px/1.2 var(--n-font-heading);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.bank .tile small {
+	font-size: 13px;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.bank .btn,
+.bank button.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 42px;
+	padding: 0 16px;
+	border-radius: var(--n-radius);
+	border: 1px solid var(--n-primary);
+	background: var(--n-primary);
+	color: var(--n-on-primary);
+	font: 600 15px var(--n-font-body);
+	text-decoration: none;
+	cursor: pointer;
+}
+.bank .btn.ghost {
+	background: transparent;
+	color: var(--n-ink);
+	border-color: var(--line);
+}
+.bank .btn.danger {
+	background: var(--bad);
+	border-color: var(--bad);
+	color: #fff;
+}
+.bank .btn.small {
+	min-height: 32px;
+	padding: 0 10px;
+	font-size: 13px;
+}
+.bank .btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.bank label {
+	display: block;
+	font-weight: 600;
+	font-size: 14px;
+	margin: 12px 0 4px;
+}
+.bank input:not([type='checkbox']):not([type='radio']):not([type='color']),
+.bank select,
+.bank textarea {
+	width: 100%;
+	min-height: 42px;
+	padding: 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--n-radius);
+	background: var(--n-bg);
+	color: var(--n-ink);
+	font: 15px var(--n-font-body);
+}
+.bank textarea {
+	min-height: 80px;
+}
+.bank form.inline {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	align-items: end;
+}
+.bank form.inline > * {
+	flex: 1 1 160px;
+}
+.bank form.inline > button {
+	flex: 0 0 auto;
+}
+.bank :focus-visible {
+	outline: 3px solid var(--n-accent);
+	outline-offset: 2px;
+}
+.bank table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+.bank th,
+.bank td {
+	text-align: left;
+	padding: 10px 8px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: top;
+}
+.bank th {
+	font-family: var(--n-font-heading);
+	font-size: 13px;
+	color: var(--muted);
+}
+.bank td.n,
+.bank th.n {
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.bank .scroll {
+	overflow-x: auto;
+}
+.bank .in {
+	color: var(--good);
+}
+.bank .chip {
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 1px 8px;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--n-accent) 14%, var(--n-bg));
+	color: var(--n-ink);
+	white-space: nowrap;
+}
+.bank .chip.warn {
+	background: color-mix(in srgb, var(--bad) 14%, var(--n-bg));
+	color: var(--bad);
+}
+.bank .alert {
+	border-radius: var(--n-radius);
+	padding: 10px 14px;
+	margin-bottom: var(--gap);
+	border: 1px solid var(--bad);
+	color: var(--bad);
+	background: color-mix(in srgb, var(--bad) 6%, var(--n-bg));
+}
+.bank .alert.ok {
+	border-color: var(--good);
+	color: var(--good);
+	background: color-mix(in srgb, var(--good) 6%, var(--n-bg));
+}
+.bank .mono {
+	font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+	font-size: 0.92em;
+}
+.bank .row {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+.bank .spread {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+}
+.bank details > summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+/* JEX safety screens: the same everywhere, never themed. */
+.bank .safety {
+	border: 2px solid #0b0c0c;
+	border-radius: 12px;
+	padding: 16px 18px;
+	background: #ffffff;
+	color: #0b0c0c;
+	font: 15px/1.5 Inter, system-ui, sans-serif;
+	max-width: 560px;
+}
+.bank .safety h2 {
+	font: 700 18px 'Space Grotesk', sans-serif;
+	margin: 0 0 8px;
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.bank .safety h2 small {
+	font: 12px Inter, sans-serif;
+	color: #4a504d;
+}
+.bank .safety dl {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 16px;
+	margin: 0 0 12px;
+}
+.bank .safety dt {
+	color: #4a504d;
+}
+.bank .safety dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.bank .safety .btn {
+	background: #0b0c0c;
+	border-color: #0b0c0c;
+	color: #fff;
+	border-radius: 8px;
+	font-family: Inter, sans-serif;
+}
+.bank .safety .btn.ghost {
+	background: #fff;
+	color: #0b0c0c;
+	border-color: #0b0c0c;
+}

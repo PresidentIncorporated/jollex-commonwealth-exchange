@@ -1,0 +1,21 @@
+import { error, redirect } from '@sveltejs/kit';
+import { rpc } from '$lib/server/bank';
+import type { LayoutServerLoad } from './$types';
+
+export interface Overview {
+	role: 'governor' | 'officer' | 'viewer';
+	customers: Record<string, number> | null;
+	open_accounts: number;
+	money_supply: string | null;
+	treasury: { number: string; balance: string } | null;
+	customer_money: string;
+	day: { count: number; volume: string };
+	pending: { id: string; full_name: string; created_at: string }[];
+}
+
+export const load: LayoutServerLoad = async ({ parent, locals, url }) => {
+	const { user, me, base } = await parent();
+	if (!user) redirect(303, `${base}/signin?next=${encodeURIComponent(url.pathname)}`);
+	if (!me?.staff_role) error(403, 'This page is for central bank staff.');
+	return { overview: await rpc<Overview>(locals, 'cb_overview', {}) };
+};

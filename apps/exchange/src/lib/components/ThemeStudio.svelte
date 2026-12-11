@@ -52,7 +52,13 @@
 		dealBoard: 'Deal board'
 	};
 
-	let theme: NationTheme = $state(structuredClone({ ...DEFAULT_THEME, displayName: 'Bank of Nation A', currencySymbol: 'A' }));
+	// initial: the published theme to start from. publishAction: a form action that saves
+	// the theme (the console's ?/publish); without one, Publish just shows the JSON.
+	let { initial, publishAction, message }: { initial?: NationTheme; publishAction?: string; message?: string | null } = $props();
+
+	// Starts from the published theme once; later edits stay local until published.
+	// svelte-ignore state_referenced_locally
+	let theme: NationTheme = $state(structuredClone(initial ?? { ...DEFAULT_THEME, displayName: 'Bank of Nation A', currencySymbol: 'A' }));
 	let mode = $state<'light' | 'dark'>('light');
 	let saved = $state<string | null>(null);
 
@@ -105,7 +111,6 @@
 </script>
 
 <svelte:head>
-	<title>Branding studio · JEX</title>
 	{@html `<style>${css}</style>`}
 </svelte:head>
 
@@ -204,7 +209,15 @@
 				<ul>{#each errors as e}<li>{e}</li>{/each}</ul>
 			</div>
 		{/if}
-		<button class="publish" type="button" disabled={errors.length > 0} onclick={publish}>Publish design</button>
+		{#if publishAction}
+			<form method="POST" action={publishAction}>
+				<input type="hidden" name="theme" value={JSON.stringify(theme)} />
+				<button class="publish" disabled={errors.length > 0}>Publish to your bank</button>
+			</form>
+			{#if message}<p class="note" role="status">{message}</p>{/if}
+		{:else}
+			<button class="publish" type="button" disabled={errors.length > 0} onclick={publish}>Publish design</button>
+		{/if}
 		{#if saved}
 			<p class="note">Not connected to the database yet. This is what would be saved:</p>
 			<pre>{saved}</pre>
@@ -259,16 +272,13 @@
 </div>
 
 <style>
-	:global(body) {
-		margin: 0;
-		font: 16px/1.5 Inter, system-ui, sans-serif;
-		color: #0b0c0c;
-		background: #ffffff;
-	}
 	.studio {
 		display: grid;
 		grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-		min-height: 100vh;
+		min-height: calc(100vh - 110px);
+		font: 16px/1.5 Inter, system-ui, sans-serif;
+		color: #0b0c0c;
+		background: #ffffff;
 	}
 	.editor {
 		padding: 24px 20px;
