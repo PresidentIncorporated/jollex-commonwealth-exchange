@@ -49,7 +49,7 @@ svg text{font:14px Inter,sans-serif;paint-order:stroke;stroke:var(--mint);stroke
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);margin:0}
 .steps li::before{counter-increment:s;content:counter(s);font:700 18px "Space Grotesk",sans-serif;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--mintink)}
-.steps b{display:block}
+.steps li>div>b:first-child{display:block}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-family:"Space Grotesk",sans-serif}
@@ -118,7 +118,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <h1>A shared bank and money exchange for micronations and their citizens</h1>
     <p class="lede">The Jollex Commonwealth Exchange (JEX) helps micronations run their own banks, and lets their citizens hold, swap and trade each other's money. Your country stays in charge of its own money. Prices are fair because they follow supply and demand. And strict rules mean no country can cheat the others.</p>
     <nav class="toc" aria-label="Sections">
-      <a href="#words">Words to know</a><a href="#citizens">For citizens</a><a href="#offer">For countries</a><a href="#design">Your design</a><a href="#unit">The Commonwealth Unit</a><a href="#rates">Prices</a><a href="#deals">Deals</a><a href="#accounts">Where money is kept</a><a href="#safety">Stopping cheaters</a><a href="#reputation">Report cards</a><a href="#upgrades">Your own tech</a><a href="#charge">Who is in charge</a><a href="#roadmap">Plan</a><a href="#join">Join</a>
+      <a href="#words">Words to know</a><a href="#citizens">For citizens</a><a href="#offer">For countries</a><a href="#design">Your design</a><a href="#unit">The Commonwealth Unit</a><a href="#rates">Prices</a><a href="#deals">Deals</a><a href="#accounts">Where money is kept</a><a href="#joining">Joining, step by step</a><a href="#safety">Stopping cheaters</a><a href="#reputation">Report cards</a><a href="#upgrades">Your own tech</a><a href="#charge">Who is in charge</a><a href="#roadmap">Plan</a><a href="#join">Join</a>
     </nav>
   </div>
 </header>
@@ -140,7 +140,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div><b>Pool (jar)</b>A jar at the exchange holding one country's money and some CWU. People trade with the jar, and the jar sets the price.</div>
       <div><b>Wallet</b>A place in your own bank app where you keep another country's money.</div>
       <div><b>Deal</b>A trade between two people at a price they agree, with JEX holding both sides' money until the swap.</div>
-      <div><b>Bond</b>A safety deposit each country leaves with JEX. If the country cheats, it pays back the people it hurt.</div>
+      <div><b>Trading limit</b>The most CWU buyers can put into a country's jar. New countries start with a small limit, which grows as they build a good record.</div>
+      <div><b>Insurance fund</b>Money set aside from fees. If a country cheats, it pays back the people who were hurt.</div>
       <div><b>Hosted or connected</b>Hosted countries use JEX's banking software. Connected countries use their own and plug it in.</div>
     </div>
   </div>
@@ -343,13 +344,56 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   </div>
 </section>
 
+<section class="band" id="joining" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Joining, step by step: what happens when a new country is approved</h2>
+    <p>Here is the whole journey for a made-up country, <b>Aurelia</b>, whose money is the <b>Aurel (AUR)</b>. No country has to pay a deposit to join.</p>
+    <div class="g2" style="margin-top:20px">
+      <ol class="steps">
+        <li><div><b>Approved</b>The committee checks Aurelia (a real government, citizens, some history, and a member who vouches for it) and says yes. Aurelia starts at <b>Probation</b>.</div></li>
+        <li><div><b>Set up the bank</b>Aurelia picks <b>hosted</b> (it uses JEX's banking software) or <b>connected</b> (it plugs in its own). Either way, Aurelia's central bank opens one account for JEX, which holds only Aurels.</div></li>
+        <li><div><b>Agree a starting price</b>Aurelia and the committee agree what one Aurel is worth to begin with, for example <b>0.1 CWU</b>.</div></li>
+        <li><div><b>Fill the jar</b>Aurelia's central bank puts <b>500,000 AUR</b> into the jar. The Commonwealth Reserve adds <b>50,000 CWU</b>. 50,000 ÷ 500,000 = 0.1, so the price matches what was agreed. Aurelia pays no CWU and no deposit.</div></li>
+        <li><div><b>The starting CWU is locked</b>Those 50,000 CWU never leave the jar. They are only there so trading can start. If Aurelia dumps newly printed Aurels on day one, it gets nothing.</div></li>
+        <li><div><b>First trade</b>Alice in Jollaria swaps <b>1,000 Jollars</b>. The Jollar jar turns them into about <b>99.6 CWU</b>, and the Aurel jar turns those into about <b>991 AUR</b>, which land in her Aurel wallet. The 99.6 CWU is now "paid-in" CWU in Aurelia's jar.</div></li>
+        <li><div><b>Selling back</b>When someone sells Aurels, they can only take out paid-in CWU, never the locked starting CWU.</div></li>
+        <li><div><b>The limit keeps it small</b>At Probation, buyers can put in at most <b>10,000 CWU</b>. When the jar reaches that, buying Aurels pauses until Aurelia moves up a level. So even if Aurelia cheated, very little could be lost, and the insurance fund would pay those people back.</div></li>
+        <li><div><b>Growing up</b>After 3 months with no serious problems, Aurelia becomes a <b>Member</b> (100,000 CWU limit). After 12 months with a high score, <b>Trusted</b> (1,000,000 CWU). It may also leave an optional bond to move up sooner.</div></li>
+        <li><div><b>Leaving</b>Aurelia can leave with 30 days' notice. Anyone holding Aurels gets time to swap them back first. Then the starting CWU goes back to the Reserve, the leftover Aurels go back to Aurelia's central bank, and any optional bond is returned.</div></li>
+      </ol>
+      <div>
+        <div class="card">
+          <h3>Aurelia's jar on day one</h3>
+          <div class="scroll">
+            <table class="stack">
+              <thead><tr><th>What</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr><td data-l="What">Aurels (from Aurelia's central bank)</td><td data-l="Amount">500,000 AUR</td></tr>
+                <tr><td data-l="What">Starting CWU (from the Reserve, locked)</td><td data-l="Amount">50,000 CWU</td></tr>
+                <tr><td data-l="What">Starting price</td><td data-l="Amount">0.1 CWU for 1 AUR</td></tr>
+                <tr><td data-l="What">Paid-in CWU (sellers can take this)</td><td data-l="Amount">0 CWU</td></tr>
+                <tr><td data-l="What">Trading limit at Probation</td><td data-l="Amount">10,000 CWU</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin:10px 0 0">The Jollar jar in the example holds 1,000,000 Jollars and 100,000 CWU. All numbers are made up. Fees of 0.3% are taken at each jar.</p>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Why no deposit?</h3>
+          <p>Asking small countries to lock up lots of money before they can join would keep most of them out. Instead, the trading limit keeps the risk small at the start, and fees pay into an insurance fund that covers anyone hurt by a cheater.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band alt" id="safety">
   <div class="wrap">
     <h2>Stopping countries from cheating</h2>
-    <p>A country controls its own money and its own bank, so it could try to cheat in three ways. The rules below block all three. <b>The promise in our rules: the most any country could ever take from others is less than the bond it already left with us, and that bond pays the victims back.</b></p>
+    <p>A country controls its own money and its own bank, so it could try to cheat in three ways. The rules below block all three. <b>The promise in our rules: the most any country could ever take from others is capped by its trading limit, and the insurance fund pays the victims back.</b></p>
     <div class="g3" style="margin-top:20px">
-      <div class="card"><h3>Trick 1: print money and dump it</h3><p>Print a billion new coins, sell them into the jar, and take out the CWU.</p><ul><li><b>Starting CWU can't leave.</b> Sellers only get CWU that real buyers put in. Dumping on day one gets nothing.</li><li><b>Bond limit:</b> a jar can never hold more paid-in CWU than the country's bond.</li><li><b>Slow taps:</b> only about 10% can come out each day. Big withdrawals wait 24 hours.</li><li><b>Honest money reports</b> every day. Big new batches must be announced first.</li></ul></div>
-      <div class="card"><h3>Trick 2: use government power to take JEX's money</h3><p>Freeze, seize or tax JEX's account, block payments, or ignore balance checks.</p><ul><li>JEX spots it within minutes. The country is <b>flagged and its trading suspended</b> straight away.</li><li>It only gets its own money, which it could print anyway.</li><li>Its bond is kept at <b>other</b> countries' banks, out of its reach, and pays the victims.</li><li>Every member must pass a law at home protecting JEX's account.</li></ul></div>
+      <div class="card"><h3>Trick 1: print money and dump it</h3><p>Print a billion new coins, sell them into the jar, and take out the CWU.</p><ul><li><b>Starting CWU can't leave.</b> Sellers only get CWU that real buyers put in. Dumping on day one gets nothing.</li><li><b>Trading limit:</b> a jar can never hold more paid-in CWU than the country's limit. New countries start small (10,000 CWU), so there is little to steal.</li><li><b>Slow taps:</b> only about 10% can come out each day. Big withdrawals wait 24 hours.</li><li><b>Honest money reports</b> every day. Big new batches must be announced first.</li></ul></div>
+      <div class="card"><h3>Trick 2: use government power to take JEX's money</h3><p>Freeze, seize or tax JEX's account, block payments, or ignore balance checks.</p><ul><li>JEX spots it within minutes. The country is <b>flagged and its trading suspended</b> straight away.</li><li>It only gets its own money, which it could print anyway.</li><li>Its trading limit keeps the damage small, and the <b>insurance fund</b>, kept at <b>other</b> countries' banks, pays the victims.</li><li>Every member must pass a law at home protecting JEX's account.</li></ul></div>
       <div class="card"><h3>Trick 3: pump the price</h3><p>Secretly buy its own money to push the price up, tempt others to buy, then dump.</p><ul><li><b>Brakes both ways:</b> a jump of more than 20% in a day pauses buying.</li><li>Important things use the <b>7-day average price</b>, not today's.</li><li>Central banks may only trade from a <b>labelled public account</b>. Hidden trading breaks the rules.</li><li>Fake back-and-forth trading is detected and doesn't count.</li></ul></div>
     </div>
     <div class="g2" style="margin-top:28px">
@@ -359,19 +403,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
           <li><div><b>Suspended at once</b>Its jar stops paying out, its citizens can't swap or send abroad, open deals in its money are cancelled and refunded, and its currency shows a warning.</div></li>
           <li><div><b>On the public record</b>The incident goes on its report card forever.</div></li>
           <li><div><b>Council review within 72 hours</b>The country can explain. Honest mistakes, like a bank outage, are lifted.</div></li>
-          <li><div><b>If it was on purpose</b>The bond is used to pay victims back, and the Assembly votes on removing the country.</div></li>
-          <li><div><b>Coming back</b>Return everything taken, refill the bond, and start again at Probation.</div></li>
+          <li><div><b>If it was on purpose</b>The insurance fund pays victims back, the country owes that money to the fund, and the Assembly votes on removing the country.</div></li>
+          <li><div><b>Coming back</b>Repay the insurance fund and everything taken, and start again at Probation.</div></li>
         </ol>
       </div>
       <div class="scroll">
         <h3>The same promise from Jollaria</h3>
-        <p>Members' bonds and their citizens' wallets are looked after by JEX, which is registered in Jollaria. So Jollaria makes the same promise everyone else does: <b>Jollarian courts and government can never seize JEX's member funds.</b> Bonds are spread across several members' banks, not kept mostly in Jollaria.</p>
+        <p>The insurance fund and members' citizens' wallets are looked after by JEX, which is registered in Jollaria. So Jollaria makes the same promise everyone else does: <b>Jollarian courts and government can never seize JEX's member funds.</b> The insurance fund is spread across several members' banks, not kept mostly in Jollaria.</p>
         <table class="stack">
           <thead><tr><th>If a cheater tries this</th><th>What happens</th></tr></thead>
           <tbody>
             <tr><td data-l="Trick">Dumps printed money on day one</td><td data-l="Result">Gets nothing</td></tr>
-            <tr><td data-l="Trick">Waits for buyers, then dumps</td><td data-l="Result">A little each day at most; brakes pause it within hours; bond pays victims</td></tr>
-            <tr><td data-l="Trick">Seizes JEX's account</td><td data-l="Result">Gets only its own money; suspended at once; loses its bond</td></tr>
+            <tr><td data-l="Trick">Waits for buyers, then dumps</td><td data-l="Result">A little each day at most; brakes pause it within hours; the trading limit caps it; insurance pays victims</td></tr>
+            <tr><td data-l="Trick">Seizes JEX's account</td><td data-l="Result">Gets only its own money; suspended at once; owes the insurance fund</td></tr>
             <tr><td data-l="Trick">Pumps the price</td><td data-l="Result">Buying pauses; averages barely move; rules broken</td></tr>
             <tr><td data-l="Trick">Empties other countries' jars</td><td data-l="Result">Impossible; other jars are never touched</td></tr>
             <tr><td data-l="Trick">Swaps for real dollars</td><td data-l="Result">Not allowed for any member money</td></tr>
@@ -379,7 +423,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         </table>
       </div>
     </div>
-    <p class="note" style="margin-top:16px">Bonds are paid in other members' money, never the country's own. New countries start with a small trust allowance in place of a bond, which grows with a good record.</p>
+    <p class="note" style="margin-top:16px">No country has to pay a deposit to join. A country may <b>choose</b> to leave an optional bond (in other members' money, never its own) to raise its trading limit sooner. Every bond is returned in full when the country leaves in good standing.</p>
   </div>
 </section>
 
@@ -392,7 +436,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         <li><b>On time:</b> how often payments and deals finish when they should</li>
         <li><b>Steady prices:</b> how much the currency's price jumps around</li>
         <li><b>Honest reports:</b> whether money reports and balances match what we see</li>
-        <li><b>Safety deposit:</b> whether the bond covers what others hold</li>
+        <li><b>Room to grow:</b> how much of its trading limit the country is using</li>
         <li><b>Problems:</b> brakes, suspensions and complaints that turned out to be true</li>
         <li><b>Helpfulness:</b> how fast the country answers problems</li>
       </ul>
@@ -408,12 +452,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <h3 style="margin-top:24px">A better score unlocks more</h3>
       <div class="scroll">
         <table class="stack">
-          <thead><tr><th>Level</th><th>How you get there</th><th>Daily limit</th><th>Trust allowance</th></tr></thead>
+          <thead><tr><th>Level</th><th>How you get there</th><th>Daily limit</th><th>Trading limit (paid-in CWU)</th></tr></thead>
           <tbody>
-            <tr><td data-l="Level">Probation</td><td data-l="How">Just joined</td><td data-l="Daily limit">2%</td><td data-l="Allowance">100 CWU</td></tr>
-            <tr><td data-l="Level">Member</td><td data-l="How">3 months, no serious problems</td><td data-l="Daily limit">10%</td><td data-l="Allowance">500 CWU</td></tr>
-            <tr><td data-l="Level">Trusted</td><td data-l="How">12 months, high score, full bond</td><td data-l="Daily limit">20%</td><td data-l="Allowance">2,000 CWU</td></tr>
-            <tr><td data-l="Level">Suspended</td><td data-l="How">Flagged for a serious problem</td><td data-l="Daily limit">Paused</td><td data-l="Allowance">0</td></tr>
+            <tr><td data-l="Level">Probation</td><td data-l="How">Just joined</td><td data-l="Daily limit">2%</td><td data-l="Trading limit">10,000 CWU</td></tr>
+            <tr><td data-l="Level">Member</td><td data-l="How">3 months, no serious problems</td><td data-l="Daily limit">10%</td><td data-l="Trading limit">100,000 CWU</td></tr>
+            <tr><td data-l="Level">Trusted</td><td data-l="How">12 months, high score</td><td data-l="Daily limit">20%</td><td data-l="Trading limit">1,000,000 CWU</td></tr>
+            <tr><td data-l="Level">Suspended</td><td data-l="How">Flagged for a serious problem</td><td data-l="Daily limit">Paused</td><td data-l="Trading limit">Buying paused</td></tr>
           </tbody>
         </table>
       </div>
@@ -423,7 +467,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <section class="band" style="padding-top:0">
   <div class="wrap g3">
-    <div class="card"><h3>Complaints</h3><p>Any central bank can complain about another. The other country gets 7 days to answer, then the Disputes Panel decides. True complaints lower the score and may be paid from the bond. Countries that keep making false complaints lose points too.</p></div>
+    <div class="card"><h3>Complaints</h3><p>Any central bank can complain about another. The other country gets 7 days to answer, then Arbitration decides. True complaints lower the score, and people who lost money are paid from the insurance fund. Countries that keep making false complaints lose points too.</p></div>
     <div class="card"><h3>Checking new members</h3><p>A new country needs a real website, a working government, citizens, and at least 3 to 6 months of history. An existing member must vouch for it, and loses points if the new country cheats. Hidden links between countries mean removal. Each country checks its own citizens' identities, and limits follow the person, not the account.</p></div>
     <div class="card"><h3>Fair for everyone</h3><p>The scoring rules are public, and every score shows how it was worked out. Jollaria gets a report card exactly like everyone else's. Scoring rules only change with notice and a Council vote, and never backwards.</p></div>
   </div>
@@ -461,16 +505,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <h2>Who is in charge: the members make the rules, JEX does the work</h2>
     <p>The Jollex Commonwealth Exchange is a private company registered in Jollaria. It is not for sale to the public. To be fair to every country, the job is split in two: the <b>member countries</b> make the rules, and the <b>JEX company</b> runs the computers and follows those rules.</p>
     <div class="g2" style="margin-top:20px">
-      <div class="org" role="img" aria-label="Chart: the Charter at the top; below it the Assembly, the Council and the Disputes Panel; then the Risk and Admissions Committee; then the JEX company that runs the exchange.">
+      <div class="org" role="img" aria-label="Chart: the Charter at the top; below it the Assembly, the Council and Arbitration; then the Risk and Admissions Committee; then the JEX company that runs the exchange.">
         <div class="box dark"><b>The Charter</b><span>The rulebook every member signs</span></div>
         <div class="arrow">↓</div>
         <div class="row">
           <div class="box"><b>Assembly</b><span>Every member country, one central bank each</span></div>
           <div class="box"><b>Council</b><span>7 seats that watch over the exchange</span></div>
-          <div class="box"><b>Disputes Panel</b><span>3 fair judges from uninvolved countries</span></div>
+          <div class="box"><b>Arbitration</b><span>3 fair judges from uninvolved countries</span></div>
         </div>
         <div class="arrow">↓</div>
-        <div class="box"><b>Risk & Admissions Committee</b><span>Checks new members, sets bonds, handles problems</span></div>
+        <div class="box"><b>Risk & Admissions Committee</b><span>Checks new members, sets trading limits, handles problems</span></div>
         <div class="arrow">↓ follows the rules</div>
         <div class="box dark"><b>JEX company</b><span>Runs the exchange and the banking software</span></div>
       </div>
@@ -480,10 +524,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
           <tbody>
             <tr><td data-l="Decision">Daily running, fixing bugs</td><td data-l="Who">JEX company</td></tr>
             <tr><td data-l="Decision">Automatic brakes and suspensions</td><td data-l="Who">The rules themselves; the Council confirms within 72 hours or they lift</td></tr>
-            <tr><td data-l="Decision">Report card levels, bond sizes</td><td data-l="Who">Risk & Admissions Committee (can be appealed)</td></tr>
+            <tr><td data-l="Decision">Report card levels, trading limits</td><td data-l="Who">Risk & Admissions Committee (can be appealed)</td></tr>
             <tr><td data-l="Decision">Limits, fees, new versions of the JEX language, new members</td><td data-l="Who">Council, by majority</td></tr>
-            <tr><td data-l="Decision">Changing the Charter, removing a member, using a big bond</td><td data-l="Who">Assembly, 2 out of 3 votes</td></tr>
-            <tr><td data-l="Decision">Fights between countries</td><td data-l="Who">Disputes Panel; final and public</td></tr>
+            <tr><td data-l="Decision">Changing the Charter, removing a member, big insurance payouts</td><td data-l="Who">Assembly, 2 out of 3 votes</td></tr>
+            <tr><td data-l="Decision">Fights between countries</td><td data-l="Who">Arbitration; final and public</td></tr>
             <tr><td data-l="Decision">Making more Commonwealth Units</td><td data-l="Who">Nobody. The limit of 1 billion can't be changed</td></tr>
           </tbody>
         </table>
@@ -491,10 +535,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     </div>
     <div class="g3" style="margin-top:24px">
       <div class="card"><h3>The Council's 7 seats</h3><ul><li>1 founder seat for Jollaria</li><li>5 seats elected by the Assembly each year</li><li>1 seat for the JEX company, which can speak but not vote</li></ul><p>Jollaria has one vote out of six, so it can never win a vote alone.</p></div>
-      <div class="card"><h3>Promises to every member</h3><ul><li>A country in a dispute can't vote on it, Jollaria included</li><li>Jollar Central Bank staff can't work for JEX, and JEX staff can't look into a member's data unless a public rule allows it; every look is recorded</li><li>Jollaria's founder veto on Charter changes ends after 2 years</li><li>Fights between countries never go to Jollarian courts</li><li>Any member can leave with 30 days' notice and get its bond back</li><li>Members can read the software's code</li></ul></div>
+      <div class="card"><h3>Promises to every member</h3><ul><li>A country in a dispute can't vote on it, Jollaria included</li><li>Jollar Central Bank staff can't work for JEX, and JEX staff can't look into a member's data unless a public rule allows it; every look is recorded</li><li>Jollaria's founder veto on Charter changes ends after 2 years</li><li>Fights between countries never go to Jollarian courts</li><li>Any member can leave with 30 days' notice and get any optional bond back</li><li>Members can read the software's code</li></ul></div>
       <div class="card"><h3>Where the fees go</h3><p>Swaps cost 0.3% and deals 0.1%, plus small payment fees and a monthly fee for hosted banks. Each central bank may add a small fee of its own. The Assembly sets the split each year, for example:</p>
         <div class="split" aria-label="Fee split: 50% running JEX, 30% insurance fund, 20% back to members"><div style="flex:50;background:var(--mint)">50% running JEX</div><div style="flex:30;background:color-mix(in srgb,var(--mint) 60%,var(--acc))">30% insurance</div><div style="flex:20;background:color-mix(in srgb,var(--mint) 30%,var(--acc))">20% members</div></div>
-        <p style="margin-top:10px">The insurance fund pays people back if a bond isn't enough. JEX publishes its accounts every 3 months.</p></div>
+        <p style="margin-top:10px">The insurance fund pays people back if a country cheats. JEX publishes its accounts every 3 months.</p></div>
     </div>
   </div>
 </section>
@@ -503,7 +547,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <div class="wrap">
     <h2>The plan, in five steps</h2>
     <ol class="steps" style="max-width:820px">
-      <li><div><b>Write the rules together</b>Founding members agree on the Charter, fees, limits, bonds and each currency's starting price in CWU.</div></li>
+      <li><div><b>Write the rules together</b>Founding members agree on the Charter, fees, trading limits and each currency's starting price in CWU.</div></li>
       <li><div><b>Test the exchange</b>Central banks trade through the jars with Jollaria and the first partner countries, on the practice network first.</div></li>
       <li><div><b>Citizens join in</b>Wallets, swap now, send abroad and the deal board open to citizens of every member.</div></li>
       <li><div><b>Hosted banks</b>The first countries without a banking system go live on JEX's software.</div></li>
@@ -537,7 +581,7 @@ const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sig=n=>Number(n.toPrecision(3)).toLocaleString('en-US',{maximumSignificantDigits:3});
 
-const scores=[['On time',97],['Steady prices',82],['Honest reports',100],['Safety deposit',75],['Few problems',90],['Helpfulness',88]];
+const scores=[['On time',97],['Steady prices',82],['Honest reports',100],['Room to grow',75],['Few problems',90],['Helpfulness',88]];
 $('meters').innerHTML=scores.map(([k,v])=>`<div class="meter"><span>${k}</span><i><span style="width:${v}%"></span></i><b>${v}</b></div>`).join('')+'<div class="meter" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Overall score</span><i><span style="width:89%"></span></i><b>89</b></div>';
 
 const parts=[['B-coin jar',30000],['Deals on hold',4000],["Nation A citizens' wallets",12000],["Nation C citizens' wallets",3000],['Fees collected',1000]];
