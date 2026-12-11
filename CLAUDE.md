@@ -24,13 +24,16 @@ pnpm build:all
 
 ## Database
 
-Supabase project **Jollex Commonwealth Exchange**, `mcleyukmrgezwgrjyfqf` (us-east-2). It's its own project, separate from the Jollarian Government Projects one. The three migrations in `supabase/migrations/` were applied on 2026-12-11. A check on the live database confirmed the supply is 1,000,000,000 CWU and that all guards refuse bad writes. The advisor's "RLS enabled, no policy" notes are intentional until the SECURITY DEFINER RPCs exist. The Supabase MCP auto-declines any DROP, so write additive migrations.
+Supabase project **Jollex Commonwealth Exchange**, `mcleyukmrgezwgrjyfqf` (us-east-2). It's its own project, separate from the Jollarian Government Projects one. All migrations in `supabase/migrations/` are applied (2026-12-11). A check on the live database confirmed the supply is 1,000,000,000 CWU and that all guards refuse bad writes. The advisor's "RLS enabled, no policy" notes are intentional: tables stay closed and access goes through SECURITY DEFINER functions.
+
+The website reads only `exchange_public_snapshot()` (read-only, granted to anon): CWU totals, members, markets, the public incident record. Amounts come back as strings of minor units. It is called server-side with the **publishable** key (env `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, set on Vercel for all environments and in `apps/exchange/.env` locally). Never put a secret/service-role key in this app. The Supabase MCP auto-declines any DROP, so write additive migrations.
 
 ## Layout
 
 ```
-packages/core/   @jex/core: pure TypeScript, no I/O. Pool maths, account addresses, nation themes.
-apps/exchange/   SvelteKit 2 / Svelte 5 (adapter-node). Public exchange site + branding studio.
+packages/core/   @jex/core: pure TypeScript, no I/O. Pool maths, tier trading limits, account addresses, nation themes.
+apps/exchange/   SvelteKit 2 / Svelte 5. Public site with tabs: Overview, Markets, Members, Reserve, Rules, Join, Branding studio.
+                 Light theme from the proposal lives in src/app.css. /proposal.html is copied from docs/ at dev/build time.
 supabase/migrations/  Postgres schema (ledger, pools, incidents, branding).
 docs/proposal.html    The proposal page.
 ```

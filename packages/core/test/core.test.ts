@@ -10,6 +10,7 @@ import {
 	type Pool
 } from '../src/amm.ts';
 import { formatAddress, parseAddress, checkDigits } from '../src/address.ts';
+import { TIER_RULES, remainingTradingRoom } from '../src/tiers.ts';
 import { DEFAULT_THEME, validateTheme, themeToCss, contrast, formatMoney, type NationTheme } from '../src/theme.ts';
 
 const cwu = (n: number) => BigInt(n) * CWU_SCALE;
@@ -106,4 +107,13 @@ test('money formatting follows the nation theme', () => {
 	const de: NationTheme = { ...t, currencySymbol: 'K', symbolPosition: 'after', locale: 'de-DE' };
 	assert.equal(formatMoney(de, -150n, 2), '−1,50 K');
 	assert.equal(formatMoney(t, 5000n, 0), 'Ɉ5,000');
+});
+
+test('tier trading limits: 10k / 100k / 1M CWU, suspended has no room', () => {
+	assert.equal(TIER_RULES.probation.tradingLimit, 10_000n * CWU_SCALE);
+	assert.equal(TIER_RULES.member.tradingLimit, 100_000n * CWU_SCALE);
+	assert.equal(TIER_RULES.trusted.tradingLimit, 1_000_000n * CWU_SCALE);
+	assert.equal(remainingTradingRoom('probation', 4_000n * CWU_SCALE), 6_000n * CWU_SCALE);
+	assert.equal(remainingTradingRoom('probation', 12_000n * CWU_SCALE), 0n);
+	assert.equal(remainingTradingRoom('suspended', 0n), 0n);
 });

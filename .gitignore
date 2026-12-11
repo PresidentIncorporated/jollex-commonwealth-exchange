@@ -12,3 +12,6 @@ dist/
 
 .vercel
 .env*
+
+# Copied from docs/ at build time
+apps/exchange/static/proposal.html

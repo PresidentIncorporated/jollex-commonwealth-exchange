@@ -1,40 +1,47 @@
 <script lang="ts">
-	import { CWU_TOTAL_SUPPLY, CWU_SCALE } from '@jex/core';
-	const supply = (CWU_TOTAL_SUPPLY / CWU_SCALE).toLocaleString('en-US');
+	import { cwu } from '$lib/format';
+	let { data } = $props();
+	const s = $derived(data.snapshot);
 </script>
 
 <svelte:head><title>Jollex Commonwealth Exchange</title></svelte:head>
 
-<main>
-	<p class="note">Early build. Nothing here moves real money yet.</p>
-	<h1>Jollex Commonwealth Exchange</h1>
-	<p class="lede">Shared banking and currency exchange for micronations and their citizens.</p>
-	<p><b>{supply}</b> Commonwealth Units exist, and that number will never change.</p>
-	<ul>
-		<li><a href="/theme-preview">Branding studio</a>: how a central bank designs its own banking app</li>
-	</ul>
-</main>
+<section class="band">
+	<div class="wrap">
+		<h1>A shared bank and money exchange for micronations and their citizens</h1>
+		<p class="lede">
+			JEX helps micronations run their own banks, and lets their citizens hold, swap and trade each other's money. Your country
+			stays in charge of its own money. Prices follow supply and demand. Strict rules mean no country can cheat the others.
+		</p>
+		<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+			<a class="btn" href="/join">Become a founding member</a>
+			<a class="btn ghost" href="/rules">How it works</a>
+		</p>
+	</div>
+</section>
 
-<style>
-	main {
-		max-width: 760px;
-		margin: 0 auto;
-		padding: 48px 20px;
-		font: 17px/1.6 Inter, system-ui, sans-serif;
-	}
-	h1 {
-		font: 700 clamp(32px, 5vw, 48px)/1.1 'Space Grotesk', sans-serif;
-		letter-spacing: -0.02em;
-		margin: 0 0 12px;
-	}
-	.lede {
-		font-size: 20px;
-	}
-	.note {
-		font-size: 14px;
-		color: #4a504d;
-	}
-	a {
-		color: #0a7a45;
-	}
-</style>
+<section class="band mint" aria-label="Exchange at a glance">
+	<div class="wrap">
+		{#if data.dbError}<p class="error">{data.dbError}</p>{/if}
+		<div class="g4">
+			<div class="stat"><span>Commonwealth Units, ever</span><b>{s ? cwu(s.cwu.total_micro, 0) : '1,000,000,000'}</b></div>
+			<div class="stat"><span>Still in the Reserve</span><b>{s ? cwu(s.cwu.reserve_micro, 0) : '–'}</b></div>
+			<div class="stat"><span>Member countries</span><b>{s ? s.members.length : '–'}</b></div>
+			<div class="stat"><span>Currencies trading</span><b>{s ? s.markets.filter((m) => m.status === 'active').length : '–'}</b></div>
+		</div>
+	</div>
+</section>
+
+<section class="band">
+	<div class="wrap">
+		<h2>What's here</h2>
+		<div class="g3">
+			<a class="card" href="/markets"><h3>Markets</h3><p>Every member currency, its price in CWU and how big its jar is.</p></a>
+			<a class="card" href="/members"><h3>Members</h3><p>Each member country, its report card level and every problem on its public record.</p></a>
+			<a class="card" href="/reserve"><h3>Reserve</h3><p>Where all one billion Commonwealth Units are right now. The total can never change.</p></a>
+			<a class="card" href="/rules"><h3>Rules</h3><p>How prices work, trading limits, how cheaters are stopped and who is in charge.</p></a>
+			<a class="card" href="/join"><h3>Join</h3><p>What a country needs to join, and what happens after it's approved.</p></a>
+			<a class="card" href="/theme-preview"><h3>Branding studio</h3><p>How a central bank designs its own citizens' banking app.</p></a>
+		</div>
+	</div>
+</section>
