@@ -22,6 +22,10 @@ pnpm build:all
 - `svelte.config.js` uses `adapter-vercel` when `VERCEL=1`, otherwise `adapter-node` (the Dockerfile still works as a fallback). Stay on `@sveltejs/adapter-vercel@6`: v7 needs SvelteKit 3.
 - Local `VERCEL=1` builds fail on Windows (symlink EPERM). Let Vercel build.
 
+## Database
+
+Supabase project **Jollex Commonwealth Exchange**, `mcleyukmrgezwgrjyfqf` (us-east-2). It's its own project, separate from the Jollarian Government Projects one. The three migrations in `supabase/migrations/` were applied on 2026-12-11. A check on the live database confirmed the supply is 1,000,000,000 CWU and that all guards refuse bad writes. The advisor's "RLS enabled, no policy" notes are intentional until the SECURITY DEFINER RPCs exist. The Supabase MCP auto-declines any DROP, so write additive migrations.
+
 ## Layout
 
 ```
@@ -53,4 +57,4 @@ docs/proposal.html    The proposal page.
 
 ## Not built yet
 
-Supabase project + RPCs (swap, deal escrow, transfers, balance reconciliation, suspension), the JEX protocol API, central bank console, hosted citizen bank app, auth, the JCB connector in the jollarian-federation repo.
+RPCs (swap, deal escrow, transfers, balance reconciliation, suspension), the JEX protocol API, central bank console, hosted citizen bank app, auth, the JCB connector in the jollarian-federation repo.

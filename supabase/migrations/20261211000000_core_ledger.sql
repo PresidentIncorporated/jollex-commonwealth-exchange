@@ -268,7 +268,8 @@ create trigger accounts_no_second_genesis before insert on public.accounts
   for each row execute function public._no_second_genesis();
 
 -- Total CWU outside the genesis account. Always 1,000,000,000.000000.
-create view public.cwu_supply as
+-- security_invoker: the caller's RLS applies (Supabase exposes public views over the API).
+create view public.cwu_supply with (security_invoker = true) as
 select sum(a.balance) as total_micro,
        sum(a.balance) / 1000000.0 as total_cwu
   from public.accounts a
