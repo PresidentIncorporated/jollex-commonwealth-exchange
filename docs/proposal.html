@@ -79,6 +79,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 20px;margin-top:16px}
 .res div span{display:block;font-size:13px;color:var(--ink2)}
 .res div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.res div:first-child{grid-column:1/-1}
 #cap{font-size:14px;font-weight:600;color:var(--warn);min-height:1.4em;margin:10px 0 0}
 .plot{position:relative;min-height:320px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .plot>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -617,10 +618,15 @@ const st={depth:2000,size:100000,paid:300};
 const plot=$('plot'),ps=plot.querySelector('svg');
 let cur=null;
 const calc=()=>{
-  const y=st.depth,x=y/P0,N=st.size;let nx,ny,got,unit,capped=false;
-  if(dir==='sell'){const d=N*(1-FEE),full=y*d/(x+d),lim=Math.min(st.paid,y);got=full;if(full>lim){got=lim;capped=true}nx=x+N*(got/full||0);ny=y-got;unit='CWU'}
+  const y=st.depth,x=y/P0,N=st.size;let nx,ny,got,unit,sold=N,capped=false;
+  if(dir==='sell'){
+    // Same rule as sellCurrency in @jex/core: if the payout would exceed paid-in CWU,
+    // sell only the EXC needed to pay that out and give the rest back.
+    const d=N*(1-FEE),full=y*d/(x+d),lim=Math.min(st.paid,y);got=full;
+    if(full>lim){capped=true;got=lim;sold=lim>0?Math.min(N,(lim*x/(y-lim))/(1-FEE)):0}
+    nx=x+sold;ny=y-got;unit='CWU'}
   else{const spend=N*P0,d=spend*(1-FEE);got=x*d/(y+d);ny=y+spend;nx=x-got;unit='EXC'}
-  const np=ny/nx,chg=(np/P0-1)*100,slip=(1-got/(dir==='sell'?N*P0:N))*100;
+  const np=ny/nx,chg=(np/P0-1)*100,slip=sold>0?(1-got/(dir==='sell'?sold*P0:N))*100:0;
   $('depthO').textContent=fmt(y)+' CWU + '+fmt(x)+' EXC';
   $('sizeO').textContent=dir==='sell'?'sell '+fmt(N)+' EXC':'spend '+fmt(N*P0)+' CWU';
   $('paidO').textContent=fmt(st.paid)+' CWU';
@@ -628,7 +634,7 @@ const calc=()=>{
   $('np').textContent=sig(np)+' CWU per EXC';
   $('chg').textContent=(chg>0?'+':'')+chg.toFixed(1)+'%';
   $('slip').textContent=Math.max(0,slip).toFixed(1)+'%';
-  $('cap').textContent=capped?(st.paid===0?'Stopped: no real buyers have put CWU in, so a seller gets nothing.':'Limited: a seller can only take out the '+fmt(st.paid)+' CWU real buyers put in.'):'';
+  $('cap').textContent=capped?(st.paid===0?'Stopped: no real buyers have put CWU in, so a seller gets nothing.':'Limited: only '+fmt(sold)+' of your '+fmt(N)+' EXC could be sold, because a seller can only take out the '+fmt(st.paid)+' CWU real buyers put in. The other '+fmt(N-sold)+' EXC stay with you.'):'';
   cur={x,y,nx,ny};drawPlot();
 };
 const drawPlot=()=>{
@@ -651,9 +657,11 @@ const ro2=new ResizeObserver(drawPlot);ro2.observe(plot);
 const setDir=v=>{dir=v;$('sell').setAttribute('aria-pressed',v==='sell');$('buy').setAttribute('aria-pressed',v==='buy');calc()};
 $('sell').addEventListener('click',()=>setDir('sell'));
 $('buy').addEventListener('click',()=>setDir('buy'));
-for(const k of ['depth','size','paid'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;calc()});
-$('reset').addEventListener('click',()=>{Object.assign(st,{depth:2000,size:100000,paid:300});$('depth').value=2000;$('size').value=100000;$('paid').value=300;setDir('sell')});
-calc();
+// Paid-in CWU is part of the jar's CWU, so it can't be more than the jar holds.
+const syncPaid=()=>{const p=$('paid');p.max=st.depth;if(st.paid>st.depth){st.paid=st.depth;p.value=st.depth}};
+for(const k of ['depth','size','paid'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;syncPaid();calc()});
+$('reset').addEventListener('click',()=>{Object.assign(st,{depth:2000,size:100000,paid:300});$('depth').value=2000;$('size').value=100000;$('paid').value=300;syncPaid();setDir('sell')});
+syncPaid();calc();
 }
 </script>
 </body>
