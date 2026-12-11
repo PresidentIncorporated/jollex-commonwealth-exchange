@@ -10,3 +10,7 @@ pnpm install
 pnpm test
 pnpm dev:exchange   # http://localhost:5180
 ```
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
