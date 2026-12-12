@@ -7,10 +7,18 @@
 
 	const items = $derived([
 		{ href: '/account', label: 'Your account' },
-		{ href: '/apply', label: data.hasOpenApplication ? 'Your application' : 'Apply to join' },
-		...(data.user.is_admin ? [{ href: '/admin', label: 'Review applications' }] : [])
+		{ href: '/info', label: 'Info' },
+		...(data.user.is_admin
+			? [
+					{ href: '/admin/exchange', label: 'Exchange' },
+					{ href: '/admin', label: 'Applications' }
+				]
+			: [])
 	]);
-	const active = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+	const p = $derived(page.url.pathname);
+	// /admin/exchange has its own tab; every other /admin page belongs to Applications.
+	const active = (href: string) =>
+		href === '/admin' ? p === '/admin' || (p.startsWith('/admin/') && !p.startsWith('/admin/exchange')) : p === href || p.startsWith(href + '/');
 </script>
 
 <a class="skip" href="#main">Skip to content</a>

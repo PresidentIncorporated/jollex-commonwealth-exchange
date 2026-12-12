@@ -1,8 +1,13 @@
+<script lang="ts">
+	/** Heading level for the title: 1 on the Join tab, 2 inside the signed-in Info page. */
+	let { level = 1 }: { level?: 1 | 2 } = $props();
+</script>
+
 <!-- Moved from docs/proposal.html (#join). -->
 <section class="band mint" id="join">
   <div class="wrap g2">
     <div>
-      <h1>Be a founding member</h1>
+      <svelte:element this={`h${level}`}>Be a founding member</svelte:element>
       <p>We are looking for a small group of founding countries. Founders help write the Charter that every later member follows, and hold the Governing Council seats, which appoint the Membership Committee.</p>
     </div>
     <div>

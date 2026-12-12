@@ -78,3 +78,12 @@ begin
   perform public.jex_apply('{"contact_name":"Nora Nord","contact_role":"Governor of the Nordmark Central Bank","country_name":"Nordmark","website":"https://nordmark.example","founded":"March 2024","citizens":"240","government":"A constitutional republic with an elected council of seven and a written constitution.","currency_name":"Nordmark krone","currency_code":"NMK","bank_mode":"hosted","vouching_member":"Aurelia","rule_changes":"A longer notice period before leaving."}'::jsonb);
   perform set_config('request.jwt.claims', '', false);
 end $$;
+
+-- Open jars for the two sandbox currencies so the exchange pages have data.
+do $$
+begin
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000001');
+  perform public.jex_admin_open_pool('AUR', 500000, 50000);   -- 0.1 CWU per AUR
+  perform public.jex_admin_open_pool('BOR', 2000000, 50000);  -- 0.025 CWU per BOR
+  perform set_config('request.jwt.claims', '', false);
+end $$;

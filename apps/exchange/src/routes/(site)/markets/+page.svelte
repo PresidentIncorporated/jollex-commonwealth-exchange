@@ -2,6 +2,7 @@
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, formatUnits, priceInCwu, tierLabel } from '$lib/format';
 	import Rates from '$lib/proposal/Rates.svelte';
+	import CrossRates from '$lib/components/CrossRates.svelte';
 	import Deals from '$lib/proposal/Deals.svelte';
 	let { data } = $props();
 	const markets = $derived(data.snapshot?.markets ?? []);
@@ -44,6 +45,16 @@
 		{/if}
 	</div>
 </section>
+
+{#if markets.length > 1}
+	<section class="band alt">
+		<div class="wrap">
+			<h2>Exchange rates</h2>
+			<p>What one unit of each currency buys in every other currency right now.</p>
+			<CrossRates {markets} />
+		</div>
+	</section>
+{/if}
 
 <Rates />
 <Deals />
