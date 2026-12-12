@@ -1,6 +1,6 @@
 import { CWU_SCALE } from './amm.ts';
 
-/** Report card levels. A nation starts at probation; suspended pauses buying entirely. */
+/** Report card levels. A nation starts as a member; probation is a step down after warnings; suspended pauses buying entirely. */
 export const TIERS = ['probation', 'member', 'trusted', 'suspended'] as const;
 export type Tier = (typeof TIERS)[number];
 
@@ -15,8 +15,8 @@ export interface TierRule {
 }
 
 export const TIER_RULES: Record<Tier, TierRule> = {
-	probation: { label: 'Probation', requirement: 'Just joined', tradingLimit: 10_000n * CWU_SCALE, dailyOutflowBps: 200 },
-	member: { label: 'Member', requirement: '3 months, no serious problems', tradingLimit: 100_000n * CWU_SCALE, dailyOutflowBps: 1_000 },
+	probation: { label: 'Probation', requirement: 'Moved down after warnings', tradingLimit: 10_000n * CWU_SCALE, dailyOutflowBps: 200 },
+	member: { label: 'Member', requirement: 'Just joined', tradingLimit: 100_000n * CWU_SCALE, dailyOutflowBps: 1_000 },
 	trusted: { label: 'Trusted', requirement: '12 months, high score', tradingLimit: 1_000_000n * CWU_SCALE, dailyOutflowBps: 2_000 },
 	suspended: { label: 'Suspended', requirement: 'Flagged for a serious problem', tradingLimit: 0n, dailyOutflowBps: 0 }
 };

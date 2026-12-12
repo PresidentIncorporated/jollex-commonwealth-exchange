@@ -8,7 +8,14 @@
     "dev:exchange": "pnpm --filter exchange dev",
     "build:all": "pnpm -r build",
     "test": "pnpm --filter @jex/core test",
-    "check": "pnpm -r check"
+    "check": "pnpm -r check",
+    "dev:exchange:nas": "pnpm --filter exchange dev --mode localdb",
+    "nas:start": "node scripts/nas-db.mjs start",
+    "nas:up": "node scripts/nas-db.mjs up",
+    "nas:reset": "node scripts/nas-db.mjs reset",
+    "nas:stop": "node scripts/nas-db.mjs stop",
+    "nas:status": "node scripts/nas-db.mjs status",
+    "nas:env": "node scripts/nas-db.mjs env"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {

@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { children, data }: { children: Snippet; data: { user: { email: string; is_admin: boolean } | null } } = $props();
 
 	const tabs = [
 		{ href: '/', label: 'Overview' },
@@ -24,10 +24,16 @@
 <header class="top">
 	<div class="wrap bar">
 		<a class="brand" href="/" aria-label="Jollex Commonwealth Exchange, home">
-			<span class="mark" aria-hidden="true">JEX</span>
+			<img class="mark" src="/jex-logo.svg" alt="" width="40" height="40" />
 			<span class="name">Jollex Commonwealth Exchange</span>
 		</a>
-		<span class="pill plain early">Early build</span>
+		<div class="who">
+			{#if data.user}
+				<a class="btn sm" href="/account" title={data.user.email}>Your account</a>
+			{:else}
+				<a class="btn ghost sm" href="/signin">Sign in</a>
+			{/if}
+		</div>
 	</div>
 	<nav class="wrap tabs" aria-label="Main">
 		{#each tabs as t}
@@ -43,8 +49,7 @@
 <footer class="band alt foot">
 	<div class="wrap">
 		<p class="note">
-			Jollex Commonwealth Exchange (JEX). Shared banking and currency exchange for micronations. Early build: nothing here moves
-			real money yet. Open source under the Apache 2.0 licence:
+			Jollex Commonwealth Exchange (JEX). Shared banking and currency exchange for micronations. Open source under the Apache 2.0 licence:
 			<a href="https://github.com/PresidentIncorporated/jollex-commonwealth-exchange">source code</a>.
 		</p>
 	</div>
@@ -87,14 +92,19 @@
 		letter-spacing: -0.01em;
 	}
 	.mark {
-		display: grid;
-		place-items: center;
-		height: 34px;
-		padding: 0 8px;
-		border-radius: 8px;
-		background: var(--ink);
-		color: var(--mint);
-		font-size: 15px;
+		width: 40px;
+		height: 40px;
+		flex: none;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.sm {
+		min-height: 36px;
+		padding: 0 12px;
+		font-size: 14px;
 	}
 	.tabs {
 		display: flex;
@@ -127,7 +137,9 @@
 		.name {
 			font-size: 15px;
 		}
-		.early {
+	}
+	@media (max-width: 460px) {
+		.name {
 			display: none;
 		}
 	}

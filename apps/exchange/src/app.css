@@ -241,7 +241,83 @@ th.n {
 	background: transparent;
 	color: var(--ink);
 }
+/* Forms (sign in, applications, admin) */
+.form {
+	display: grid;
+	gap: 4px;
+}
+.form label {
+	margin-top: 12px;
+	font-weight: 600;
+	font-size: 15px;
+}
+.form .hint {
+	margin: 0;
+	color: var(--ink2);
+	font-size: 14px;
+}
+.form input,
+.form select,
+.form textarea {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--bg);
+	color: var(--ink);
+	font: 16px/1.4 Inter, sans-serif;
+}
+.form textarea {
+	min-height: 110px;
+	resize: vertical;
+}
+.form .row {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 18px;
+}
+.ok {
+	border: 1px solid var(--acc);
+	border-radius: 10px;
+	padding: 12px 16px;
+	background: color-mix(in srgb, var(--acc) 7%, var(--bg));
+}
+.narrow {
+	max-width: 480px;
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.pill.good {
+	border-color: var(--acc);
+	color: var(--acc);
+}
+dl.facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 18px;
+	margin: 0;
+}
+dl.facts dt {
+	color: var(--ink2);
+}
+dl.facts dd {
+	margin: 0;
+	white-space: pre-wrap;
+}
+@media (max-width: 600px) {
+	dl.facts {
+		grid-template-columns: 1fr;
+	}
+	dl.facts dd {
+		margin-bottom: 8px;
+	}
+}
 button:focus-visible,
+textarea:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {

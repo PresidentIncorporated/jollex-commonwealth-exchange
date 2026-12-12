@@ -12,7 +12,14 @@ pnpm test               # @jex/core unit tests (node --test, Node >= 22.6 runs .
 pnpm dev:exchange       # http://localhost:5180  (/theme-preview = branding studio)
 pnpm check              # svelte-check / tsc
 pnpm build:all
+
+# Test database on the TrueNAS server (same approach as jollarian-federation; never Docker on the laptop)
+pnpm nas:start          # copy supabase/ to the server, start the stack (ports 563xx), write apps/exchange/.env.localdb.local
+pnpm dev:exchange:nas   # site on :5180 against the test DB (--strictPort: fails instead of silently moving ports)
+pnpm nas:up | nas:reset | nas:stop | nas:status
 ```
+
+Test DB: Studio http://100.115.213.114:56323, Mailpit http://100.115.213.114:56324 (signup emails). `supabase/seed.sql` creates the sandbox nations XA Aurelia and XB Borealis plus test logins (password `sandbox-pass-1`): admin@jex.test (JEX admin), governor@aurelia.test, alice@aurelia.test, bob@aurelia.test (XB governor), rep@nordmark.test (has an application). **Test data lives only there, never in production.** `supabase/config.toml` is only for this local stack.
 
 ## Hosting
 
@@ -45,8 +52,8 @@ docs/proposal.html    The proposal page.
 - **Commonwealth Unit (CWU):** the trading-only middle unit. **Exactly 1,000,000,000 ever.** Created once by the genesis entry into the Commonwealth Reserve; the genesis account is locked and a second one can't be created. Citizens never hold CWU; it can't be exchanged for real money. 6 decimals (micro-units in bigint).
 - **Pools:** one constant-product pool per member currency against CWU (x·y=k), fee 30 bps kept in the pool. Hybrid: direct pair pools and person-to-person deals (escrowed by JEX) may exist too; the router picks the cheapest route.
 - **Safety rule 1:** a pool's `starting_cwu` can never be paid out. Sellers can only take CWU that buyers paid in (`pool_withdrawable_cwu`). `sellCurrency` in `@jex/core` caps payouts the same way. SQL and TS must give identical numbers.
-- **Trading limits (no required bond):** paid-in CWU in a pool may not exceed the nation's tier limit: Probation 10,000, Member 100,000, Trusted 1,000,000 CWU. At the cap, buying into the pool pauses. Starting CWU from the Reserve depends on tier (e.g. 50,000 at Probation), with the opening price approved by the committee. Victims are repaid from an **insurance fund** (fee share); a cheating nation owes the fund. A bond is **optional**: held in other members' currencies, it raises the limit sooner and is returned on leaving in good standing.
-- **Governance:** General Assembly (every member), Governing Council (founding members hold the seats, no elections, until a new Charter is adopted; plus a non-voting JEX company seat), Membership Committee (admits members, sets tier limits, handles problems; also run by the founding members until the new Charter). **Arbitration has three levels:** Common (1 judge or exchange official; quick rulings on flags within 72 h), Appellate (3 judges from uninvolved members; appeals and complaints between countries), Apex (Governing Council members; final). Any nation or person with a conflict of interest is barred from taking part in that case at every level.
+- **Trading limits (no required bond):** paid-in CWU in a pool may not exceed the nation's tier limit: Member 100,000 (where new members start), Trusted 1,000,000, Probation 10,000 (a step down after warnings) CWU. At the cap, buying into the pool pauses. Starting CWU from the Reserve depends on tier (e.g. 50,000 at Probation), with the opening price approved by the committee. Victims are repaid from an **insurance fund** (fee share); a cheating nation owes the fund. A bond is **optional**: held in other members' currencies, it raises the limit sooner and is returned on leaving in good standing.
+- **Governance:** The Governing Council makes the decisions (founding members hold the seats, no elections; plus a non-voting JEX company seat; Charter changes and removing a member need 2 in 3). The General Assembly (every member) talks and advises but does not vote on matters for now. The Membership Committee (admits members, sets tier limits, handles problems) is made up of members appointed by the Governing Council. **Arbitration has three levels:** Common (1 judge or exchange official; quick rulings on flags within 72 h), Appellate (3 judges from uninvolved members; appeals and complaints between countries), Apex (Governing Council members; final). Any nation or person with a conflict of interest is barred from taking part in that case at every level.
 - **Government seizure rule:** if JEX detects a member using government power to take money from JEX (freezing, seizing or taxing JEX's account, blocking or reversing payments, ignoring balance checks), the nation is flagged and its trading is suspended at once. Common Arbitration reviews within 72 hours.
 - **JEX holds one real account at every member's bank.** Internally it is split into sub-accounts (`pool`, `escrow`, `custody` per nation, `fees`, `bond`, …) against one `member_bank` contra account, whose negated balance must equal the bank's statement.
 - **Report cards:** `incidents` is append-only; appeals are new rows with `supersedes`.
@@ -59,6 +66,13 @@ docs/proposal.html    The proposal page.
 - RLS is on everywhere with no policies yet. Clients get access only through SECURITY DEFINER functions (to be written).
 - Migrations were tested against PGlite (Postgres in WASM, `@electric-sql/pglite`). That's a quick way to run them without Docker, which isn't installed on this laptop.
 
+## JEX site login and membership applications
+
+- The JEX site has its own login (cookie `jex-site`, path `/`), separate from every bank's (`jex-bank-<code>`, path `/bank/<code>`). Routes: `/signin`, `/signup`, `/auth/confirm`, `/signout` in `routes/(site)/`.
+- Signed-in pages live in `routes/(app)/` with their own header and menu (no public info tabs): `/account`, `/apply`, `/admin` (JEX admins only). The public header just shows "Your account".
+- Countries apply at `/apply` (table `membership_applications`, migration `20261212000000`). One open application per login. Only `jex_admins` can list and review them (`jex_admin_*` RPCs); declining needs a reason. Approving does not create the nation yet: onboarding is manual.
+- New nations start at tier `member` (DB default). Personal pages send `cache-control: private, no-store`; there is no edge caching of public pages because the header shows who is signed in.
+
 ## Hosted banks (`/bank/<code>`)
 
 Nations with `membership = 'hosted'` get a full bank on JEX: a citizen site plus a central bank console. It's ported from the standalone features of the Jollarian bank and the JCB console. Features that depend on other government systems (JCC companies/shares, Government Banking, state holdings) are left out.
@@ -69,7 +83,7 @@ Nations with `membership = 'hosted'` get a full bank on JEX: a citizen site plus
 - **Signup:** at the nation's bank (email + password), then an application that the central bank approves. There's no citizenship step. Approving opens a checking account.
 - **Theme:** one `nation_branding` theme drives both the customer site and the console (`themeToCss(theme, '.bank')`). Governors publish it from Console → Branding. The send-money safety screen (`.safety`) is fixed styling.
 - **Addresses:** `CC-CB-##########-KK`, with the same mod 97-10 check digits as `@jex/core` `address.ts`.
-- **Sandbox:** nations with `is_sandbox = true` are hidden from the public snapshot and show a banner. XA Aurelia (AUR, 2 dp) and XB Borealis (BOR, 0 dp, own theme) exist for testing. Test logins are in `.env.sandbox.local` (gitignored, never commit).
+- **Sandbox:** nations with `is_sandbox = true` are hidden from the public snapshot and show a banner. The sandbox nations exist only in the TrueNAS test DB (seed.sql).
 - **Auth email:** Supabase Auth sends through Resend SMTP (smtp.resend.com:465, sender noreply@jollaria.org, keys in the parent folder's infra-credentials.local.md). The confirmation template is `supabase/email-templates/confirm-signup.html` (token_hash link, works on any device). Site URL https://jex.jollaria.org, redirect `/bank/*/auth/confirm`. Tested end to end 2026-12-12.
 
 Phase 2 (not built): cards, extra account applications, close requests, transaction flags, business banking, notifications, password reset, custom domains per nation.

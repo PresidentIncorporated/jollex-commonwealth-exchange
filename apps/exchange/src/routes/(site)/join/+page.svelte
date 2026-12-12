@@ -9,7 +9,7 @@
 	<div class="wrap g2">
 		<div>
 			<h1>Be a founding member</h1>
-			<p class="lede">We are looking for a small group of founding countries. Founders help write the Charter, and run the Governing Council and the Membership Committee until a new Charter is adopted.</p>
+			<p class="lede">We are looking for a small group of founding countries. Founders help write the Charter, and hold the Governing Council seats, which appoint the Membership Committee.</p>
 		</div>
 		<div>
 			<h2>To join, tell us</h2>
@@ -19,7 +19,8 @@
 				<li>About how many citizens would use it</li>
 				<li>Which rules in the proposal you would change</li>
 			</ul>
-			<p>Reply to the JEX representative who sent you the <a href="/proposal.html" style="color:inherit">proposal</a>.</p>
+			<p><a class="btn" href="/apply">Apply to join</a></p>
+			<p class="note">You'll create a JEX login first, so you can follow your application.</p>
 		</div>
 	</div>
 </section>
@@ -34,7 +35,7 @@
 				<li>An existing member who vouches for it</li>
 				<li>A law at home protecting JEX's account at its central bank</li>
 			</ul>
-			<p>No deposit is needed. New countries start at Probation with a trading limit of {cwu(TIER_RULES.probation.tradingLimit, 0)} CWU.</p>
+			<p>No deposit is needed. New countries start as Members with a trading limit of {cwu(TIER_RULES.member.tradingLimit, 0)} CWU.</p>
 		</div>
 		<div>
 			<h2>After approval</h2>

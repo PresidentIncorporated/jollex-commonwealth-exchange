@@ -68,9 +68,9 @@
 		<h2>Who is in charge</h2>
 		<p>JEX is a private company registered in Jollaria. The member countries make the rules; the JEX company runs the computers and follows them.</p>
 		<div class="g3">
-			<div class="card"><h3>General Assembly</h3><p>Every member country, one central bank each. Changes the Charter and removes members by a 2 in 3 vote.</p></div>
-			<div class="card"><h3>Governing Council</h3><p>Sets limits and fees and admits members. The founding members hold the seats until a new Charter is adopted.</p></div>
-			<div class="card"><h3>Membership Committee</h3><p>Checks new members, sets trading limits and handles problems. Also run by the founding members for now.</p></div>
+			<div class="card"><h3>General Assembly</h3><p>Every member country, one central bank each. A place to talk and give advice; it doesn't vote on matters for now.</p></div>
+			<div class="card"><h3>Governing Council</h3><p>Makes the decisions: limits, fees, new members, Charter changes and removing members (2 in 3 for the last two). Seats are held by the founding members.</p></div>
+			<div class="card"><h3>Membership Committee</h3><p>Checks new members, sets trading limits and handles problems. Its members are appointed by the Governing Council.</p></div>
 		</div>
 		<h3 style="margin-top:28px">Three levels of Arbitration</h3>
 		<div class="g3">
