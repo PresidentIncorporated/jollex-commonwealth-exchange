@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { date, tierLabel } from '$lib/format';
+	import Reputation from '$lib/proposal/Reputation.svelte';
+	import Reputation2 from '$lib/proposal/Reputation2.svelte';
 	let { data } = $props();
 	const members = $derived(data.snapshot?.members ?? []);
 	const incidents = $derived(data.snapshot?.incidents ?? []);
@@ -68,3 +70,6 @@
 		{/if}
 	</div>
 </section>
+
+<Reputation />
+<Reputation2 />

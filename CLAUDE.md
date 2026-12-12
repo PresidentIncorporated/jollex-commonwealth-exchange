@@ -2,7 +2,7 @@
 
 Shared banking and currency exchange for micronations and their citizens. JEX is a private Jollarian company. It is **not** part of the Jollarian government system: never put JEX data in the Jollarian Federation Supabase project, and never give Jollaria's apps special access. The Jollar Central Bank (JCB) joins as an ordinary "connected" member through the public API.
 
-The plain-language proposal for other micronations is `docs/proposal.html`, also published as a private claude.ai artifact (slug `4c9d485b-eec8-4313-8a25-cd2e600404b1`).
+The proposal's content now lives on the site itself: each section is a component in `apps/exchange/src/lib/proposal/` (styles in `proposal.css`), placed on the tab where it belongs (Overview, Markets, Reserve, Members, Rules, Join, Branding studio). `/proposal.html` redirects to `/`. `docs/proposal.html` is kept as a standalone page and private claude.ai artifact (slug `4c9d485b-eec8-4313-8a25-cd2e600404b1`); when rules change, update the site components (and the doc if it's still being shared). Widget scripts must not name a variable `$` (it clashes with Svelte's compiled code).
 
 ## Commands
 
@@ -40,7 +40,7 @@ The website reads only `exchange_public_snapshot()` (read-only, granted to anon)
 ```
 packages/core/   @jex/core: pure TypeScript, no I/O. Pool maths, tier trading limits, account addresses, nation themes.
 apps/exchange/   SvelteKit 2 / Svelte 5. Public site with tabs (routes/(site)/): Overview, Markets, Members, Reserve, Rules, Join, Branding studio. Hosted banks in routes/bank/[nation]/.
-                 Light theme from the proposal lives in src/app.css. /proposal.html is copied from docs/ at dev/build time.
+                 Light theme from the proposal lives in src/app.css; proposal sections in src/lib/proposal/.
 supabase/migrations/  Postgres schema (ledger, pools, incidents, branding).
 docs/proposal.html    The proposal page.
 ```

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CWU_TOTAL_SUPPLY } from '@jex/core';
 	import { cwu } from '$lib/format';
+	import Unit from '$lib/proposal/Unit.svelte';
 	let { data } = $props();
 	const c = $derived(data.snapshot?.cwu);
 	const ok = $derived(c ? BigInt(c.total_micro) === CWU_TOTAL_SUPPLY : null);
@@ -22,21 +23,18 @@
 
 <svelte:head><title>Reserve · JEX</title></svelte:head>
 
-<section class="band mint">
-	<div class="wrap g2" style="align-items:center">
-		<div>
-			<p class="cap">1,000,000,000</p>
-			<p style="font-size:20px;margin:8px 0 0"><b>Commonwealth Units, ever.</b> Not one more.</p>
-		</div>
-		<div>
-			<h1 style="font-size:clamp(28px,4vw,40px)">The Commonwealth Reserve</h1>
-			<p>All one billion CWU were made once, on day one. They only leave the Reserve to start a new country's jar, and that starting amount can never be taken out again. Citizens never hold CWU.</p>
-		</div>
+<section class="band">
+	<div class="wrap">
+		<h1>The Commonwealth Reserve</h1>
+		<p class="lede">All one billion Commonwealth Units were made once, on day one. They only leave the Reserve to start a new country's jar, and that starting amount can never be taken out again.</p>
 	</div>
 </section>
 
+<Unit />
+
 <section class="band">
 	<div class="wrap">
+		<h2>Live check</h2>
 		{#if data.dbError}<p class="error">{data.dbError}</p>{/if}
 		{#if c}
 			<p>

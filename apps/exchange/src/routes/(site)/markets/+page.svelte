@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, formatUnits, priceInCwu, tierLabel } from '$lib/format';
+	import Rates from '$lib/proposal/Rates.svelte';
+	import Deals from '$lib/proposal/Deals.svelte';
 	let { data } = $props();
 	const markets = $derived(data.snapshot?.markets ?? []);
 </script>
@@ -43,10 +45,5 @@
 	</div>
 </section>
 
-<section class="band alt">
-	<div class="wrap g3">
-		<div class="card"><h3>Prices move by themselves</h3><p>When people sell a currency, its jar fills up with it and the price goes down. When people buy it, the price goes up.</p></div>
-		<div class="card"><h3>Starting CWU is locked</h3><p>The CWU that opened a jar can never be taken out. Sellers can only take CWU that real buyers put in.</p></div>
-		<div class="card"><h3>Trading limits</h3><p>A jar can hold only so much paid-in CWU for its country's level. When it's full, buying pauses until the country moves up.</p></div>
-	</div>
-</section>
+<Rates />
+<Deals />

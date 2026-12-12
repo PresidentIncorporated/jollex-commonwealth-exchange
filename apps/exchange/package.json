@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-proposal.mjs && vite dev --port 5180 --strictPort",
-    "build": "node scripts/copy-proposal.mjs && vite build",
+    "dev": "vite dev --port 5180 --strictPort",
+    "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../../app.css';
+	import '$lib/proposal/proposal.css';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 

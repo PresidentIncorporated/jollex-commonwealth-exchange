@@ -1,5 +1,10 @@
 <script lang="ts">
 	import { cwu } from '$lib/format';
+	import Network from '$lib/proposal/Network.svelte';
+	import Words from '$lib/proposal/Words.svelte';
+	import Citizens from '$lib/proposal/Citizens.svelte';
+	import Offer from '$lib/proposal/Offer.svelte';
+	import Roadmap from '$lib/proposal/Roadmap.svelte';
 	let { data } = $props();
 	const s = $derived(data.snapshot);
 </script>
@@ -15,7 +20,7 @@
 		</p>
 		<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
 			<a class="btn" href="/join">Become a founding member</a>
-			<a class="btn ghost" href="/rules">How it works</a>
+			<a class="btn ghost" href="#words">How it works</a>
 		</p>
 	</div>
 </section>
@@ -32,7 +37,13 @@
 	</div>
 </section>
 
-<section class="band">
+<Network />
+<Words />
+<Citizens />
+<Offer />
+<Roadmap />
+
+<section class="band alt">
 	<div class="wrap">
 		<h2>What's here</h2>
 		<div class="g3">
