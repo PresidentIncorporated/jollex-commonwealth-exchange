@@ -139,7 +139,7 @@
 	}
 	.ct {
 		background: var(--acc);
-		color: #04140c;
+		color: #ffffff;
 		border-radius: 99px;
 		font-size: 11px;
 		padding: 0 6px;

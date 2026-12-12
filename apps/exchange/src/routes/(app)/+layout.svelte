@@ -37,7 +37,7 @@
 	});
 </script>
 
-<svelte:head><meta name="theme-color" content="#0b0e11" /></svelte:head>
+<svelte:head><meta name="theme-color" content="#ffffff" /></svelte:head>
 
 <div class="jx-app">
 	<a class="skip" href="#main">Skip to content</a>
@@ -106,22 +106,22 @@
 </div>
 
 <style>
-	/* The signed-in area is an exchange terminal: dark, dense, tabular numbers.
+	/* The signed-in area is an exchange terminal: light, dense, tabular numbers.
 	   Pop-ups (<dialog>) keep the light proposal theme so long reading stays comfortable. */
 	:global(body:has(.jx-app)) {
-		--bg: #0b0e11;
-		--panel: #12161c;
-		--panel2: #181d25;
-		--ink: #eaecef;
-		--ink2: #8d97a5;
-		--line: #242b35;
-		--acc: #20c77a;
-		--up: #20c77a;
-		--down: #f6465d;
-		--warn: #f6465d;
-		--mint: #10392a;
-		--mintink: #7ee8b3;
-		color-scheme: dark;
+		--bg: #ffffff;
+		--panel: #f7f8f9;
+		--panel2: #eef1f3;
+		--ink: #0b0c0c;
+		--ink2: #5a6470;
+		--line: #e2e6e9;
+		--acc: #0a7a45;
+		--up: #0a8a4e;
+		--down: #d92d3a;
+		--warn: #b42318;
+		--mint: #b8f5d0;
+		--mintink: #0b0c0c;
+		color-scheme: light;
 		background: var(--bg);
 		color: var(--ink);
 		font-size: 15px;
@@ -161,7 +161,7 @@
 	:global(.jx-app main .btn) {
 		background: var(--acc);
 		border-color: var(--acc);
-		color: #04140c;
+		color: #ffffff;
 		min-height: 40px;
 		font-size: 14px;
 	}
@@ -325,7 +325,7 @@
 		border-radius: 12px;
 		padding: 6px;
 		display: grid;
-		box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+		box-shadow: 0 12px 32px rgb(16 24 32 / 0.12);
 	}
 	.menu.end {
 		left: auto;

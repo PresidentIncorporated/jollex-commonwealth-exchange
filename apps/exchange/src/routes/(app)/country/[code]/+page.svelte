@@ -288,7 +288,7 @@
 	}
 	.stepper .done .n {
 		background: var(--acc);
-		color: #04140c;
+		color: #ffffff;
 	}
 	.grid {
 		display: grid;
