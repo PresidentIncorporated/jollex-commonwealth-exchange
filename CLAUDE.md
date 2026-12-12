@@ -69,8 +69,14 @@ docs/proposal.html    The proposal page.
 ## JEX site login and membership applications
 
 - The JEX site has its own login (cookie `jex-site`, path `/`), separate from every bank's (`jex-bank-<code>`, path `/bank/<code>`). Routes: `/signin`, `/signup`, `/auth/confirm`, `/signout` in `routes/(site)/`.
-- Signed-in pages live in `routes/(app)/` with their own header and menu (no public info tabs): `/account`, `/exchange` (rates and jars, view only; admins also see test jars), `/resources` (links to everything a member needs: the application, API docs, rules, markets; there is no Apply tab, `/info` redirects here), `/apply`, and for JEX admins `/admin/exchange` (Exchange admin: tools only) and `/admin` (applications). The public header just shows "Your account".
+- Signed-in pages live in `routes/(app)/` with their own header and menu (no public info tabs): `/account`, `/exchange` (rates and jars, view only; admins also see test jars), `/resources` (equal-sized cards; in-app pages open as links, everything that lives on the public site opens in a pop-up `<dialog>` instead of leaving the signed-in area; there is no Apply tab, `/info` redirects here), `/status` (JEX maintainers and admins), `/apply`, and for JEX admins `/admin/exchange` (Exchange admin: tools only) and `/admin` (applications). The public header just shows "Your account".
 - **Exchange admin** (`/admin/exchange`, migration `20261212000100`): forms that call `jex_admin_add_nation`, `jex_admin_open_pool` (country money from the `member_bank` contra account, starting CWU from the Reserve, journal kind `pool_open`), `jex_admin_set_pool_status` (pausing needs a reason), `jex_admin_set_tier` (suspending needs a reason) and `jex_setup_hosted_bank`. It also issues/revokes API keys and shows the latest balance statements. Rates and jars are on `/exchange` (cross rates: `$lib/rates.ts` + `CrossRates.svelte`, jar table `MarketsTable.svelte`, both also on public Markets). The seed opens AUR and BOR jars in the test DB.
+
+## Status page (`/status`)
+
+For JEX developers and digital maintainers (migration `20261212000300_ops_status.sql`). Table `jex_maintainers`; `_jex_is_maintainer()` = admin or maintainer; `jex_me` returns `is_maintainer`. Admins add/remove maintainers on the page (`jex_admin_set_maintainer`). Maintainers can only look; money, members and keys stay admin-only.
+
+`jex_ops_status()` gives ledger checks (CWU total excluding genesis = 1,000,000,000, balanced journals, no overdrafts, jars at or above starting CWU, hosted bank ledgers sum to zero, guard triggers enabled), API usage, each connected member (keys, last use, last statement vs ledger) and each hosted bank (staff, customers, money supply, activity, theme). The page also times live checks of the database, Supabase Auth health, the public snapshot and `/api/v1/rates`, and shows deployment info.
 
 ## JEX API (v1)
 

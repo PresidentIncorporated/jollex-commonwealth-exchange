@@ -24,7 +24,7 @@ export type Application = {
 	created_at: string;
 	updated_at: string;
 };
-export type SiteMe = { email: string; is_admin: boolean; applications: Application[] };
+export type SiteMe = { email: string; is_admin: boolean; is_maintainer?: boolean; applications: Application[] };
 
 /** The signed-in person on the JEX site, or null. */
 export async function siteMe(locals: App.Locals): Promise<SiteMe | null> {

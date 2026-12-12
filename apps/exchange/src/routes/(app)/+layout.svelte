@@ -3,12 +3,13 @@
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 
-	let { children, data }: { children: Snippet; data: { user: { email: string; is_admin: boolean }; hasOpenApplication: boolean } } = $props();
+	let { children, data }: { children: Snippet; data: { user: { email: string; is_admin: boolean; is_maintainer: boolean }; hasOpenApplication: boolean } } = $props();
 
 	const items = $derived([
 		{ href: '/account', label: 'Your account' },
 		{ href: '/exchange', label: 'Exchange' },
 		{ href: '/resources', label: 'Resources' },
+		...(data.user.is_maintainer ? [{ href: '/status', label: 'Status' }] : []),
 		...(data.user.is_admin
 			? [
 					{ href: '/admin/exchange', label: 'Exchange admin' },
