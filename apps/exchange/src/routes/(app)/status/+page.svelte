@@ -135,7 +135,7 @@
 				{ops.api.active_keys} active keys, {ops.api.keys_used_24h} used in the last 24 h, {ops.api.statements_24h} statements in the last 24 h.
 			</p>
 			{#if ops.connected.length === 0}
-				<div class="empty"><b>No connected members yet</b>Add one on <a href="/admin/exchange">Exchange admin</a> and give it an API key.</div>
+				<div class="empty"><b>No connected members yet</b>Add one on <a href="/admin/countries">Admin → Countries</a>; its representative connects the bank.</div>
 			{:else}
 				<div class="scroll">
 					<table>
@@ -209,7 +209,7 @@
 					<dt>Database</dt><dd>{data.deploy.database}</dd>
 					<dt>Postgres</dt><dd>{ops.database.postgres}, {mb(ops.database.size_bytes)}</dd>
 					<dt>Latest migration</dt><dd><code>{ops.database.latest_migration ?? 'unknown'}</code></dd>
-					<dt>Open applications</dt><dd><a href="/admin">{ops.open_applications}</a></dd>
+					<dt>Open applications</dt><dd><a href="/admin/applications">{ops.open_applications}</a></dd>
 				</dl>
 				<h3>Dashboards</h3>
 				<ul>
@@ -231,7 +231,7 @@
 					</ul>
 				{/if}
 
-				<h2>Team</h2>
+				<h2 id="team">Team</h2>
 				<p class="note">Admins can change money, members and keys. Maintainers can see this page.</p>
 				<dl class="facts">
 					<dt>Admins</dt><dd>{ops.team.admins.join(', ') || '–'}</dd>

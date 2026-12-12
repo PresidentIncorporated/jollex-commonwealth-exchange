@@ -1,54 +1,203 @@
 <script lang="ts">
 	import '../../app.css';
 	import { page } from '$app/state';
+	import { fmtRate } from '$lib/rates';
 	import type { Snippet } from 'svelte';
+	import type { Ticker } from '$lib/types';
 
-	let { children, data }: { children: Snippet; data: { user: { email: string; is_admin: boolean; is_maintainer: boolean }; hasOpenApplication: boolean } } = $props();
+	let {
+		children,
+		data
+	}: {
+		children: Snippet;
+		data: {
+			user: { email: string; is_admin: boolean; is_maintainer: boolean };
+			countries: { code: string; name: string }[];
+			hasOpenApplication: boolean;
+			tickers: Ticker[];
+		};
+	} = $props();
 
-	const items = $derived([
-		{ href: '/account', label: 'Your account' },
-		{ href: '/exchange', label: 'Exchange' },
-		{ href: '/resources', label: 'Resources' },
-		...(data.user.is_maintainer ? [{ href: '/status', label: 'Status' }] : []),
-		...(data.user.is_admin
-			? [
-					{ href: '/admin/exchange', label: 'Exchange admin' },
-					{ href: '/admin', label: 'Applications' }
-				]
-			: [])
-	]);
+	const main = [
+		{ href: '/exchange', label: 'Markets' },
+		{ href: '/swap', label: 'Swap' },
+		{ href: '/account', label: 'Portfolio' },
+		{ href: '/resources', label: 'Resources' }
+	];
 	const p = $derived(page.url.pathname);
-	// /admin/exchange has its own tab; every other /admin page belongs to Applications.
-	const active = (href: string) =>
-		href === '/admin' ? p === '/admin' || (p.startsWith('/admin/') && !p.startsWith('/admin/exchange')) : p === href || p.startsWith(href + '/');
+	const on = (href: string) => p === href || p.startsWith(href + '/');
+	const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+	// Two identical halves, each wide enough to fill the screen, so the tape loops without a gap.
+	const half = $derived(data.tickers.length ? Array.from({ length: Math.ceil(10 / data.tickers.length) }, () => data.tickers).flat() : []);
+	const tape = $derived([...half, ...half]);
+	// Close an open menu after navigating.
+	$effect(() => {
+		p;
+		document.querySelectorAll<HTMLDetailsElement>('.jx-top details[open]').forEach((d) => (d.open = false));
+	});
 </script>
 
-<a class="skip" href="#main">Skip to content</a>
+<svelte:head><meta name="theme-color" content="#0b0e11" /></svelte:head>
 
-<header class="top">
-	<div class="wrap bar">
-		<a class="brand" href="/account" aria-label="JEX, your account">
-			<img class="mark" src="/jex-logo.svg" alt="" width="40" height="40" />
-			<span class="name">JEX</span>
-		</a>
-		<div class="who">
-			<span class="email" title={data.user.email}>{data.user.email}</span>
-			<form method="POST" action="/signout"><button class="btn ghost sm">Sign out</button></form>
+<div class="jx-app">
+	<a class="skip" href="#main">Skip to content</a>
+
+	<header class="jx-top">
+		<div class="bar">
+			<a class="brand" href="/exchange" aria-label="JEX markets">
+				<img class="mark" src="/jex-logo.svg" alt="" width="30" height="30" />
+				<span>JEX</span>
+			</a>
+			<nav class="main" aria-label="Exchange">
+				{#each main as t}<a href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}</a>{/each}
+			</nav>
+			<div class="right">
+				{#if data.countries.length === 1}
+					<a class="chip" href="/country/{data.countries[0].code}" aria-current={on('/country') ? 'page' : undefined}>
+						<span class="flag">{data.countries[0].code}</span> Your country
+					</a>
+				{:else if data.countries.length > 1}
+					<details class="dd">
+						<summary class="chip" class:cur={on('/country')}>Your countries ▾</summary>
+						<div class="menu">
+							{#each data.countries as c}<a href="/country/{c.code}"><span class="flag">{c.code}</span> {c.name}</a>{/each}
+						</div>
+					</details>
+				{/if}
+				{#if data.user.is_admin}
+					<a class="chip" href="/admin" aria-current={on('/admin') ? 'page' : undefined}>Admin</a>
+				{/if}
+				{#if data.user.is_maintainer}
+					<a class="chip" href="/status" aria-current={on('/status') ? 'page' : undefined}>Status</a>
+				{/if}
+				<details class="dd">
+					<summary class="me" aria-label="Your profile">{data.user.email.slice(0, 1).toUpperCase()}</summary>
+					<div class="menu end">
+						<span class="who">{data.user.email}</span>
+						<a href="/account">Portfolio</a>
+						<a href="/apply">Apply for your country</a>
+						<a href="/">Public site</a>
+						<form method="POST" action="/signout"><button>Sign out</button></form>
+					</div>
+				</details>
+			</div>
 		</div>
-	</div>
-	<nav class="wrap tabs" aria-label="Your account">
-		{#each items as t}
-			<a href={t.href} aria-current={active(t.href) ? 'page' : undefined}>{t.label}</a>
-		{/each}
-		<a class="out" href="/">Public site</a>
-	</nav>
-</header>
+		<nav class="main mobile" aria-label="Exchange">
+			{#each main as t}<a href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}</a>{/each}
+		</nav>
+		{#if tape.length}
+			<div class="tape" aria-label="Prices in CWU">
+				<div class="roll" style="--n:{half.length}">
+					{#each tape as t, i}
+						<a href="/exchange/{t.code}" aria-hidden={i >= data.tickers.length ? 'true' : undefined} tabindex={i >= data.tickers.length ? -1 : undefined}>
+							<b>{t.code}</b>
+							<span class="px">{fmtRate(t.price)}</span>
+							<span class:up={t.change_24h > 0} class:down={t.change_24h < 0}>{pct(t.change_24h)}</span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</header>
 
-<main id="main">
-	{@render children()}
-</main>
+	<main id="main">
+		{@render children()}
+	</main>
+</div>
 
 <style>
+	/* The signed-in area is an exchange terminal: dark, dense, tabular numbers.
+	   Pop-ups (<dialog>) keep the light proposal theme so long reading stays comfortable. */
+	:global(body:has(.jx-app)) {
+		--bg: #0b0e11;
+		--panel: #12161c;
+		--panel2: #181d25;
+		--ink: #eaecef;
+		--ink2: #8d97a5;
+		--line: #242b35;
+		--acc: #20c77a;
+		--up: #20c77a;
+		--down: #f6465d;
+		--warn: #f6465d;
+		--mint: #10392a;
+		--mintink: #7ee8b3;
+		color-scheme: dark;
+		background: var(--bg);
+		color: var(--ink);
+		font-size: 15px;
+	}
+	:global(.jx-app dialog) {
+		--bg: #ffffff;
+		--panel: #f5f7f6;
+		--panel2: #eef1ef;
+		--ink: #0b0c0c;
+		--ink2: #4a504d;
+		--line: #d9dedb;
+		--acc: #0a7a45;
+		--warn: #b42318;
+		--mint: #b8f5d0;
+		--mintink: #0b0c0c;
+		color-scheme: light;
+		font-size: 17px;
+	}
+	:global(.jx-app main .band) {
+		padding-block: 24px 40px;
+	}
+	:global(.jx-app main h1) {
+		font-size: clamp(24px, 3vw, 32px);
+	}
+	:global(.jx-app main h2) {
+		font-size: 19px;
+	}
+	:global(.jx-app main .lede) {
+		font-size: 16px;
+		color: var(--ink2);
+	}
+	:global(.jx-app main .card),
+	:global(.jx-app main .empty) {
+		background: var(--panel);
+		border-color: var(--line);
+	}
+	:global(.jx-app main .btn) {
+		background: var(--acc);
+		border-color: var(--acc);
+		color: #04140c;
+		min-height: 40px;
+		font-size: 14px;
+	}
+	:global(.jx-app main .btn.ghost) {
+		background: transparent;
+		border-color: var(--line);
+		color: var(--ink);
+	}
+	:global(.jx-app main .btn.ghost:hover) {
+		border-color: var(--ink2);
+	}
+	:global(.jx-app main .form input),
+	:global(.jx-app main .form select),
+	:global(.jx-app main .form textarea) {
+		background: var(--bg);
+		font-size: 15px;
+	}
+	:global(.jx-app main th) {
+		font: 600 12px Inter, sans-serif;
+		color: var(--ink2);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	:global(.jx-app main table) {
+		font-size: 14px;
+	}
+	:global(.jx-app .up) {
+		color: var(--up);
+	}
+	:global(.jx-app .down) {
+		color: var(--down);
+	}
+	:global(.jx-app .num) {
+		font-variant-numeric: tabular-nums;
+	}
+
 	.skip {
 		position: absolute;
 		left: -9999px;
@@ -56,86 +205,223 @@
 	.skip:focus {
 		left: 16px;
 		top: 8px;
-		z-index: 10;
-		background: var(--bg);
+		z-index: 20;
+		background: var(--panel);
 		padding: 8px 12px;
 	}
-	.top {
+	.jx-top {
 		position: sticky;
 		top: 0;
-		z-index: 5;
-		background: var(--panel);
+		z-index: 10;
+		background: color-mix(in srgb, var(--bg) 92%, transparent);
+		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--line);
-		padding-inline: max(5vw, 16px);
 	}
 	.bar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding-top: 14px;
+		gap: 24px;
+		height: 56px;
+		padding-inline: max(3vw, 14px);
 	}
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 		color: var(--ink);
 		text-decoration: none;
 		font: 700 18px 'Space Grotesk', sans-serif;
 	}
 	.mark {
-		width: 40px;
-		height: 40px;
-		flex: none;
+		width: 30px;
+		height: 30px;
+		border-radius: 6px;
+		background: #fff;
 	}
-	.who {
+	.main {
 		display: flex;
-		align-items: center;
-		gap: 12px;
+		gap: 2px;
 	}
-	.who form {
-		margin: 0;
-	}
-	.email {
-		color: var(--ink2);
-		font-size: 14px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		max-width: 240px;
-	}
-	.sm {
-		min-height: 36px;
-		padding: 0 12px;
-		font-size: 14px;
-	}
-	.tabs {
-		display: flex;
-		gap: 4px;
-		overflow-x: auto;
-		scrollbar-width: none;
-		margin-top: 8px;
-	}
-	.tabs a {
-		flex: none;
-		padding: 10px 14px 12px;
+	.main a {
+		padding: 8px 12px;
+		border-radius: 8px;
 		color: var(--ink2);
 		text-decoration: none;
 		font-weight: 600;
-		font-size: 15px;
-		border-bottom: 3px solid transparent;
+		font-size: 14px;
 	}
-	.tabs a[aria-current='page'] {
+	.main a:hover {
 		color: var(--ink);
-		border-bottom-color: var(--acc);
 	}
-	.tabs .out {
+	.main a[aria-current='page'] {
+		color: var(--ink);
+		background: var(--panel2);
+	}
+	.main.mobile {
+		display: none;
+	}
+	.right {
 		margin-left: auto;
-		font-weight: 500;
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
-	@media (max-width: 600px) {
-		.email {
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border: 1px solid var(--line);
+		border-radius: 99px;
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+	.chip::-webkit-details-marker {
+		display: none;
+	}
+	.chip[aria-current='page'],
+	.chip.cur {
+		border-color: var(--acc);
+		color: var(--acc);
+	}
+	.flag {
+		font: 700 11px 'Space Grotesk', sans-serif;
+		background: var(--panel2);
+		border-radius: 4px;
+		padding: 1px 5px;
+		color: var(--ink);
+	}
+	.dd {
+		position: relative;
+	}
+	.dd summary {
+		list-style: none;
+	}
+	.dd summary::-webkit-details-marker {
+		display: none;
+	}
+	.me {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--mint);
+		color: var(--mintink);
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.menu {
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 0;
+		min-width: 220px;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		padding: 6px;
+		display: grid;
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+	}
+	.menu.end {
+		left: auto;
+		right: 0;
+	}
+	.menu a,
+	.menu button {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		padding: 8px 10px;
+		border-radius: 8px;
+		color: var(--ink);
+		text-decoration: none;
+		font: 500 14px Inter, sans-serif;
+		background: none;
+		border: 0;
+		text-align: left;
+		cursor: pointer;
+		width: 100%;
+	}
+	.menu a:hover,
+	.menu button:hover {
+		background: var(--panel2);
+	}
+	.menu form {
+		margin: 0;
+		border-top: 1px solid var(--line);
+		padding-top: 4px;
+		margin-top: 4px;
+	}
+	.who {
+		padding: 8px 10px;
+		font-size: 13px;
+		color: var(--ink2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 260px;
+	}
+	.tape {
+		overflow: hidden;
+		border-top: 1px solid var(--line);
+		height: 32px;
+		mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+	}
+	.roll {
+		display: flex;
+		width: max-content;
+		animation: roll calc(var(--n) * 6s + 12s) linear infinite;
+	}
+	.tape:hover .roll {
+		animation-play-state: paused;
+	}
+	.roll a {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		height: 32px;
+		padding: 0 18px;
+		color: var(--ink2);
+		text-decoration: none;
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+		border-right: 1px solid var(--line);
+	}
+	.roll b {
+		color: var(--ink);
+	}
+	.px {
+		color: var(--ink);
+	}
+	@keyframes roll {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.roll {
+			animation: none;
+		}
+		.tape {
+			overflow-x: auto;
+		}
+	}
+	@media (max-width: 760px) {
+		.bar .main {
 			display: none;
+		}
+		.main.mobile {
+			display: flex;
+			overflow-x: auto;
+			padding: 0 max(3vw, 14px) 8px;
+		}
+		.chip {
+			padding: 5px 9px;
 		}
 	}
 </style>

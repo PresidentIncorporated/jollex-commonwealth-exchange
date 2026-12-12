@@ -50,3 +50,49 @@ export interface Incident {
 	supersedes: string | null;
 	created_at: string;
 }
+
+/** A jar as the signed-in area sees it (admins also get test jars). */
+export type AppMarket = Market & { is_sandbox?: boolean; paused_reason?: string | null };
+
+/** `exchange_tickers()`: price in CWU now, 24h change (%), 24h volume and a sparkline. */
+export interface Ticker {
+	code: string;
+	price: number;
+	price_24h_ago: number;
+	change_24h: number;
+	volume_24h_cwu: string;
+	trades_24h: number;
+	spark: number[];
+}
+
+/** `jex_country(code)`: a country's console for its representatives and JEX admins. */
+export interface CountryView {
+	code: string;
+	name: string;
+	membership: 'hosted' | 'connected';
+	tier: Tier;
+	is_sandbox: boolean;
+	suspension_reason: string | null;
+	joined_at: string;
+	currency: { code: string; name: string; symbol: string; decimals: number } | null;
+	jar: { status: 'active' | 'paused'; paused_reason: string | null; fee_bps: number; currency_reserve: string; cwu_reserve: string; starting_cwu: string; opened_at: string } | null;
+	expected_balance: string | null;
+	link: {
+		base_url: string;
+		key_hint: string;
+		status: 'unverified' | 'verified' | 'failed';
+		bank_name: string | null;
+		protocol: string | null;
+		jex_account_number: string | null;
+		last_balance: string | null;
+		last_check: { name: string; ok: boolean; detail: string }[] | null;
+		last_check_at: string | null;
+		verified_at: string | null;
+		updated_at: string;
+	} | null;
+	hosted_bank: { set_up: boolean; jex_account_number: string | null; jex_balance: string | null } | null;
+	listing_blocker: string | null;
+	keys: { id: string; label: string; prefix: string; created_at: string; revoked_at: string | null; last_used_at: string | null }[];
+	statements: { reported: string; expected: string; matches: boolean; source: 'api' | 'link_check'; as_of: string; received_at: string }[];
+	reps: string[];
+}

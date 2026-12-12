@@ -79,11 +79,37 @@ begin
   perform set_config('request.jwt.claims', '', false);
 end $$;
 
--- Open jars for the two sandbox currencies so the exchange pages have data.
+-- The test web server's secret (JEX_SERVER_SECRET in .env.localdb.local, written by nas-db.mjs).
+insert into public.jex_server_keys (key_hash, label)
+values (extensions.digest('jex-test-server-secret-nas-db-only-0123456789', 'sha256'), 'TrueNAS test server');
+
+-- Open jars for the two sandbox currencies so the exchange pages have data. A jar's money has to
+-- be in JEX's account at the bank first, so each governor moves it there.
 do $$
+declare v_from text; v_jex text;
 begin
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000002');
+  select number into v_from from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XA' and a.kind = 'treasury';
+  select number into v_jex from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XA' and a.kind = 'jex';
+  perform public.cb_transfer('XA', v_from, v_jex, 500000, 'Money for the AUR jar on JEX');
+
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000004');
+  perform public.cb_money_supply('XB', 'mint', 3000000, 'Starting money for testing');
+  select number into v_from from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XB' and a.kind = 'treasury';
+  select number into v_jex from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XB' and a.kind = 'jex';
+  perform public.cb_transfer('XB', v_from, v_jex, 2000000, 'Money for the BOR jar on JEX');
+
   perform pg_temp.act_as('00000000-0000-4000-a000-000000000001');
   perform public.jex_admin_open_pool('AUR', 500000, 50000);   -- 0.1 CWU per AUR
   perform public.jex_admin_open_pool('BOR', 2000000, 50000);  -- 0.025 CWU per BOR
+  perform set_config('request.jwt.claims', '', false);
+end $$;
+
+-- Nordmark is a connected (own bank) test country that hasn't linked its bank yet;
+-- rep@nordmark.test represents it, so the "Your country" page and the link test can be tried.
+do $$
+begin
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000001');
+  perform public.jex_admin_add_nation('{"code":"XN","name":"Nordmark (sandbox)","membership":"connected","currency_code":"NMK","currency_name":"Nordmark krone","symbol":"kr","decimals":2,"is_sandbox":true,"rep_email":"rep@nordmark.test"}'::jsonb);
   perform set_config('request.jwt.claims', '', false);
 end $$;

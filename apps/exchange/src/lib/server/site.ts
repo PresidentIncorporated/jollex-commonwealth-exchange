@@ -24,7 +24,14 @@ export type Application = {
 	created_at: string;
 	updated_at: string;
 };
-export type SiteMe = { email: string; is_admin: boolean; is_maintainer?: boolean; applications: Application[] };
+export type SiteMe = {
+	email: string;
+	is_admin: boolean;
+	is_maintainer?: boolean;
+	/** Countries this person runs on JEX (representative or hosted-bank governor). */
+	countries?: { code: string; name: string }[];
+	applications: Application[];
+};
 
 /** The signed-in person on the JEX site, or null. */
 export async function siteMe(locals: App.Locals): Promise<SiteMe | null> {
@@ -50,4 +57,4 @@ export async function siteAct<T = unknown>(locals: App.Locals, fn: string, args:
 
 /** Only same-site paths, never the banks (they have their own logins). */
 export const safeNext = (next: string | null | undefined) =>
-	next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/bank/') ? next : '/account';
+	next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/bank/') ? next : '/exchange';

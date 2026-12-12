@@ -31,7 +31,7 @@
 		</a>
 		<div class="who">
 			{#if data.user}
-				<a class="btn sm" href="/account" title={data.user.email}>Your account</a>
+				<a class="btn sm" href="/exchange" title={data.user.email}>Open the exchange</a>
 			{:else}
 				<a class="btn ghost sm" href="/signin">Sign in</a>
 			{/if}

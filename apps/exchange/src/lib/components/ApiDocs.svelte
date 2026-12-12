@@ -7,17 +7,17 @@
 
 <div class="api-docs">
 		{#if toc}<nav class="toc" aria-label="On this page">
-			<a href="#keys">Keys</a><a href="#amounts">Amounts</a><a href="#errors">Errors</a><a href="#rates">Rates</a><a href="#quote">Quote</a><a href="#nation">Your country</a><a href="#statements">Statements</a><a href="#next">Coming next</a>
+			<a href="#keys">Keys</a><a href="#amounts">Amounts</a><a href="#errors">Errors</a><a href="#rates">Rates</a><a href="#quote">Quote</a><a href="#nation">Your country</a><a href="#statements">Statements</a><a href="#bank-protocol">Bank protocol</a><a href="#next">Coming next</a>
 		</nav>{/if}
 		<p>Base URL: <code>{base}</code>. Everything is JSON over HTTPS.</p>
 
 		<h2 id="keys">Keys</h2>
-		<p>JEX gives each connected country an API key that starts with <code>jex_</code>. Send it in a header:</p>
+		<p>Each connected country gets API keys that starts with <code>jex_</code>. Send it in a header:</p>
 		<pre>Authorization: Bearer jex_…</pre>
 		<ul>
 			<li>The key is shown once, when JEX creates it. JEX keeps only a fingerprint (hash) of it.</li>
 			<li><b>Keep it on your bank's server.</b> Never put it in a web page, a phone app or a public setting. Anyone with the key can act for your country.</li>
-			<li>JEX can revoke a key at any time. If yours leaks, tell JEX and get a new one.</li>
+			<li>Your country's representatives can create and revoke keys themselves under <b>Your country</b> (up to 5 active).</li>
 		</ul>
 		<p>Rates and quotes are public and need no key.</p>
 
@@ -102,6 +102,27 @@
 curl -H "Authorization: Bearer $JEX_API_KEY" ${base}/nation
 curl -X POST -H "Authorization: Bearer $JEX_API_KEY" -H "Content-Type: application/json" \\
      -d '{"balance":"500000.00"}' ${base}/statements`}</pre>
+
+		<h2 id="bank-protocol">Bank protocol (jex-bank/1)</h2>
+		<p>The API above is how your bank calls JEX. The bank protocol is the other direction: how <b>JEX calls your bank</b>. Every connected central bank serves the same four endpoints, so JEX can work with any of them the same way. A currency can only be listed once its bank passes the connection test.</p>
+		<ol>
+			<li>Your bank opens an account for JEX and creates an <b>access key</b> for JEX that can only read that account and check account numbers.</li>
+			<li>Your representative enters the bank's JEX address and the key under <b>Your country → Central bank connection</b> and presses <b>Save and test</b>.</li>
+			<li>JEX's server calls the four endpoints. When every check passes, the bank shows as connected and the balance JEX sees is recorded as a statement. The test must have passed in the last 24 hours when the jar opens, and JEX's account must hold at least what goes into it.</li>
+		</ol>
+		<p>JEX sends <code>Authorization: Bearer &lt;access key&gt;</code> on every call. Amounts are decimal text with the currency's decimal places, like <code>"1000000.00"</code>. The address must be <code>https://</code> on a public domain; JEX does not follow redirects and waits at most 8 seconds.</p>
+		<div class="scroll">
+			<table>
+				<thead><tr><th>Call</th><th>Answer</th></tr></thead>
+				<tbody>
+					<tr><td><code>GET /info</code></td><td><code>{`{ "protocol": "jex-bank/1", "bank_name": "…", "currency": { "code": "JFJ", "decimals": 2 }, "jex_account_number": "…" }`}</code><br />The currency code and decimal places must match the country's currency on JEX.</td></tr>
+					<tr><td><code>GET /jex-account</code></td><td><code>{`{ "number": "…", "balance": "1000000.00", "currency": "JFJ", "as_of": "2026-12-12T12:00:00Z", "open": true, "frozen": false }`}</code></td></tr>
+					<tr><td><code>GET /accounts/{'{number}'}</code></td><td><code>{`{ "exists": true, "can_receive": true }`}</code> Never names.</td></tr>
+					<tr><td><code>POST /transfers</code></td><td>Body <code>{`{ "to_account": "…", "amount": "10.00", "reference": "…", "dry_run": true }`}</code> → <code>{`{ "dry_run": true, "would_succeed": true, "reason": null }`}</code>. Version 1 only asks dry runs; nothing moves. Live payouts come with swaps.</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p>Errors: any status other than 200 with <code>{`{ "error": { "code": "…", "message": "…" } }`}</code>. The Jollar Central Bank serves this protocol at <code>https://jcb.jollaria.org/jex/v1</code>.</p>
 
 		<h2 id="next">Coming next</h2>
 		<p>Swaps for citizens, transfers between members, deals, and notifications when something changes. To get a key, your country must be a member: <a href="/join">see how to join</a>.</p>

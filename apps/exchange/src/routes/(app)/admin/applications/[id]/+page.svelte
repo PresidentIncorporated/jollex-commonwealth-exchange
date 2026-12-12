@@ -10,7 +10,7 @@
 <section class="band">
 	<div class="wrap g2">
 		<div>
-			<p><a href="/admin">← All applications</a></p>
+			<p><a href="/admin/applications">← All applications</a></p>
 			<h1>{a.country_name}</h1>
 			<p><span class="pill" class:good={a.status === 'approved'} class:warn={a.status === 'declined'}>{STATUS_LABEL[a.status]}</span></p>
 			<dl class="facts">
@@ -47,7 +47,7 @@
 							<button class="btn ghost" name="status" value="declined">Decline</button>
 						</div>
 					</form>
-					<p class="note">Approving doesn't create the country on JEX yet: setting up its bank and jar is still done by hand.</p>
+					<p class="note">After approving, add the country on <a href="/admin/countries">Countries</a>: the form can fill itself in from this application.</p>
 				{/if}
 			</div>
 		</div>

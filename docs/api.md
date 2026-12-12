@@ -128,6 +128,23 @@ curl -X POST -H "Authorization: Bearer $JEX_API_KEY" -H "Content-Type: applicati
      -d '{"balance":"500000.00"}' https://jex.jollaria.org/api/v1/statements
 ```
 
+## Bank protocol (jex-bank/1)
+
+The other direction: how **JEX calls a member's central bank**. Every connected bank serves the same four endpoints under one base address (the JCB's is `https://jcb.jollaria.org/jex/v1`). JEX authenticates with `Authorization: Bearer <access key>`, a key the bank creates for JEX that can only read JEX's account and check account numbers. Amounts are decimal strings with the currency's decimal places.
+
+| Call | Answer |
+|---|---|
+| `GET /info` | `{ protocol: "jex-bank/1", bank_name, currency: { code, decimals }, jex_account_number }` |
+| `GET /jex-account` | `{ number, balance: "1000000.00", currency, as_of, open, frozen }` |
+| `GET /accounts/{number}` | `{ exists, can_receive }` (never names) |
+| `POST /transfers` | body `{ to_account, amount, reference, dry_run: true }` → `{ dry_run: true, would_succeed, reason }`. v1 is dry-run only. |
+
+Errors: a non-200 status with `{ error: { code, message } }`.
+
+**Connection test.** A country's representative enters the address and key under *Your country* and presses *Save and test*. JEX's server (`apps/exchange/src/lib/server/bankLink.ts`) calls all four, checks the protocol, that the currency code and decimals match JEX's, that the account is open and not frozen, and records the result with `jex_link_record_check` (which needs both the person's session and `JEX_SERVER_SECRET`). A passing test adds a balance statement (`source = 'link_check'`). Outside local dev the address must be https on a public domain (no IPs, private ranges, or redirects; 8 s timeout, 64 KB replies).
+
+**Listing rule.** `jex_admin_open_pool` refuses unless the bank passed a test in the last 24 hours and JEX's account there holds at least JEX's ledger balance plus the amount going into the jar (hosted banks: the bank is set up and its `jex` account holds it).
+
 ## Coming in v2
 
 Swaps for citizens, transfers between members, deals, and webhooks.

@@ -1,0 +1,216 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { TIER_RULES, type Tier } from '@jex/core';
+	import { cwu, tierLabel } from '$lib/format';
+
+	let { data, form } = $props();
+	const ex = $derived(data.exchange);
+	const link = $derived(new Map(data.links.map((l) => [l.code, l])));
+	const hostedNoBank = $derived(ex.nations.filter((n) => n.membership === 'hosted' && n.currency && !n.has_bank));
+
+	// Prefill the add-country form from an approved application.
+	let pick = $state('');
+	let nation = $state({ code: '', name: '', membership: 'connected', currency_code: '', currency_name: '', symbol: '', decimals: '2', rep_email: '' });
+	function prefill() {
+		const a = ex.approved_applications.find((x) => x.id === pick);
+		if (!a) return;
+		nation = {
+			...nation,
+			name: a.country_name,
+			membership: a.bank_mode === 'hosted' ? 'hosted' : 'connected',
+			currency_code: a.currency_code,
+			currency_name: a.currency_name,
+			rep_email: a.contact_email
+		};
+	}
+
+	let busy = $state('');
+	const submit = (name: string) => () => {
+		busy = name;
+		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
+			await update({ reset: false });
+			busy = '';
+		};
+	};
+	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
+	const TIERS: Tier[] = ['probation', 'member', 'trusted', 'suspended'];
+	const LINK = { none: 'Not connected', unverified: 'Not tested', verified: 'Connected', failed: 'Test failed', hosted: 'Hosted', not_set_up: 'Bank not set up' } as const;
+</script>
+
+<svelte:head><title>Countries · Exchange admin · JEX</title></svelte:head>
+
+<section class="band">
+	<div class="wrap">
+		<h1>Countries</h1>
+		<p class="lede">Add member countries, give them representatives and change their level. A country's representative connects its central bank under <b>Your country</b>.</p>
+
+		<div class="scroll tbl">
+			<table>
+				<thead><tr><th>Country</th><th>Bank</th><th>Level</th><th>Currency</th><th>Representatives</th></tr></thead>
+				<tbody>
+					{#each ex.nations as n}
+						{@const l = link.get(n.code)}
+						<tr>
+							<td><a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+							<td>
+								<span class="pill" class:good={l?.link_status === 'verified' || l?.link_status === 'hosted'} class:warn={l?.link_status === 'failed'} class:plain={!l || ['none', 'unverified', 'not_set_up'].includes(l.link_status)}>{LINK[l?.link_status ?? 'none']}</span>
+								{#if n.membership === 'hosted' && n.has_bank}<br /><a class="note" href="/bank/{n.code.toLowerCase()}">Open bank</a>{/if}
+								{#if l?.bank_name}<br /><span class="note">{l.bank_name}</span>{/if}
+							</td>
+							<td><span class="pill" class:warn={n.tier === 'suspended' || n.tier === 'probation'}>{tierLabel(n.tier)}</span>{#if n.suspension_reason}<br /><span class="note">{n.suspension_reason}</span>{/if}</td>
+							<td>{#if n.currency}{n.currency.symbol} {n.currency.code} <span class="note">· {n.currency.decimals} dp</span>{:else}<span class="note">None</span>{/if}</td>
+							<td class="note">{[...(l?.reps ?? []), ...n.governors.map((g) => `${g} (governor)`)].join(', ') || '–'}</td>
+						</tr>
+					{:else}
+						<tr><td colspan="5" class="note">No countries yet. Add the first one below.</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<h2 class="sec">Tools</h2>
+		<div class="tools">
+			<div class="card">
+				<h2>Add a country</h2>
+				<p class="note">Adds the country and its currency at the Member level. The currency must match what its bank reports, including decimal places.</p>
+				{#if ex.approved_applications.length}
+					<label class="pick">
+						Fill in from an approved application
+						<select bind:value={pick} onchange={prefill}>
+							<option value="">Choose…</option>
+							{#each ex.approved_applications as a}<option value={a.id}>{a.country_name} ({a.currency_code})</option>{/each}
+						</select>
+					</label>
+				{/if}
+				<form class="form" method="POST" action="?/addNation" use:enhance={submit('nation')}>
+					<div class="row">
+						<label>Country code <input name="code" bind:value={nation.code} required maxlength="2" pattern={'[A-Za-z]{2}'} placeholder="JL" /><span class="hint">2 letters</span></label>
+						<label>Country name <input name="name" bind:value={nation.name} required maxlength="120" /></label>
+					</div>
+					<div class="row">
+						<label>
+							Banking
+							<select name="membership" bind:value={nation.membership}>
+								<option value="connected">Connected (own central bank)</option>
+								<option value="hosted">Hosted on JEX</option>
+							</select>
+						</label>
+						<label>
+							Level
+							<select name="tier">
+								<option value="member">Member</option>
+								<option value="probation">Probation</option>
+								<option value="trusted">Trusted</option>
+							</select>
+						</label>
+					</div>
+					<div class="row">
+						<label>Currency code <input name="currency_code" bind:value={nation.currency_code} required maxlength="4" pattern={'[A-Za-z]{3,4}'} placeholder="JFJ" /></label>
+						<label>Currency name <input name="currency_name" bind:value={nation.currency_name} required maxlength="120" /></label>
+					</div>
+					<div class="row">
+						<label>Symbol <input name="symbol" bind:value={nation.symbol} required maxlength="4" /></label>
+						<label>Decimal places <input name="decimals" type="number" min="0" max="6" bind:value={nation.decimals} required /></label>
+					</div>
+					<label>Representative's email <input name="rep_email" type="email" bind:value={nation.rep_email} /><span class="hint">Optional. They need a JEX login; they manage the country under Your country.</span></label>
+					<label class="check"><input type="checkbox" name="is_sandbox" /> Test country (hidden from the public site and the API)</label>
+					{#if msg('nation')?.error}<p class="error">{msg('nation')?.error}</p>{/if}
+					{#if msg('nation')?.ok}<p class="ok">{msg('nation')?.ok}</p>{/if}
+					<div class="row"><button class="btn" disabled={busy === 'nation'}>Add country</button></div>
+				</form>
+			</div>
+
+			<div class="card">
+				<h2>Representatives</h2>
+				<p class="note">People who manage a country on JEX: connect its bank, make API keys, see its statements. They need a JEX login.</p>
+				{#if ex.nations.length === 0}
+					<p class="note">Add a country first.</p>
+				{:else}
+					<form class="form" method="POST" action="?/setRep" use:enhance={submit('rep')}>
+						<div class="row">
+							<label>
+								Country
+								<select name="nation" required>
+									{#each ex.nations as n}<option value={n.code}>{n.name}</option>{/each}
+								</select>
+							</label>
+							<label>Email <input name="email" type="email" required /></label>
+						</div>
+						{#if msg('rep')?.error}<p class="error">{msg('rep')?.error}</p>{/if}
+						{#if msg('rep')?.ok}<p class="ok">{msg('rep')?.ok}</p>{/if}
+						<div class="row">
+							<button class="btn" name="on" value="true" disabled={busy === 'rep'}>Add</button>
+							<button class="btn ghost" name="on" value="false" disabled={busy === 'rep'}>Remove</button>
+						</div>
+					</form>
+				{/if}
+
+				<h2 style="margin-top:28px">Change a level</h2>
+				<p class="note">The level sets the trading limit: {TIERS.filter((t) => t !== 'suspended').map((t) => `${tierLabel(t)} ${cwu(TIER_RULES[t].tradingLimit, 0)}`).join(', ')} CWU.</p>
+				{#if ex.nations.length}
+					<form class="form" method="POST" action="?/setTier" use:enhance={submit('tier')}>
+						<div class="row">
+							<label>
+								Country
+								<select name="nation" required>
+									{#each ex.nations as n}<option value={n.code}>{n.name} ({tierLabel(n.tier)})</option>{/each}
+								</select>
+							</label>
+							<label>
+								New level
+								<select name="tier">
+									{#each TIERS as t}<option value={t}>{tierLabel(t)}</option>{/each}
+								</select>
+							</label>
+						</div>
+						<label>Reason <input name="reason" maxlength="500" /><span class="hint">Needed when suspending</span></label>
+						{#if msg('tier')?.error}<p class="error">{msg('tier')?.error}</p>{/if}
+						{#if msg('tier')?.ok}<p class="ok">{msg('tier')?.ok}</p>{/if}
+						<div class="row"><button class="btn ghost" disabled={busy === 'tier'}>Save</button></div>
+					</form>
+				{/if}
+			</div>
+
+			{#if hostedNoBank.length}
+				<div class="card">
+					<h2>Set up a hosted bank</h2>
+					<p class="note">Creates the bank's main accounts and makes someone its governor. They need a JEX login first.</p>
+					<form class="form" method="POST" action="?/setupBank" use:enhance={submit('bank')}>
+						<div class="row">
+							<label>
+								Country
+								<select name="nation" required>
+									{#each hostedNoBank as n}<option value={n.code}>{n.name}</option>{/each}
+								</select>
+							</label>
+							<label>Governor's email <input name="governor" type="email" required /></label>
+						</div>
+						{#if msg('bank')?.error}<p class="error">{msg('bank')?.error}</p>{/if}
+						{#if msg('bank')?.ok}<p class="ok">{msg('bank')?.ok}</p>{/if}
+						<div class="row"><button class="btn" disabled={busy === 'bank'}>Set up bank</button></div>
+					</form>
+				</div>
+			{/if}
+		</div>
+	</div>
+</section>
+
+<style>
+	.pick {
+		display: grid;
+		gap: 4px;
+		font-weight: 600;
+		font-size: 15px;
+		margin-bottom: 8px;
+	}
+	.check {
+		display: flex !important;
+		gap: 8px;
+		align-items: center;
+		font-weight: 500 !important;
+	}
+	.check input {
+		width: auto !important;
+		min-height: 0 !important;
+	}
+</style>

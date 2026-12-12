@@ -1,0 +1,25 @@
+import { error } from '@sveltejs/kit';
+import { requireMe } from '$lib/server/site';
+import { loadMarkets } from '$lib/server/markets';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals, url, fetch, params }) => {
+	const me = await requireMe(locals, url);
+	const code = params.code.toUpperCase();
+	const { markets } = await loadMarkets(locals, fetch, me.is_admin);
+	const market = markets.find((m) => m.code === code);
+	if (!market) error(404, `There is no ${code} market.`);
+	const h = await locals.sb!.rpc('exchange_price_history', { p_code: code });
+	const hist = (h.data ?? { points: [], volume_24h_cwu: '0', trades_24h: 0 }) as {
+		points: [number, number | string][];
+		volume_24h_cwu: string;
+		trades_24h: number;
+	};
+	return {
+		market,
+		markets,
+		points: hist.points.map(([t, p]) => [Number(t), Number(p)] as [number, number]),
+		volume: hist.volume_24h_cwu,
+		trades: hist.trades_24h
+	};
+};
