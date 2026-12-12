@@ -13,6 +13,7 @@
 		{ href: '/reserve', label: 'Reserve' },
 		{ href: '/rules', label: 'Rules' },
 		{ href: '/join', label: 'Join' },
+		{ href: '/developers', label: 'API' },
 		{ href: '/theme-preview', label: 'Branding studio' }
 	];
 

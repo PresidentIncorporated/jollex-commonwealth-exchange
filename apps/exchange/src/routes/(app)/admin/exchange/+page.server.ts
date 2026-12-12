@@ -25,12 +25,18 @@ export type Exchange = {
 	approved_applications: { id: string; country_name: string; currency_name: string; currency_code: string; bank_mode: string; contact_email: string }[];
 };
 
+export type ApiKeys = {
+	keys: { id: string; nation_code: string; nation_name: string; label: string; prefix: string; created_at: string; revoked_at: string | null; last_used_at: string | null }[];
+	statements: { nation_code: string; nation_name: string; currency: string; decimals: number; reported_balance: string; expected_balance: string; matches: boolean; as_of: string; received_at: string }[];
+};
+
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const me = await requireMe(locals, url);
 	if (!me.is_admin) error(403, 'This page is for the JEX team.');
-	const { data, error: err } = await locals.sb!.rpc('jex_admin_exchange');
-	if (err) error(400, err.message);
-	return { exchange: data as Exchange };
+	const [ex, keys] = await Promise.all([locals.sb!.rpc('jex_admin_exchange'), locals.sb!.rpc('jex_admin_api_keys')]);
+	if (ex.error) error(400, ex.error.message);
+	if (keys.error) error(400, keys.error.message);
+	return { exchange: ex.data as Exchange, api: keys.data as ApiKeys };
 };
 
 /** Runs an admin function and tags the result with the form it came from, so the page shows it there. */
@@ -89,5 +95,16 @@ export const actions: Actions = {
 	setupBank: async ({ locals, request }) => {
 		const f = await request.formData();
 		return run(locals, 'bank', 'jex_setup_hosted_bank', { p_nation: s(f, 'nation'), p_governor_email: s(f, 'governor') }, `The bank is set up. It's at /bank/${s(f, 'nation').toLowerCase()}.`);
+	},
+	issueKey: async ({ locals, request }) => {
+		const f = await request.formData();
+		const r = await siteAct<{ key: string; prefix: string }>(locals, 'jex_admin_issue_api_key', { p_nation: s(f, 'nation'), p_label: s(f, 'label') });
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'key' });
+		// Shown once, only to this admin, never stored in plain text.
+		return { form: 'key', ok: 'Key created. Copy it now: it will not be shown again.', key: r.data.key, nation: s(f, 'nation').toUpperCase() };
+	},
+	revokeKey: async ({ locals, request }) => {
+		const f = await request.formData();
+		return run(locals, 'keys', 'jex_admin_revoke_api_key', { p_id: s(f, 'id') }, 'Key revoked.');
 	}
 };

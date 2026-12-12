@@ -1,13 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { TIER_RULES, type Tier } from '@jex/core';
-	import { cwu, formatUnits, priceInCwu, tierLabel } from '$lib/format';
-	import CrossRates from '$lib/components/CrossRates.svelte';
+	import { cwu, formatUnits, tierLabel } from '$lib/format';
 
 	let { data, form } = $props();
 	const ex = $derived(data.exchange);
-	const live = $derived(ex.markets.filter((m) => !m.is_sandbox));
-	const shown = $derived(live.length ? live : ex.markets);
 	const noJar = $derived(ex.nations.filter((n) => n.currency && !n.has_pool && n.tier !== 'suspended'));
 	const hostedNoBank = $derived(ex.nations.filter((n) => n.membership === 'hosted' && n.currency && !n.has_bank));
 
@@ -46,15 +43,20 @@
 		};
 	};
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
+	const when = (iso: string) =>
+		new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 	const TIERS: Tier[] = ['probation', 'member', 'trusted', 'suspended'];
 </script>
 
-<svelte:head><title>Exchange · JEX admin</title></svelte:head>
+<svelte:head><title>Exchange admin · JEX</title></svelte:head>
 
 <section class="band">
 	<div class="wrap">
-		<h1>Exchange</h1>
-		<p class="lede">Current rates, every jar, and the tools to add countries and open their jars.</p>
+		<div class="head">
+			<h1>Exchange admin</h1>
+			<a class="btn ghost" href="/exchange">See rates and jars</a>
+		</div>
+		<p class="lede">Add countries, open and pause their jars, change levels, and give central banks API keys.</p>
 
 		<div class="stats">
 			<div><span class="note">Left in the Reserve</span><b>{cwu(ex.reserve_micro, 0)} CWU</b></div>
@@ -62,41 +64,6 @@
 			<div><span class="note">Jars open</span><b>{ex.markets.filter((m) => m.status === 'active').length} of {ex.markets.length}</b></div>
 		</div>
 
-		<h2>Jars</h2>
-		{#if ex.markets.length === 0}
-			<div class="empty"><b>No jars yet</b>Add a country and its currency below, then open its jar.</div>
-		{:else}
-			<div class="scroll">
-				<table>
-					<thead>
-						<tr>
-							<th>Currency</th><th>Country</th><th>Level</th><th class="n">Price (CWU)</th><th class="n">Jar</th><th class="n">Paid-in / limit</th><th>Status</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each ex.markets as m}
-							<tr>
-								<td><b>{m.code}</b> <span class="note">{m.name}</span>{#if m.is_sandbox}<br /><span class="pill warn">Test</span>{/if}</td>
-								<td>{m.nation_name}</td>
-								<td><span class="pill" class:warn={m.tier === 'suspended' || m.tier === 'probation'}>{tierLabel(m.tier)}</span></td>
-								<td class="n">{priceInCwu(m.cwu_reserve, m.currency_reserve, m.decimals)}</td>
-								<td class="n">{formatUnits(m.currency_reserve, m.decimals, 0)} {m.code}<br /><span class="note">{cwu(m.cwu_reserve, 0)} CWU</span></td>
-								<td class="n">{cwu(m.paid_in_cwu, 0)}<br /><span class="note">of {cwu(TIER_RULES[m.tier].tradingLimit, 0)}</span></td>
-								<td>
-									{#if m.status === 'active'}<span class="pill good">Open</span>{:else}<span class="pill warn">Paused</span><br /><span class="note">{m.paused_reason}</span>{/if}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		{/if}
-
-		{#if shown.length > 1}
-			<h2>Exchange rates</h2>
-			{#if live.length === 0}<p class="note">Only test currencies so far.</p>{/if}
-			<CrossRates markets={shown} />
-		{/if}
 	</div>
 </section>
 
@@ -287,7 +254,127 @@
 	</div>
 </section>
 
+<section class="band alt">
+	<div class="wrap">
+		<h2>API keys</h2>
+		<p class="note">Connected central banks use a key to call the <a href="/developers">JEX API</a>. Only a hash is stored, so a key is shown once. Keys must stay on the bank's server.</p>
+		<div class="tools">
+			<div class="card">
+				<h3>New key</h3>
+				{#if ex.nations.length === 0}
+					<p class="note">Add a country first.</p>
+				{:else}
+					<form class="form" method="POST" action="?/issueKey" use:enhance={submit('key')}>
+						<div class="row">
+							<label>
+								Country
+								<select name="nation" required>
+									{#each ex.nations as n}<option value={n.code}>{n.name}</option>{/each}
+								</select>
+							</label>
+							<label>Name <input name="label" required minlength="2" maxlength="80" placeholder="Central bank server" /></label>
+						</div>
+						{#if msg('key')?.error}<p class="error">{msg('key')?.error}</p>{/if}
+						<button class="btn" disabled={busy === 'key'}>Create key</button>
+					</form>
+				{/if}
+				{#if form && 'key' in form && form.key}
+					<div class="newkey" role="status">
+						<p class="ok">{form.ok}</p>
+						<code>{form.key}</code>
+						<button class="btn ghost sm" type="button" onclick={() => navigator.clipboard.writeText(String(form.key))}>Copy</button>
+					</div>
+				{/if}
+			</div>
+			<div class="card">
+				<h3>Balance statements</h3>
+				<p class="note">The latest balance each central bank reported for JEX's account there, against JEX's ledger.</p>
+				{#if data.api.statements.length === 0}
+					<p class="note"><b>No statements yet.</b></p>
+				{:else}
+					<table>
+						<thead><tr><th>Country</th><th class="n">Reported</th><th class="n">Ledger</th><th>When</th></tr></thead>
+						<tbody>
+							{#each data.api.statements as st}
+								<tr>
+									<td>{st.nation_name} {#if st.matches}<span class="pill good">Matches</span>{:else}<span class="pill warn">Differs</span>{/if}</td>
+									<td class="n">{formatUnits(st.reported_balance, st.decimals, st.decimals)} {st.currency}</td>
+									<td class="n">{formatUnits(st.expected_balance, st.decimals, st.decimals)}</td>
+									<td class="note">{when(st.as_of)}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+			</div>
+		</div>
+
+		{#if data.api.keys.length}
+			{#if msg('keys')?.error}<p class="error">{msg('keys')?.error}</p>{/if}
+			{#if msg('keys')?.ok}<p class="ok">{msg('keys')?.ok}</p>{/if}
+			<div class="scroll" style="margin-top:16px">
+				<table>
+					<thead><tr><th>Country</th><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+					<tbody>
+						{#each data.api.keys as k}
+							<tr class:revoked={k.revoked_at}>
+								<td>{k.nation_name}</td>
+								<td>{k.label}</td>
+								<td><code>{k.prefix}…</code></td>
+								<td class="note">{when(k.created_at)}</td>
+								<td class="note">{k.last_used_at ? when(k.last_used_at) : 'Never'}</td>
+								<td>
+									{#if k.revoked_at}
+										<span class="pill warn">Revoked</span>
+									{:else}
+										<form method="POST" action="?/revokeKey" use:enhance={submit('keys')} onsubmit={(e) => { if (!confirm(`Revoke ${k.label} for ${k.nation_name}? Their bank stops working with JEX until it gets a new key.`)) e.preventDefault(); }}>
+											<input type="hidden" name="id" value={k.id} />
+											<button class="btn ghost sm">Revoke</button>
+										</form>
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	</div>
+</section>
+
 <style>
+	.newkey {
+		margin-top: 14px;
+		display: grid;
+		gap: 8px;
+		justify-items: start;
+	}
+	.newkey code {
+		word-break: break-all;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		padding: 8px 10px;
+		font-size: 13px;
+	}
+	.revoked {
+		opacity: 0.6;
+	}
+	.sm {
+		min-height: 34px;
+		padding: 0 12px;
+		font-size: 14px;
+	}
+	td form {
+		margin: 0;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

@@ -26,6 +26,8 @@ function client(event: Parameters<Handle>[0]['event'], name: string, path: strin
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+	// The API uses API keys, never login cookies.
+	if (event.url.pathname.startsWith('/api/')) return resolve(event);
 	const m = BANK_PATH.exec(event.url.pathname);
 	if (m) {
 		const code = m[1].toLowerCase();

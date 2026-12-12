@@ -69,8 +69,18 @@ docs/proposal.html    The proposal page.
 ## JEX site login and membership applications
 
 - The JEX site has its own login (cookie `jex-site`, path `/`), separate from every bank's (`jex-bank-<code>`, path `/bank/<code>`). Routes: `/signin`, `/signup`, `/auth/confirm`, `/signout` in `routes/(site)/`.
-- Signed-in pages live in `routes/(app)/` with their own header and menu (no public info tabs): `/account`, `/info` (all the proposal sections in one page with chapter links and the Apply button; there is no Apply tab), `/apply`, and for JEX admins `/admin/exchange` and `/admin` (applications). The public header just shows "Your account".
-- **Admin Exchange page** (`/admin/exchange`, migration `20261212000100`): every jar with price, size and paid-in vs limit, a cross-rate table (1 X = n Y at mid prices through CWU, `$lib/rates.ts` + `CrossRates.svelte`, also on public Markets), and forms that call `jex_admin_add_nation`, `jex_admin_open_pool` (country money from the `member_bank` contra account, starting CWU from the Reserve, journal kind `pool_open`), `jex_admin_set_pool_status` (pausing needs a reason), `jex_admin_set_tier` (suspending needs a reason) and `jex_setup_hosted_bank`. Live (non-sandbox) jars are preferred for the rates table. The seed opens AUR and BOR jars in the test DB.
+- Signed-in pages live in `routes/(app)/` with their own header and menu (no public info tabs): `/account`, `/exchange` (rates and jars, view only; admins also see test jars), `/resources` (links to everything a member needs: the application, API docs, rules, markets; there is no Apply tab, `/info` redirects here), `/apply`, and for JEX admins `/admin/exchange` (Exchange admin: tools only) and `/admin` (applications). The public header just shows "Your account".
+- **Exchange admin** (`/admin/exchange`, migration `20261212000100`): forms that call `jex_admin_add_nation`, `jex_admin_open_pool` (country money from the `member_bank` contra account, starting CWU from the Reserve, journal kind `pool_open`), `jex_admin_set_pool_status` (pausing needs a reason), `jex_admin_set_tier` (suspending needs a reason) and `jex_setup_hosted_bank`. It also issues/revokes API keys and shows the latest balance statements. Rates and jars are on `/exchange` (cross rates: `$lib/rates.ts` + `CrossRates.svelte`, jar table `MarketsTable.svelte`, both also on public Markets). The seed opens AUR and BOR jars in the test DB.
+
+## JEX API (v1)
+
+Docs: public page `/developers` (tab "API") and `docs/api.md`; keep both in step. Routes in `src/routes/api/v1/` (hooks skip all session handling for `/api/`). Migration `20261212000200_nation_api.sql`.
+
+- `GET /rates`, `GET /quote?from&to&amount` are public (from the public snapshot; quotes use `quoteCrossSwap` from `@jex/core` and check the `to` country's trading limit).
+- `GET /nation`, `POST /statements` need `Authorization: Bearer jex_<64 hex>`. Keys: table `api_keys` (SHA-256 hash + 12-char prefix only; shown once; max 5 active per nation), issued by admins on Exchange admin. The server calls `jex_api_*` with the publishable key; those functions check the key themselves (`_jex_api_nation`).
+- Statements (`bank_statements`, append-only, max 60/hour) compare what the central bank says JEX's account holds with `-member_bank` balance.
+- Amounts are strings in whole units in requests/top-level responses; inside `jar`/`jex_account` they are minor units. v2 (not built): swaps, transfers, deals, webhooks.
+- Vercel Authentication still covers the whole site, so outside servers can't reach the API until that's turned off.
 - Countries apply at `/apply` (table `membership_applications`, migration `20261212000000`). One open application per login. Only `jex_admins` can list and review them (`jex_admin_*` RPCs); declining needs a reason. Approving does not create the nation yet: onboarding is manual.
 - New nations start at tier `member` (DB default). Personal pages send `cache-control: private, no-store`; there is no edge caching of public pages because the header shows who is signed in.
 
@@ -91,4 +101,4 @@ Phase 2 (not built): cards, extra account applications, close requests, transact
 
 ## Not built yet
 
-Exchange RPCs (swap, deal escrow, balance reconciliation), the JEX protocol API, the JCB connector in the jollarian-federation repo.
+Exchange RPCs (swap, deal escrow), API v2, the JCB connector in the jollarian-federation repo.

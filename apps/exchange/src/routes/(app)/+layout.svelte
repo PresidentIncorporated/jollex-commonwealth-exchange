@@ -7,10 +7,11 @@
 
 	const items = $derived([
 		{ href: '/account', label: 'Your account' },
-		{ href: '/info', label: 'Info' },
+		{ href: '/exchange', label: 'Exchange' },
+		{ href: '/resources', label: 'Resources' },
 		...(data.user.is_admin
 			? [
-					{ href: '/admin/exchange', label: 'Exchange' },
+					{ href: '/admin/exchange', label: 'Exchange admin' },
 					{ href: '/admin', label: 'Applications' }
 				]
 			: [])
