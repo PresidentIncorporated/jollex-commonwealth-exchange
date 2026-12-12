@@ -70,7 +70,7 @@ Nations with `membership = 'hosted'` get a full bank on JEX: a citizen site plus
 - **Theme:** one `nation_branding` theme drives both the customer site and the console (`themeToCss(theme, '.bank')`). Governors publish it from Console → Branding. The send-money safety screen (`.safety`) is fixed styling.
 - **Addresses:** `CC-CB-##########-KK`, with the same mod 97-10 check digits as `@jex/core` `address.ts`.
 - **Sandbox:** nations with `is_sandbox = true` are hidden from the public snapshot and show a banner. XA Aurelia (AUR, 2 dp) and XB Borealis (BOR, 0 dp, own theme) exist for testing. Test logins are in `.env.sandbox.local` (gitignored, never commit).
-- **Supabase Auth setup needed for real users:** custom SMTP (the built-in mailer only sends to team members) and redirect URLs for `/bank/*/auth/confirm` on the production domain.
+- **Auth email:** Supabase Auth sends through Resend SMTP (smtp.resend.com:465, sender noreply@jollaria.org, keys in the parent folder's infra-credentials.local.md). The confirmation template is `supabase/email-templates/confirm-signup.html` (token_hash link, works on any device). Site URL https://jex.jollaria.org, redirect `/bank/*/auth/confirm`. Tested end to end 2026-12-12.
 
 Phase 2 (not built): cards, extra account applications, close requests, transaction flags, business banking, notifications, password reset, custom domains per nation.
 
