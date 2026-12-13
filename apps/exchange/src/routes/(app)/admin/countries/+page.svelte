@@ -68,7 +68,7 @@
 								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 									<input type="hidden" name="nation" value={n.code} />
 									<input type="hidden" name="name" value={n.name} />
-									<button class="link" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox'}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox'}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
 								</form>
 							</td>
 							<td>
@@ -223,18 +223,13 @@
 		margin-bottom: 8px;
 	}
 	.flip {
-		display: inline;
-		margin-left: 6px;
+		display: block;
+		margin-top: 6px;
 	}
-	.link {
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--acc);
-		font: inherit;
-		font-size: 13px;
-		text-decoration: underline;
-		cursor: pointer;
+	.sm {
+		min-height: 0 !important;
+		padding: 3px 10px !important;
+		font-size: 12px !important;
 	}
 	.check {
 		display: flex !important;

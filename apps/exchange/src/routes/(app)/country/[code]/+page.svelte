@@ -25,6 +25,14 @@
 			if (name === 'link') editing = false;
 		};
 	};
+	const confirmFlip = ({ formData, cancel }: { formData: FormData; cancel: () => void }) => {
+		const q =
+			formData.get('on') === 'true'
+				? `Mark ${c.name} as a test country? It will be hidden from the public site and the API.`
+				: `Make ${c.name} live? It will show on the public site and in the API, with its jar and figures.`;
+		if (!confirm(q)) return cancel();
+		return submit('sandbox')();
+	};
 	const stale = $derived(!!c.link?.last_check_at && Date.now() - Date.parse(c.link.last_check_at) > 864e5);
 </script>
 
@@ -44,6 +52,16 @@
 			</div>
 			{#if c.jar}<a class="btn ghost" href="/exchange/{c.currency?.code}">View market</a>{/if}
 		</div>
+		{#if data.user?.is_admin}
+			<form class="mode" class:test={c.is_sandbox} method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
+				<span>
+					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{/if}
+				</span>
+				<button class="btn {c.is_sandbox ? '' : 'ghost'}" name="on" value={String(!c.is_sandbox)} disabled={busy === 'sandbox'}>{c.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+			</form>
+			{#if msg('sandbox')?.error}<p class="error">{msg('sandbox')?.error}</p>{/if}
+			{#if msg('sandbox')?.ok}<p class="ok">{msg('sandbox')?.ok}</p>{/if}
+		{/if}
 		{#if c.suspension_reason}<p class="error">Suspended: {c.suspension_reason}</p>{/if}
 
 		<ol class="stepper" aria-label="Listing progress">
@@ -224,6 +242,23 @@
 </section>
 
 <style>
+	.mode {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin: 0 0 16px;
+		padding: 10px 14px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--panel);
+		font-size: 14px;
+	}
+	.mode.test {
+		border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+		background: color-mix(in srgb, var(--warn) 6%, var(--bg));
+	}
 	.head {
 		display: flex;
 		align-items: center;

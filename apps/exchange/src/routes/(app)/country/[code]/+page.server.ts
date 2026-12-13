@@ -39,6 +39,13 @@ export const actions: Actions = {
 		if (!(await locals.getUser!())) return fail(401, { form: 'link', error: 'Your session has ended. Sign in again.' });
 		return test(locals, params.code.toUpperCase());
 	},
+	setSandbox: async ({ locals, request, params }) => {
+		const f = await request.formData();
+		const on = s(f, 'on') === 'true';
+		const r = await siteAct(locals, 'jex_admin_set_sandbox', { p_nation: params.code.toUpperCase(), p_on: on });
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'sandbox' });
+		return { form: 'sandbox', ok: on ? 'Marked as a test country. It is hidden from the public site and the API.' : 'This country is live. It shows on the public site and in the API.' };
+	},
 	issueKey: async ({ locals, request, params }) => {
 		const f = await request.formData();
 		const r = await siteAct<{ key: string }>(locals, 'jex_country_issue_api_key', { p_code: params.code.toUpperCase(), p_label: s(f, 'label') });

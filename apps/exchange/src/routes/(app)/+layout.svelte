@@ -35,7 +35,14 @@
 		p;
 		document.querySelectorAll<HTMLDetailsElement>('.jx-top details[open]').forEach((d) => (d.open = false));
 	});
+	// Close an open menu on a click outside it or Escape.
+	const closeMenus = (keep?: EventTarget | null) =>
+		document.querySelectorAll<HTMLDetailsElement>('.jx-top details[open]').forEach((d) => {
+			if (!(keep instanceof Node && d.contains(keep))) d.open = false;
+		});
 </script>
+
+<svelte:window onclick={(e) => closeMenus(e.target)} onkeydown={(e) => e.key === 'Escape' && closeMenus()} />
 
 <svelte:head><meta name="theme-color" content="#ffffff" /></svelte:head>
 
@@ -320,7 +327,8 @@
 		top: calc(100% + 8px);
 		left: 0;
 		min-width: 220px;
-		background: var(--panel);
+		z-index: 30;
+		background: var(--bg);
 		border: 1px solid var(--line);
 		border-radius: 12px;
 		padding: 6px;
