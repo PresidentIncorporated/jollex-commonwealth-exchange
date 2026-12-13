@@ -32,6 +32,16 @@
 			busy = '';
 		};
 	};
+	// Reads the country and direction from the submitted form: use:enhance keeps the callback it got at mount.
+	const confirmFlip = ({ formData, cancel }: { formData: FormData; cancel: () => void }) => {
+		const name = String(formData.get('name'));
+		const q =
+			formData.get('on') === 'true'
+				? `Mark ${name} as a test country? It will be hidden from the public site and the API.`
+				: `Make ${name} live? It will show on the public site and in the API, with its jar and figures.`;
+		if (!confirm(q)) return cancel();
+		return submit('sandbox')();
+	};
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
 	const TIERS: Tier[] = ['probation', 'member', 'trusted', 'suspended'];
 	const LINK = { none: 'Not connected', unverified: 'Not tested', verified: 'Connected', failed: 'Test failed', hosted: 'Hosted', not_set_up: 'Bank not set up' } as const;
@@ -42,8 +52,10 @@
 <section class="band">
 	<div class="wrap">
 		<h1>Countries</h1>
-		<p class="lede">Add member countries, give them representatives and change their level. A country's representative connects its central bank under <b>Your country</b>.</p>
+		<p class="lede">Add member countries, give them representatives, change their level and whether they're a test country. A country's representative connects its central bank under <b>Your country</b>.</p>
 
+		{#if msg('sandbox')?.error}<p class="error">{msg('sandbox')?.error}</p>{/if}
+		{#if msg('sandbox')?.ok}<p class="ok">{msg('sandbox')?.ok}</p>{/if}
 		<div class="scroll tbl">
 			<table>
 				<thead><tr><th>Country</th><th>Bank</th><th>Level</th><th>Currency</th><th>Representatives</th></tr></thead>
@@ -51,7 +63,14 @@
 					{#each ex.nations as n}
 						{@const l = link.get(n.code)}
 						<tr>
-							<td><a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+							<td>
+								<a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox} <span class="pill warn">Test</span>{:else} <span class="pill good">Live</span>{/if}
+								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
+									<input type="hidden" name="nation" value={n.code} />
+									<input type="hidden" name="name" value={n.name} />
+									<button class="link" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox'}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+								</form>
+							</td>
 							<td>
 								<span class="pill" class:good={l?.link_status === 'verified' || l?.link_status === 'hosted'} class:warn={l?.link_status === 'failed'} class:plain={!l || ['none', 'unverified', 'not_set_up'].includes(l.link_status)}>{LINK[l?.link_status ?? 'none']}</span>
 								{#if n.membership === 'hosted' && n.has_bank}<br /><a class="note" href="/bank/{n.code.toLowerCase()}">Open bank</a>{/if}
@@ -202,6 +221,20 @@
 		font-weight: 600;
 		font-size: 15px;
 		margin-bottom: 8px;
+	}
+	.flip {
+		display: inline;
+		margin-left: 6px;
+	}
+	.link {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--acc);
+		font: inherit;
+		font-size: 13px;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 	.check {
 		display: flex !important;

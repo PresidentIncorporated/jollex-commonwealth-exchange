@@ -32,6 +32,12 @@ export const actions: Actions = {
 		const f = await request.formData();
 		return run(locals, 'bank', 'jex_setup_hosted_bank', { p_nation: s(f, 'nation'), p_governor_email: s(f, 'governor') }, `The bank is set up. It's at /bank/${s(f, 'nation').toLowerCase()}.`);
 	},
+	setSandbox: async ({ locals, request }) => {
+		const f = await request.formData();
+		const on = s(f, 'on') === 'true';
+		const code = s(f, 'nation');
+		return run(locals, 'sandbox', 'jex_admin_set_sandbox', { p_nation: code, p_on: on }, on ? `${code} is now a test country. It's hidden from the public site and the API.` : `${code} is now live. It shows on the public site and in the API.`);
+	},
 	setRep: async ({ locals, request }) => {
 		const f = await request.formData();
 		const on = s(f, 'on') !== 'false';
