@@ -38,6 +38,12 @@ export const actions: Actions = {
 		const code = s(f, 'nation');
 		return run(locals, 'sandbox', 'jex_admin_set_sandbox', { p_nation: code, p_on: on }, on ? `${code} is now a test country. It's hidden from the public site and the API.` : `${code} is now live. It shows on the public site and in the API.`);
 	},
+	remove: async ({ locals, request }) => {
+		const f = await request.formData();
+		const code = s(f, 'nation');
+		return run(locals, 'remove', 'jex_admin_remove_country', { p_code: code, p_confirm: s(f, 'confirm') },
+			`${code.toUpperCase()} and everything it had are removed. Its CWU went back to the Reserve.`);
+	},
 	setRep: async ({ locals, request }) => {
 		const f = await request.formData();
 		const on = s(f, 'on') !== 'false';

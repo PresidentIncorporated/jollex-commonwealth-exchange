@@ -29,6 +29,18 @@
 			busy = '';
 		};
 	};
+	const atSize = $derived(ex.markets.filter((m) => m.at_set_size));
+	const traded = $derived(ex.markets.filter((m) => !m.at_set_size));
+	// Change-size form: prefill with the chosen jar's current set size.
+	let rsCur = $state('');
+	let rsAmount = $state('');
+	let rsCwu = $state('');
+	const rsJar = $derived(ex.markets.find((m) => m.code === rsCur));
+	function pickResize() {
+		if (!rsJar) return;
+		rsAmount = formatUnits(rsJar.set_currency, rsJar.decimals, 0).replace(/,/g, '');
+		rsCwu = cwu(rsJar.starting_cwu, 0).replace(/,/g, '');
+	}
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
 </script>
 
@@ -37,11 +49,11 @@
 <section class="band">
 	<div class="wrap">
 		<h1>Jars</h1>
-		<p class="lede">A currency is listed when its jar opens. A jar can only open once the country's bank is connected and JEX's account there holds at least the amount put in.</p>
+		<p class="lede">A currency is listed when its jar opens. A jar can only open once the country's bank is connected and JEX's account there holds at least the amount put in. Its <b>set size</b> is what was put in; trades move it away. Every change is an entry in the <a href="/admin/ledger">ledger</a>.</p>
 
 		<div class="scroll tbl">
 			<table>
-				<thead><tr><th>Jar</th><th class="n">Price (CWU)</th><th class="n">Currency</th><th class="n">CWU</th><th class="n">Paid in</th><th>Status</th></tr></thead>
+				<thead><tr><th>Jar</th><th class="n">Price (CWU)</th><th class="n">Currency</th><th class="n">CWU</th><th class="n">Set size</th><th>Trades</th><th>Status</th></tr></thead>
 				<tbody>
 					{#each ex.markets as m}
 						<tr>
@@ -49,11 +61,12 @@
 							<td class="n num">{fmtRate(priceInCwuNumber(m))}</td>
 							<td class="n num">{formatUnits(m.currency_reserve, m.decimals, 0)}</td>
 							<td class="n num">{cwu(m.cwu_reserve, 0)}</td>
-							<td class="n num">{cwu(m.paid_in_cwu, 0)}</td>
+							<td class="n num">{formatUnits(m.set_currency, m.decimals, 0)} {m.code}<br /><span class="note">{cwu(m.starting_cwu, 0)} CWU</span></td>
+							<td>{#if m.at_set_size}<span class="pill plain">At set size</span>{:else}<span class="pill warn">Traded</span>{/if}</td>
 							<td>{#if m.status === 'active'}<span class="pill good">Open</span>{:else}<span class="pill warn">Paused</span>{#if m.paused_reason}<br /><span class="note">{m.paused_reason}</span>{/if}{/if}</td>
 						</tr>
 					{:else}
-						<tr><td colspan="6" class="note">No jars yet.</td></tr>
+						<tr><td colspan="7" class="note">No jars yet.</td></tr>
 					{/each}
 				</tbody>
 			</table>
@@ -97,6 +110,52 @@
 					{:else}
 						<p class="note">None is ready yet. Each country's representative connects its bank and funds JEX's account first.</p>
 					{/if}
+				{/if}
+			</div>
+
+			<div class="card">
+				<h2>Change a jar's size</h2>
+				<p class="note">Only while the jar is at its set size (no trades outstanding). More currency must be in JEX's account at the bank; more CWU comes from the Reserve, less goes back to it. The CWU part is the price floor that can never be paid out.</p>
+				{#if atSize.length === 0}
+					<p class="note">No jar is at its set size.</p>
+				{:else}
+					<form class="form" method="POST" action="?/resize" use:enhance={submit('resize')}>
+						<label>
+							Jar
+							<select name="currency" bind:value={rsCur} onchange={pickResize} required>
+								<option value="">Choose…</option>
+								{#each atSize as m}<option value={m.code}>{m.code} · {m.nation_name}</option>{/each}
+							</select>
+						</label>
+						<div class="row">
+							<label>{rsCur || 'Currency'} in the jar <input name="amount" inputmode="decimal" bind:value={rsAmount} required /></label>
+							<label>CWU in the jar <input name="cwu" inputmode="decimal" bind:value={rsCwu} required /><span class="hint">At most 1,000,000</span></label>
+						</div>
+						{#if Number(rsAmount) > 0 && Number(rsCwu) > 0}<p class="note">New price: 1 {rsCur || 'unit'} = {(Number(rsCwu) / Number(rsAmount)).toLocaleString('en-GB', { maximumSignificantDigits: 6 })} CWU</p>{/if}
+						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
+						{#if msg('resize')?.error}<p class="error">{msg('resize')?.error}</p>{/if}
+						{#if msg('resize')?.ok}<p class="ok">{msg('resize')?.ok}</p>{/if}
+						<div class="row"><button class="btn" disabled={busy === 'resize'}>Change size</button></div>
+					</form>
+				{/if}
+
+				<h2 style="margin-top:28px">Restore to set size</h2>
+				<p class="note">Puts a traded jar back to exactly its set size with one adjustment entry: currency to or from JEX's account at the bank, CWU to or from the Reserve.</p>
+				{#if msg('restore')?.ok}<p class="ok">{msg('restore')?.ok}</p>{/if}
+				{#if traded.length === 0}
+					<p class="note">Every jar is at its set size.</p>
+				{:else}
+					<form class="form" method="POST" action="?/restore" use:enhance={submit('restore')}>
+						<label>
+							Jar
+							<select name="currency" required>
+								{#each traded as m}<option value={m.code}>{m.code}: now {formatUnits(m.currency_reserve, m.decimals, 0)} / {cwu(m.cwu_reserve, 0)} CWU, set {formatUnits(m.set_currency, m.decimals, 0)} / {cwu(m.starting_cwu, 0)} CWU</option>{/each}
+							</select>
+						</label>
+						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
+						{#if msg('restore')?.error}<p class="error">{msg('restore')?.error}</p>{/if}
+						<div class="row"><button class="btn" disabled={busy === 'restore'}>Restore</button></div>
+					</form>
 				{/if}
 			</div>
 

@@ -33,6 +33,8 @@
 		if (!confirm(q)) return cancel();
 		return submit('sandbox')();
 	};
+	// A live country can't go back to test while its jar has trades outstanding.
+	const traded = $derived(!!c.jar && !c.jar.at_set_size);
 	const stale = $derived(!!c.link?.last_check_at && Date.now() - Date.parse(c.link.last_check_at) > 864e5);
 </script>
 
@@ -41,7 +43,7 @@
 <section class="band">
 	<div class="wrap">
 		<div class="head">
-			<span class="flag">{c.code}</span>
+			<span class="flag">{#if c.logo_v && c.currency}<img src="/logo/{c.currency.code}?v={c.logo_v}" alt="" />{:else}{c.code}{/if}</span>
 			<div>
 				<h1>{c.name}</h1>
 				<p class="note">
@@ -55,9 +57,9 @@
 		{#if data.user?.is_admin}
 			<form class="mode" class:test={c.is_sandbox} method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 				<span>
-					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{/if}
+					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{#if traded} Its jar has been traded, so it can't go back to test until the jar is restored to its set size.{/if}{/if}
 				</span>
-				<button class="btn {c.is_sandbox ? '' : 'ghost'}" name="on" value={String(!c.is_sandbox)} disabled={busy === 'sandbox'}>{c.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+				<button class="btn {c.is_sandbox ? '' : 'ghost'}" name="on" value={String(!c.is_sandbox)} disabled={busy === 'sandbox' || (!c.is_sandbox && traded)} title={!c.is_sandbox && traded ? 'The jar has been traded. Restore it to its set size first (Admin → Jars).' : undefined}>{c.is_sandbox ? 'Make live' : 'Mark as test'}</button>
 			</form>
 			{#if msg('sandbox')?.error}<p class="error">{msg('sandbox')?.error}</p>{/if}
 			{#if msg('sandbox')?.ok}<p class="ok">{msg('sandbox')?.ok}</p>{/if}
@@ -170,6 +172,31 @@
 
 			<div class="stack">
 				<div class="panel">
+					<div class="ph"><h2>Currency picture</h2></div>
+					{#if c.currency}
+						<div class="logo">
+							<span class="flag">{#if c.logo_v}<img src="/logo/{c.currency.code}?v={c.logo_v}" alt="{c.currency.code} picture" />{:else}{c.currency.symbol}{/if}</span>
+							<p class="note">Shown next to {c.currency.code} on the markets and the ticker. A square PNG, JPEG, WebP or GIF, 256 KB at most.</p>
+						</div>
+						<div class="logoacts">
+							<form method="POST" action="?/setLogo" enctype="multipart/form-data" use:enhance={submit('logo')}>
+								<input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required />
+								<button class="btn" disabled={busy === 'logo'}>{c.logo_v ? 'Replace' : 'Upload'}</button>
+							</form>
+							{#if c.logo_v}
+								<form method="POST" action="?/removeLogo" use:enhance={submit('logo')}>
+									<button class="btn ghost" disabled={busy === 'logo'}>Remove</button>
+								</form>
+							{/if}
+						</div>
+						{#if msg('logo')?.error}<p class="error">{msg('logo')?.error}</p>{/if}
+						{#if msg('logo')?.ok}<p class="ok">{msg('logo')?.ok}</p>{/if}
+					{:else}
+						<p class="note">Add the currency first.</p>
+					{/if}
+				</div>
+
+				<div class="panel">
 					<div class="ph"><h2>API keys</h2></div>
 					<p class="note">For your bank's server to call the <a href="/developers">JEX API</a> (your country's figures, balance statements). Keep keys on the server; only a hash is stored.</p>
 					<form class="form inline" method="POST" action="?/issueKey" use:enhance={submit('key')}>
@@ -234,7 +261,7 @@
 
 				<div class="panel">
 					<div class="ph"><h2>People</h2></div>
-					<p class="note">Representatives who can manage {c.name} here: {c.reps.join(', ') || 'none'}. Ask the JEX team to add or remove someone.</p>
+					<p class="note">Representatives who can manage {c.name} here: {c.reps.join(', ') || 'none'}. Emails are partly hidden. Ask the JEX team to add or remove someone.</p>
 				</div>
 			</div>
 		</div>
@@ -272,7 +299,48 @@
 	.head p {
 		margin: 0;
 	}
+	.flag img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.logo {
+		display: flex;
+		gap: 14px;
+		align-items: center;
+	}
+	.logo p {
+		margin: 0;
+	}
+	.logoacts {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-top: 14px;
+	}
+	.logoacts form {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		flex: 1 1 260px;
+		margin: 0;
+	}
+	.logoacts form:last-child:not(:first-child) {
+		flex: 0 0 auto;
+	}
+	.logoacts input[type='file'] {
+		flex: 1;
+		min-width: 0;
+		font-size: 13px;
+		padding: 6px 8px;
+		border: 1px dashed var(--line);
+		border-radius: 8px;
+		background: var(--bg);
+	}
 	.flag {
+		overflow: hidden;
+		flex: none;
 		width: 52px;
 		height: 52px;
 		border-radius: 12px;

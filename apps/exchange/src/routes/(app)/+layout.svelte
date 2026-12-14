@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { logoUrl } from '$lib/logos';
 	import '../../app.css';
 	import { page } from '$app/state';
 	import { fmtRate } from '$lib/rates';
@@ -15,6 +16,7 @@
 			countries: { code: string; name: string }[];
 			hasOpenApplication: boolean;
 			tickers: Ticker[];
+			logos: Record<string, number>;
 		};
 	} = $props();
 
@@ -97,6 +99,7 @@
 				<div class="roll" style="--n:{half.length}">
 					{#each tape as t, i}
 						<a href="/exchange/{t.code}" aria-hidden={i >= data.tickers.length ? 'true' : undefined} tabindex={i >= data.tickers.length ? -1 : undefined}>
+							{#if logoUrl(data.logos, t.code)}<img class="lg" src={logoUrl(data.logos, t.code)} alt="" />{/if}
 							<b>{t.code}</b>
 							<span class="px">{fmtRate(t.price)}</span>
 							<span class:up={t.change_24h > 0} class:down={t.change_24h < 0}>{pct(t.change_24h)}</span>
@@ -200,6 +203,13 @@
 	}
 	:global(.jx-app .down) {
 		color: var(--down);
+	}
+	/* Status messages: keep clear of the buttons and lists around them. */
+	:global(.jx-app p.ok),
+	:global(.jx-app p.error) {
+		margin: 14px 0;
+		padding: 10px 14px;
+		font-size: 14px;
 	}
 	:global(.jx-app .num) {
 		font-variant-numeric: tabular-nums;
@@ -373,6 +383,12 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		max-width: 260px;
+	}
+	.roll .lg {
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		object-fit: cover;
 	}
 	.tape {
 		overflow: hidden;

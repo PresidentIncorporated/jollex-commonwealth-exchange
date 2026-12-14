@@ -46,6 +46,23 @@ export const actions: Actions = {
 		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'sandbox' });
 		return { form: 'sandbox', ok: on ? 'Marked as a test country. It is hidden from the public site and the API.' : 'This country is live. It shows on the public site and in the API.' };
 	},
+	setLogo: async ({ locals, request, params }) => {
+		const f = await request.formData();
+		const file = f.get('logo');
+		if (!(file instanceof File) || file.size === 0) return fail(400, { form: 'logo', error: 'Choose a picture first.' });
+		if (file.size > 256 * 1024) return fail(400, { form: 'logo', error: 'The picture must be 256 KB or smaller.' });
+		const bytes = new Uint8Array(await file.arrayBuffer());
+		let bin = '';
+		for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+		const r = await siteAct(locals, 'jex_country_set_logo', { p_code: params.code.toUpperCase(), p_data: btoa(bin) });
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'logo' });
+		return { form: 'logo', ok: 'Picture saved.' };
+	},
+	removeLogo: async ({ locals, params }) => {
+		const r = await siteAct(locals, 'jex_country_remove_logo', { p_code: params.code.toUpperCase() });
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'logo' });
+		return { form: 'logo', ok: 'Picture removed.' };
+	},
 	issueKey: async ({ locals, request, params }) => {
 		const f = await request.formData();
 		const r = await siteAct<{ key: string }>(locals, 'jex_country_issue_api_key', { p_code: params.code.toUpperCase(), p_label: s(f, 'label') });

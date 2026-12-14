@@ -75,7 +75,18 @@ export interface CountryView {
 	suspension_reason: string | null;
 	joined_at: string;
 	currency: { code: string; name: string; symbol: string; decimals: number } | null;
-	jar: { status: 'active' | 'paused'; paused_reason: string | null; fee_bps: number; currency_reserve: string; cwu_reserve: string; starting_cwu: string; opened_at: string } | null;
+	logo_v: number | null;
+	jar: {
+		status: 'active' | 'paused';
+		paused_reason: string | null;
+		fee_bps: number;
+		currency_reserve: string;
+		cwu_reserve: string;
+		starting_cwu: string;
+		set_currency: string;
+		at_set_size: boolean;
+		opened_at: string;
+	} | null;
 	expected_balance: string | null;
 	link: {
 		base_url: string;

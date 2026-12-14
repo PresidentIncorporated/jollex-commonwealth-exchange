@@ -6,6 +6,9 @@
 	let { data, form } = $props();
 	const ex = $derived(data.exchange);
 	const link = $derived(new Map(data.links.map((l) => [l.code, l])));
+	const testCountries = $derived(ex.nations.filter((n) => n.is_sandbox));
+	let rmCode = $state('');
+	let rmConfirm = $state('');
 	const hostedNoBank = $derived(ex.nations.filter((n) => n.membership === 'hosted' && n.currency && !n.has_bank));
 
 	// Prefill the add-country form from an approved application.
@@ -68,7 +71,7 @@
 								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 									<input type="hidden" name="nation" value={n.code} />
 									<input type="hidden" name="name" value={n.name} />
-									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox'}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox' || (!n.is_sandbox && n.jar_traded)} title={!n.is_sandbox && n.jar_traded ? 'Its jar has been traded. Restore it to its set size first (Jars).' : undefined}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
 								</form>
 							</td>
 							<td>
@@ -190,6 +193,30 @@
 				{/if}
 			</div>
 
+			<div class="card">
+				<h2>Remove a test country</h2>
+				<p class="note">Deletes a test country and everything it has: currency, jar and its ledger entries, bank link, keys, statements, representatives and hosted bank. CWU in its jar goes back to the Reserve. Live countries can't be removed. This can't be undone.</p>
+				{#if testCountries.length === 0}
+					<p class="note">There are no test countries.</p>
+				{:else}
+					<form class="form" method="POST" action="?/remove" use:enhance={submit('remove')}>
+						<div class="row">
+							<label>
+								Country
+								<select name="nation" bind:value={rmCode} required>
+									<option value="">Choose…</option>
+									{#each testCountries as n}<option value={n.code}>{n.name} ({n.code})</option>{/each}
+								</select>
+							</label>
+							<label>Type its code to confirm <input name="confirm" bind:value={rmConfirm} required maxlength="2" autocomplete="off" /></label>
+						</div>
+						{#if msg('remove')?.error}<p class="error">{msg('remove')?.error}</p>{/if}
+						{#if msg('remove')?.ok}<p class="ok">{msg('remove')?.ok}</p>{/if}
+						<div class="row"><button class="btn danger" disabled={busy === 'remove' || !rmCode || rmConfirm.trim().toUpperCase() !== rmCode}>Remove for good</button></div>
+					</form>
+				{/if}
+			</div>
+
 			{#if hostedNoBank.length}
 				<div class="card">
 					<h2>Set up a hosted bank</h2>
@@ -230,6 +257,11 @@
 		min-height: 0 !important;
 		padding: 3px 10px !important;
 		font-size: 12px !important;
+	}
+	.danger {
+		background: var(--down) !important;
+		border-color: var(--down) !important;
+		color: #fff !important;
 	}
 	.check {
 		display: flex !important;

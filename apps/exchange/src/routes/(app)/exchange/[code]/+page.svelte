@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { logoUrl } from '$lib/logos';
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, date, formatUnits, tierLabel } from '$lib/format';
 	import { fmtRate } from '$lib/rates';
@@ -33,7 +34,7 @@
 		<p class="crumb"><a href="/exchange">Markets</a> / {m.code}</p>
 		<div class="top">
 			<div class="id">
-				<span class="sym">{m.symbol}</span>
+				<span class="sym">{#if logoUrl(data.logos, m.code)}<img src={logoUrl(data.logos, m.code)} alt="" />{:else}{m.symbol}{/if}</span>
 				<div>
 					<h1>{m.code}<span>/CWU</span></h1>
 					<p class="note">{m.name} · {m.nation_name}{#if m.is_sandbox} <span class="pill warn">Test</span>{/if}</p>
@@ -119,7 +120,14 @@
 	.id p {
 		margin: 0;
 	}
+	.sym img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: inherit;
+	}
 	.sym {
+		overflow: hidden;
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;

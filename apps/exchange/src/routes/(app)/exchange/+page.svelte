@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { logoUrl } from '$lib/logos';
 	import { goto } from '$app/navigation';
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, formatUnits, tierLabel } from '$lib/format';
@@ -105,7 +106,7 @@
 								<tr onclick={() => goto(`/exchange/${m.code}`)}>
 									<td>
 										<a class="mkt" href="/exchange/{m.code}" onclick={(e) => e.stopPropagation()}>
-											<span class="sym">{m.symbol}</span>
+											<span class="sym">{#if logoUrl(data.logos, m.code)}<img src={logoUrl(data.logos, m.code)} alt="" />{:else}{m.symbol}{/if}</span>
 											<span><b>{m.code}</b><span class="note">/CWU</span><br /><span class="note">{m.nation_name}</span></span>
 										</a>
 										{#if m.is_sandbox}<span class="pill warn">Test</span>{/if}
@@ -282,7 +283,14 @@
 		text-decoration: none;
 		line-height: 1.3;
 	}
+	.sym img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: inherit;
+	}
 	.sym {
+		overflow: hidden;
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;

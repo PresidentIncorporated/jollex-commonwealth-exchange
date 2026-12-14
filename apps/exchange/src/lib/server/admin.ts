@@ -13,13 +13,15 @@ export type AdminNation = {
 	joined_at: string;
 	currency: { code: string; name: string; symbol: string; decimals: number } | null;
 	has_pool: boolean;
+	/** The jar has trades outstanding (it's away from its set size). */
+	jar_traded: boolean;
 	has_bank: boolean;
 	governors: string[];
 };
 export type Exchange = {
 	reserve_micro: string;
 	nations: AdminNation[];
-	markets: (AppMarket & { is_sandbox: boolean; paused_reason: string | null })[];
+	markets: (AppMarket & { is_sandbox: boolean; paused_reason: string | null; set_currency: string; at_set_size: boolean })[];
 	approved_applications: { id: string; country_name: string; currency_name: string; currency_code: string; bank_mode: string; contact_email: string }[];
 };
 /** `jex_admin_links()`: every country's bank connection and what still blocks its listing. */

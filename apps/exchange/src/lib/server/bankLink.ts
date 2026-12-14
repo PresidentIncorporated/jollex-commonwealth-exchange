@@ -33,6 +33,9 @@ export type CheckResult = {
 	balance: string | null;
 };
 
+// "1000000.00" → "1,000,000.00" for people to read.
+const groupDigits = (d: string) => d.replace(/^(-?\d+)/, (m) => m.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+
 function privateAddress(ip: string): boolean {
 	if (isIP(ip) === 6) {
 		const v = ip.toLowerCase();
@@ -138,7 +141,7 @@ export async function testBank(base: string, key: string, currency: string, deci
 		if (j?.open === false) { add('JEX account', false, 'the account is closed'); return out; }
 		if (j?.frozen) { add('JEX account', false, 'the bank has frozen JEX\'s account'); return out; }
 		out.balance = j.balance;
-		add('JEX account', true, `${j.number} holds ${j.balance} ${currency}`);
+		add('JEX account', true, `${j.number} holds ${groupDigits(j.balance)} ${currency}`);
 	} catch (e) { add('JEX account', false, errMsg(e)); return out; }
 
 	// 3. Account look-up.

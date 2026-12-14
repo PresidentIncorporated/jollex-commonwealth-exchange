@@ -7,7 +7,8 @@
 		{ href: '/admin/countries', label: 'Countries' },
 		{ href: '/admin/jars', label: 'Jars' },
 		{ href: '/admin/applications', label: 'Applications', count: data.pendingApplications },
-		{ href: '/admin/connections', label: 'Connections' }
+		{ href: '/admin/connections', label: 'Connections' },
+		{ href: '/admin/ledger', label: 'Ledger' }
 	]);
 	const p = $derived(page.url.pathname);
 	const on = (href: string) => (href === '/admin' ? p === '/admin' : p === href || p.startsWith(href + '/'));
