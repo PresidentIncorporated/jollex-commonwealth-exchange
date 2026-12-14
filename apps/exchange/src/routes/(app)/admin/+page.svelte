@@ -5,8 +5,15 @@
 	const open = $derived(ex.markets.filter((m) => m.status === 'active').length);
 	const verified = $derived(data.links.filter((l) => l.link_status === 'verified' || l.link_status === 'hosted').length);
 	const day = 864e5;
+	// A price fall this big in 24 hours may mean a country printed money and sold it into its jar.
+	// It only flags the jar for a look; pausing is still a person's decision (Admin → Jars).
+	const DROP_FLAG = -25;
+	const fmtPct = (n: number) => `${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 	// Things that need someone from the JEX team, most urgent first.
 	const todo = $derived([
+		...data.tickers
+			.filter((t) => t.change_24h <= DROP_FLAG && ex.markets.some((m) => m.code === t.code && m.status === 'active'))
+			.map((t) => ({ href: `/exchange/${t.code}`, text: `${t.code} fell ${fmtPct(t.change_24h)} in 24 hours: check for printing or dumping, and pause the jar if needed`, kind: 'bad' })),
 		...(data.pendingApplications ? [{ href: '/admin/applications', text: `${data.pendingApplications} membership application${data.pendingApplications === 1 ? '' : 's'} to review`, kind: 'warn' }] : []),
 		...ex.approved_applications.map((a) => ({ href: '/admin/countries', text: `Add ${a.country_name}: its application was approved`, kind: 'warn' })),
 		...data.links.filter((l) => l.link_status === 'failed').map((l) => ({ href: '/admin/connections', text: `${l.name}: the bank connection test failed`, kind: 'bad' })),
