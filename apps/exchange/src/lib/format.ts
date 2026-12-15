@@ -26,3 +26,7 @@ export const tierLabel = (t: Tier) => TIER_RULES[t]?.label ?? t;
 
 export const date = (iso: string) =>
 	new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** Date and time in UTC, the same on the server and in the browser: "15 Dec, 16:31 UTC". */
+export const dateTime = (iso: string) =>
+	new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';

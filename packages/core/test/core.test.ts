@@ -7,6 +7,8 @@ import {
 	buyCurrency,
 	quoteCrossSwap,
 	withdrawableCwu,
+	cwuFloor,
+	paidInCwu,
 	type Pool
 } from '../src/amm.ts';
 import { formatAddress, parseAddress, checkDigits } from '../src/address.ts';
@@ -22,22 +24,39 @@ test('supply cap is one billion CWU', () => {
 	assert.equal(CWU_TOTAL_SUPPLY, 1_000_000_000_000_000n);
 });
 
-test('dumping into a fresh pool pays nothing (starting CWU never leaves)', () => {
-	const r = sellCurrency(fresh, 1_000_000_000n);
-	assert.equal(r.amountOut, 0n);
-	assert.equal(r.amountIn, 0n);
-	assert.equal(r.capped, true);
-	assert.deepEqual(r.pool, fresh);
+test('the floor is 75% of the starting CWU', () => {
+	assert.equal(cwuFloor(cwu(2000)), cwu(1500));
+	assert.equal(cwuFloor(3n), 3n, 'the release rounds down, so the floor rounds up');
+	assert.equal(withdrawableCwu(fresh), cwu(500));
 });
 
-test('buying adds withdrawable CWU; sellers can take only that much', () => {
+test('dumping into a fresh pool pays at most 25% of its starting CWU', () => {
+	const r = sellCurrency(fresh, 1_000_000_000n);
+	assert.equal(r.capped, true);
+	assert.equal(r.amountOut, cwu(500));
+	assert.ok(r.amountIn < 1_000_000_000n, 'capped seller is only charged what the payout needs');
+	assert.equal(r.pool.cwuReserve, cwuFloor(fresh.startingCwu));
+	assert.equal(withdrawableCwu(r.pool), 0n);
+	const again = sellCurrency(r.pool, 1_000n);
+	assert.equal(again.amountOut, 0n);
+	assert.equal(again.amountIn, 0n);
+});
+
+test('a small first sale into a fresh pool goes through', () => {
+	const r = sellCurrency(fresh, 1_000n);
+	assert.equal(r.capped, false);
+	assert.ok(r.amountOut > 0n);
+});
+
+test('buying adds withdrawable CWU on top of the release', () => {
 	const bought = buyCurrency(fresh, cwu(300));
-	assert.equal(withdrawableCwu(bought.pool), cwu(300));
+	assert.equal(withdrawableCwu(bought.pool), cwu(800));
+	assert.equal(paidInCwu(bought.pool), cwu(300));
 	const dump = sellCurrency(bought.pool, 1_000_000_000n);
 	assert.equal(dump.capped, true);
-	assert.equal(dump.amountOut, cwu(300));
-	assert.ok(dump.amountIn < 1_000_000_000n, 'capped seller is only charged what the payout needs');
-	assert.equal(dump.pool.cwuReserve, fresh.startingCwu);
+	assert.equal(dump.amountOut, cwu(800));
+	assert.equal(dump.pool.cwuReserve, cwuFloor(fresh.startingCwu));
+	assert.equal(paidInCwu(dump.pool), 0n);
 });
 
 test('uncapped sale matches the constant-product formula and keeps k from falling', () => {
@@ -62,6 +81,7 @@ test('cross swap A -> CWU -> B', () => {
 
 test('rejects bad pools and amounts', () => {
 	assert.throws(() => sellCurrency({ ...fresh, startingCwu: cwu(3000) }, 1n));
+	assert.doesNotThrow(() => sellCurrency({ ...fresh, startingCwu: cwu(2600) }, 1n), 'below start but above the floor is fine');
 	assert.throws(() => buyCurrency(fresh, 0n));
 	assert.throws(() => sellCurrency({ ...fresh, feeBps: 10_000 }, 1n));
 });

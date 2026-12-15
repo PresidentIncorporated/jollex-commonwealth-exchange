@@ -30,7 +30,7 @@
 			{ name: 'CWU total', state: i.cwu_total_micro === i.cwu_expected_micro ? 'ok' : 'fail', detail: `${cwu(i.cwu_total_micro, 0)} of ${cwu(i.cwu_expected_micro, 0)} CWU` },
 			{ name: 'Journals balance', state: i.unbalanced_journals ? 'fail' : 'ok', detail: i.unbalanced_journals ? `${i.unbalanced_journals} unbalanced` : 'Every journal sums to zero per currency' },
 			{ name: 'No overdrafts', state: i.overdrawn_accounts ? 'fail' : 'ok', detail: i.overdrawn_accounts ? `${i.overdrawn_accounts} accounts below zero` : 'No account below zero' },
-			{ name: 'Starting CWU kept', state: i.jars_below_start ? 'fail' : 'ok', detail: i.jars_below_start ? `${i.jars_below_start} jars below their starting CWU` : 'Every jar holds at least its starting CWU' },
+			{ name: 'Locked CWU kept', state: i.jars_below_start ? 'fail' : 'ok', detail: i.jars_below_start ? `${i.jars_below_start} jars below 75% of their starting CWU` : 'Every jar holds at least 75% of its starting CWU' },
 			{ name: 'Hosted bank ledgers', state: i.bank_ledgers_off ? 'fail' : 'ok', detail: i.bank_ledgers_off ? `${i.bank_ledgers_off} banks don't add up` : 'Every bank adds up to zero' },
 			{ name: 'Guards on', state: off.length ? 'fail' : 'ok', detail: off.length ? `Off: ${off.map((g) => g.trigger).join(', ')}` : `${(i.guards ?? []).length} triggers enabled` }
 		];

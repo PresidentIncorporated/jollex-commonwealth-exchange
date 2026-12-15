@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { STATUS_LABEL, BANK_MODE_LABEL, day } from '$lib/site/applications';
-	import { tierLabel } from '$lib/format';
+	import { tierLabel, formatUnits, dateTime } from '$lib/format';
 	import { fmtRate } from '$lib/rates';
 	import Spark from '$lib/components/Spark.svelte';
 	import { countrySteps } from '$lib/country';
@@ -10,6 +10,10 @@
 	const open = $derived(data.me.applications.find((a) => a.status === 'submitted' || a.status === 'reviewing'));
 	const watch = $derived([...data.tickers].sort((a, b) => b.change_24h - a.change_24h).slice(0, 6));
 	const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+	const SWAP_STATUS: Record<string, string> = {
+		awaiting_deposit: 'Waiting for payment', paying: 'Paying you', paid: 'Done', refunding: 'Sending back',
+		refunded: 'Sent back', expired: 'Ran out', failed: 'Needs the JEX team'
+	};
 </script>
 
 <svelte:head><title>Portfolio · JEX</title></svelte:head>
@@ -42,6 +46,20 @@
 						{/each}
 					</div>
 				{/if}
+
+				<div class="panel">
+					<div class="ph"><h2>Your swaps</h2><a class="btn ghost" href="/swap">New swap</a></div>
+					{#if data.swaps.length === 0}
+						<div class="empty"><b>No swaps yet</b>Change one member currency into another on <a href="/swap">Swap</a>.</div>
+					{:else}
+						{#each data.swaps.slice(0, 10) as w}
+							<a class="swap" href="/swap/{w.reference}">
+								<span><b>{formatUnits(w.amount_in, w.from.decimals, w.from.decimals)} {w.from.code} → {w.amount_out ? formatUnits(w.amount_out, w.to.decimals, w.to.decimals) + ' ' : ''}{w.to.code}</b><br /><span class="note">{w.reference} · {dateTime(w.created_at)}</span></span>
+								<span class="pill" class:good={w.status === 'paid'} class:warn={['awaiting_deposit', 'paying', 'refunding', 'failed'].includes(w.status)}>{SWAP_STATUS[w.status]}</span>
+							</a>
+						{/each}
+					{/if}
+				</div>
 
 				<div class="panel">
 					<div class="ph">
@@ -84,13 +102,26 @@
 						</a>
 					{/each}
 				{/if}
-				<p class="note fine">Prices in CWU, the exchange's trading unit. Your money stays at your bank; JEX never holds it in CWU.</p>
+				<p class="note fine">Prices in CWU, the exchange's trading unit. You never hold CWU: a swap takes your money at one bank and pays you at another.</p>
 			</aside>
 		</div>
 	</div>
 </section>
 
 <style>
+	.swap {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 0;
+		border-top: 1px solid var(--line);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.swap:hover b {
+		text-decoration: underline;
+	}
 	.cols {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 340px;

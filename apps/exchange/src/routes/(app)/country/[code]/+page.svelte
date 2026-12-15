@@ -81,8 +81,8 @@
 							{#if c.link}<span class="pill" class:good={c.link.status === 'verified'} class:warn={c.link.status === 'failed'}>{STATUS[c.link.status]}</span>{/if}
 						</div>
 						<p class="note">
-							JEX works with every central bank the same way: your bank serves the <b>JEX Bank Protocol (jex-bank/1)</b> and gives JEX an
-							access key. JEX then reads its own account at your bank and checks account numbers. It can't move money.
+							JEX works with every central bank the same way: your bank serves the <b>JEX Bank Protocol (jex-bank/2)</b> and gives JEX an
+							access key. JEX then reads its own account at your bank, sees payments into it, checks account numbers, and pays people out of it for swaps. It can't touch any other account.
 							<a href="/developers#bank-protocol">What your bank needs</a>
 						</p>
 
@@ -161,7 +161,7 @@
 						<p class="note">Before {c.currency?.code ?? 'your currency'} can be listed:</p>
 						<p class="block">{c.listing_blocker.charAt(0).toUpperCase() + c.listing_blocker.slice(1)}.</p>
 					{:else}
-						<p class="ok">Ready. The JEX team can open the {c.currency?.code} jar: they'll agree the opening amounts with you.</p>
+						<p class="ok">Ready. The JEX team can open the {c.currency?.code} jar: it opens 1:1 with exactly the money in JEX's account (on top of what JEX's books already hold there).</p>
 					{/if}
 					<dl class="facts">
 						<dt>JEX's account should hold</dt><dd class="num">{money(c.expected_balance)} <span class="note">(what JEX's ledger owes)</span></dd>

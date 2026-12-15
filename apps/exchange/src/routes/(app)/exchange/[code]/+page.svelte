@@ -74,7 +74,7 @@
 				<dl class="facts">
 					<dt>{m.code} in the jar</dt><dd class="num">{formatUnits(m.currency_reserve, m.decimals, m.decimals)} {m.code}</dd>
 					<dt>CWU in the jar</dt><dd class="num">{cwu(m.cwu_reserve, 2)}</dd>
-					<dt>Starting CWU</dt><dd class="num">{cwu(m.starting_cwu, 0)} <span class="note">(never paid out)</span></dd>
+					<dt>Starting CWU</dt><dd class="num">{cwu(m.starting_cwu, 0)} <span class="note">(at most a quarter can be paid out)</span></dd>
 					<dt>Paid-in CWU</dt><dd class="num">{cwu(m.paid_in_cwu, 2)} <span class="note">(what sellers can take)</span></dd>
 					<dt>Fee</dt><dd>{(m.fee_bps / 100).toFixed(2)}% per swap, kept in the jar</dd>
 					<dt>Opened</dt><dd>{date(m.opened_at)}</dd>

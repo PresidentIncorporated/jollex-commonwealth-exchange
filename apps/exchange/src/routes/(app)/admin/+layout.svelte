@@ -6,6 +6,7 @@
 		{ href: '/admin', label: 'Overview' },
 		{ href: '/admin/countries', label: 'Countries' },
 		{ href: '/admin/jars', label: 'Jars' },
+		{ href: '/admin/swaps', label: 'Swaps' },
 		{ href: '/admin/applications', label: 'Applications', count: data.pendingApplications },
 		{ href: '/admin/connections', label: 'Connections' },
 		{ href: '/admin/ledger', label: 'Ledger' }

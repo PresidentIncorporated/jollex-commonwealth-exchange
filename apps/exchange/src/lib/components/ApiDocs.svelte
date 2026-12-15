@@ -7,7 +7,7 @@
 
 <div class="api-docs">
 		{#if toc}<nav class="toc" aria-label="On this page">
-			<a href="#keys">Keys</a><a href="#amounts">Amounts</a><a href="#errors">Errors</a><a href="#rates">Rates</a><a href="#quote">Quote</a><a href="#nation">Your country</a><a href="#statements">Statements</a><a href="#bank-protocol">Bank protocol</a><a href="#next">Coming next</a>
+			<a href="#keys">Keys</a><a href="#amounts">Amounts</a><a href="#errors">Errors</a><a href="#rates">Rates</a><a href="#quote">Quote</a><a href="#nation">Your country</a><a href="#statements">Statements</a><a href="#deposits">Deposits</a><a href="#bank-protocol">Bank protocol</a><a href="#swaps">How swaps work</a><a href="#next">Coming next</a>
 		</nav>{/if}
 		<p>Base URL: <code>{base}</code>. Everything is JSON over HTTPS.</p>
 
@@ -69,7 +69,7 @@
   "note": "A quote, not a promise: prices move with every trade."
 }`}</pre>
 		<ul>
-			<li><code>capped</code>: a jar only pays out CWU that buyers paid in, so a big sale may be cut down. <code>amount_in</code> then shows what would really be sold.</li>
+			<li><code>capped</code>: a jar only pays out CWU that buyers paid in plus a quarter of its starting CWU, so a big sale may be cut down. <code>amount_in</code> then shows what would really be sold. A swap is only made when the whole amount fits.</li>
 			<li><code>within_trading_limit</code>: false if the swap would push the <code>to</code> country past its trading limit. Such a swap would be refused.</li>
 		</ul>
 
@@ -95,7 +95,13 @@
 		<pre>{`{ "currency": "JLR", "decimals": 2,
   "reported_balance": "50000000", "expected_balance": "50000000",
   "difference": "0", "matches": true }`}</pre>
-		<p>A difference nobody can explain is looked into. Under the Charter, a member that freezes, seizes or taxes JEX's account is suspended at once.</p>
+		<p>The account must hold <b>exactly</b> what JEX's books say. If it holds <b>less</b>, the country's jar is paused at once while it's looked into. More is only flagged (usually a payment JEX hasn't picked up yet). Under the Charter, a member that freezes, seizes or taxes JEX's account is suspended at once.</p>
+
+		<h2 id="deposits"><span class="verb">POST</span> /deposits <span class="pill">Key</span></h2>
+		<p>Optional: tell JEX straight away that someone paid into JEX's account at your bank. JEX also asks your bank itself (<code>GET /deposits</code> below), so this only makes swaps faster.</p>
+		<pre>{`{ "id": "TX-8C8F5614EB", "amount": "100.00", "from_account": "…",
+  "reference": "Swap JEX-7KQ2-91AD", "received_at": "2026-12-15T16:31:22Z" }`}</pre>
+		<p><code>id</code> is your bank's own transaction id; sending the same one twice is harmless. Payments without a JEX reference (<code>JEX-XXXX-XXXX</code>) are ignored. The answer is <code>{`{ "ignored": false, "duplicate": false, "status": "swapped", "note": null }`}</code>.</p>
 
 		<h2>Try it</h2>
 		<pre>{`curl ${base}/rates
@@ -103,29 +109,39 @@ curl -H "Authorization: Bearer $JEX_API_KEY" ${base}/nation
 curl -X POST -H "Authorization: Bearer $JEX_API_KEY" -H "Content-Type: application/json" \\
      -d '{"balance":"500000.00"}' ${base}/statements`}</pre>
 
-		<h2 id="bank-protocol">Bank protocol (jex-bank/1)</h2>
-		<p>The API above is how your bank calls JEX. The bank protocol is the other direction: how <b>JEX calls your bank</b>. Every connected central bank serves the same four endpoints, so JEX can work with any of them the same way. A currency can only be listed once its bank passes the connection test.</p>
+		<h2 id="bank-protocol">Bank protocol (jex-bank/2)</h2>
+		<p>The API above is how your bank calls JEX. The bank protocol is the other direction: how <b>JEX calls your bank</b>. Every connected central bank serves the same five endpoints, so JEX can work with any of them the same way. A currency can only be listed once its bank passes the connection test with version 2.</p>
 		<ol>
-			<li>Your bank opens an account for JEX and creates an <b>access key</b> for JEX that can only read that account and check account numbers.</li>
+			<li>Your bank opens an account for JEX and creates an <b>access key</b> for JEX. It lets JEX read that account, list payments into it, check account numbers and pay out of it (only out of JEX's own account).</li>
 			<li>Your representative enters the bank's JEX address and the key under <b>Your country → Central bank connection</b> and presses <b>Save and test</b>.</li>
-			<li>JEX's server calls the four endpoints. When every check passes, the bank shows as connected and the balance JEX sees is recorded as a statement. The test must have passed in the last 24 hours when the jar opens, and JEX's account must hold at least what goes into it.</li>
+			<li>JEX's server calls the endpoints. When every check passes, the bank shows as connected and the balance JEX sees is recorded as a statement. The test must have passed in the last 24 hours when the jar opens, and JEX's account must hold exactly what goes into it.</li>
 		</ol>
 		<p>JEX sends <code>Authorization: Bearer &lt;access key&gt;</code> on every call. Amounts are decimal text with the currency's decimal places, like <code>"1000000.00"</code>. The address must be <code>https://</code> on a public domain; JEX does not follow redirects and waits at most 8 seconds.</p>
 		<div class="scroll">
 			<table>
 				<thead><tr><th>Call</th><th>Answer</th></tr></thead>
 				<tbody>
-					<tr><td><code>GET /info</code></td><td><code>{`{ "protocol": "jex-bank/1", "bank_name": "…", "currency": { "code": "JFJ", "decimals": 2 }, "jex_account_number": "…" }`}</code><br />The currency code and decimal places must match the country's currency on JEX.</td></tr>
+					<tr><td><code>GET /info</code></td><td><code>{`{ "protocol": "jex-bank/2", "bank_name": "…", "currency": { "code": "JFJ", "decimals": 2 }, "jex_account_number": "…" }`}</code><br />The currency code and decimal places must match the country's currency on JEX.</td></tr>
 					<tr><td><code>GET /jex-account</code></td><td><code>{`{ "number": "…", "balance": "1000000.00", "currency": "JFJ", "as_of": "2026-12-12T12:00:00Z", "open": true, "frozen": false }`}</code></td></tr>
 					<tr><td><code>GET /accounts/{'{number}'}</code></td><td><code>{`{ "exists": true, "can_receive": true }`}</code> Never names.</td></tr>
-					<tr><td><code>POST /transfers</code></td><td>Body <code>{`{ "to_account": "…", "amount": "10.00", "reference": "…", "dry_run": true }`}</code> → <code>{`{ "dry_run": true, "would_succeed": true, "reason": null }`}</code>. Version 1 only asks dry runs; nothing moves. Live payouts come with swaps.</td></tr>
+					<tr><td><code>POST /transfers</code></td><td>Dry run: <code>{`{ "to_account": "…", "amount": "10.00", "reference": "…", "dry_run": true }`}</code> → <code>{`{ "dry_run": true, "would_succeed": true, "reason": null }`}</code>. Nothing moves.<br />Payout: <code>{`{ "to_account": "…", "amount": "10.00", "reference": "JEX swap JEX-7KQ2-91AD", "idempotency_key": "…", "dry_run": false }`}</code> → <code>{`{ "id": "…", "status": "completed" }`}</code>. Pays from JEX's account only. The same <code>idempotency_key</code> must never pay twice: answer it with the first result. Refuse with status 422 and an error code when it can't be paid.</td></tr>
+					<tr><td><code>GET /deposits?since=…</code></td><td><code>{`{ "deposits": [{ "id": "…", "amount": "100.00", "from_account": "…", "reference": "the payment note", "received_at": "…" }] }`}</code> Payments into JEX's account since that time, oldest first.</td></tr>
 				</tbody>
 			</table>
 		</div>
 		<p>Errors: any status other than 200 with <code>{`{ "error": { "code": "…", "message": "…" } }`}</code>. The Jollar Central Bank serves this protocol at <code>https://jcb.jollaria.org/jex/v1</code>.</p>
 
+		<h2 id="swaps">How swaps work</h2>
+		<ol>
+			<li>A person starts a swap on JEX (say 100 AUR to BOR) and gives their account at the Borealis bank. JEX checks that account with the bank, locks the price for 30 minutes and gives a reference like <code>JEX-7KQ2-91AD</code>.</li>
+			<li>They pay exactly 100 AUR into JEX's account at the Aurelia bank, with the reference in the payment note.</li>
+			<li>JEX sees the payment (pushed to <code>POST /deposits</code>, or read from <code>GET /deposits</code>), swaps through both jars and pays the BOR out with <code>POST /transfers</code>.</li>
+			<li>Wrong amount, late, unknown reference, or the price moved more than the person allowed: the money goes back to the account it came from.</li>
+		</ol>
+		<p>Payments into JEX's account without a JEX reference (a country funding its jar, for example) are not treated as swaps.</p>
+
 		<h2 id="next">Coming next</h2>
-		<p>Swaps for citizens, transfers between members, deals, and notifications when something changes. To get a key, your country must be a member: <a href="/join">see how to join</a>.</p>
+		<p>Transfers between members, deals, and notifications when something changes. To get a key, your country must be a member: <a href="/join">see how to join</a>.</p>
 </div>
 
 <style>

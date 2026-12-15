@@ -28,15 +28,17 @@
 		jar_paused: 'Paused jar',
 		jar_reopened: 'Reopened jar',
 		rep_added: 'Added representative',
-		rep_removed: 'Removed representative'
+		rep_removed: 'Removed representative',
+		payout_retried: 'Retried payout',
+		deposit_returned: 'Returned deposit'
 	};
 	const ACCOUNT_KINDS: Record<string, string> = {
 		cwu_reserve: 'Reserve',
 		pool: 'Jar',
 		member_bank: 'At member bank',
-		escrow: 'Escrow',
+		escrow: 'Waiting to move',
 		custody: 'Custody',
-		fees: 'Fees',
+		fees: 'Set aside for JEX',
 		bond: 'Bond',
 		insurance: 'Insurance'
 	};

@@ -10,14 +10,8 @@
 
 	let jarCur = $state('');
 	let jarAmount = $state('');
-	let jarStart = $state('50000');
 	const sel = $derived(unlisted.find((l) => l.currency === jarCur));
 	const dec = $derived(sel?.decimals ?? 2);
-	const startPrice = $derived.by(() => {
-		const a = Number(jarAmount.replace(/,/g, ''));
-		const s = Number(jarStart.replace(/,/g, ''));
-		return a > 0 && s > 0 ? s / a : 0;
-	});
 	// What JEX's account at the bank holds, in whole units, to suggest the most the jar can take.
 	const held = $derived(sel?.balance ? formatUnits(sel.balance, dec, dec) : null);
 
@@ -34,12 +28,10 @@
 	// Change-size form: prefill with the chosen jar's current set size.
 	let rsCur = $state('');
 	let rsAmount = $state('');
-	let rsCwu = $state('');
 	const rsJar = $derived(ex.markets.find((m) => m.code === rsCur));
 	function pickResize() {
 		if (!rsJar) return;
 		rsAmount = formatUnits(rsJar.set_currency, rsJar.decimals, 0).replace(/,/g, '');
-		rsCwu = cwu(rsJar.starting_cwu, 0).replace(/,/g, '');
 	}
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
 </script>
@@ -49,7 +41,7 @@
 <section class="band">
 	<div class="wrap">
 		<h1>Jars</h1>
-		<p class="lede">A currency is listed when its jar opens. A jar can only open once the country's bank is connected and JEX's account there holds at least the amount put in. Its <b>set size</b> is what was put in; trades move it away. Every change is an entry in the <a href="/admin/ledger">ledger</a>.</p>
+		<p class="lede">A currency is listed when its jar opens. A jar can only open once the country's bank is connected (jex-bank/2) and JEX's account there holds exactly the amount put in, on top of anything JEX's books already hold there. Its <b>set size</b> is what was put in; trades move it away. Every change is an entry in the <a href="/admin/ledger">ledger</a>.</p>
 
 		<div class="scroll tbl">
 			<table>
@@ -76,7 +68,7 @@
 		<div class="tools">
 			<div class="card">
 				<h2>Open a jar</h2>
-				<p class="note">The currency comes from JEX's account at the country's bank; the starting CWU comes from the Reserve and can never be paid out.</p>
+				<p class="note">Every jar opens 1:1: N of the currency from JEX's account at the country's bank, and N CWU from the Reserve. At most a quarter of that CWU can ever be paid out. JEX's account must hold exactly the jar's amount.</p>
 				{#if msg('pool')?.ok}<p class="ok">{msg('pool')?.ok}</p>{/if}
 				{#if unlisted.length === 0}
 					<p class="note"><b>Every country with a currency already has a jar.</b></p>
@@ -99,11 +91,10 @@
 								</select>
 							</label>
 							<div class="row">
-								<label>Amount of {jarCur || 'currency'} <input name="amount" inputmode="decimal" bind:value={jarAmount} required /><span class="hint">{dec} decimal places{held ? ` · at most ${held}` : ''}</span></label>
-								<label>Starting CWU <input name="starting_cwu" inputmode="decimal" bind:value={jarStart} required /><span class="hint">At most 1,000,000</span></label>
+								<label>Amount of {jarCur || 'currency'} <input name="amount" inputmode="decimal" bind:value={jarAmount} required /><span class="hint">{dec} decimal places · at most 1,000,000{held ? ` · JEX holds ${held}` : ''}</span></label>
 							</div>
 							<label>Fee (basis points) <input name="fee_bps" type="number" min="0" max="1000" value="30" /><span class="hint">30 = 0.3%</span></label>
-							{#if startPrice}<p class="note">Opening price: 1 {jarCur || 'unit'} = {startPrice.toLocaleString('en-GB', { maximumSignificantDigits: 6 })} CWU</p>{/if}
+							{#if Number(jarAmount.replace(/,/g, '')) > 0}<p class="note">The jar gets {jarAmount} {jarCur || 'units'} and {jarAmount} CWU. Opening price: 1 {jarCur || 'unit'} = 1 CWU.</p>{/if}
 							{#if msg('pool')?.error}<p class="error">{msg('pool')?.error}</p>{/if}
 							<div class="row"><button class="btn" disabled={busy === 'pool'}>Open jar</button></div>
 						</form>
@@ -115,7 +106,7 @@
 
 			<div class="card">
 				<h2>Change a jar's size</h2>
-				<p class="note">Only while the jar is at its set size (no trades outstanding). More currency must be in JEX's account at the bank; more CWU comes from the Reserve, less goes back to it. The CWU part is the price floor that can never be paid out.</p>
+				<p class="note">Only while the jar is at its set size (no trades outstanding). Jars stay 1:1. More currency must already be in JEX's account at the bank and more CWU comes from the Reserve. Currency taken out stays in JEX's account, set aside for JEX; CWU taken out goes back to the Reserve.</p>
 				{#if atSize.length === 0}
 					<p class="note">No jar is at its set size.</p>
 				{:else}
@@ -128,10 +119,8 @@
 							</select>
 						</label>
 						<div class="row">
-							<label>{rsCur || 'Currency'} in the jar <input name="amount" inputmode="decimal" bind:value={rsAmount} required /></label>
-							<label>CWU in the jar <input name="cwu" inputmode="decimal" bind:value={rsCwu} required /><span class="hint">At most 1,000,000</span></label>
+							<label>{rsCur || 'Currency'} in the jar <input name="amount" inputmode="decimal" bind:value={rsAmount} required /><span class="hint">At most 1,000,000 · the same number of CWU goes in</span></label>
 						</div>
-						{#if Number(rsAmount) > 0 && Number(rsCwu) > 0}<p class="note">New price: 1 {rsCur || 'unit'} = {(Number(rsCwu) / Number(rsAmount)).toLocaleString('en-GB', { maximumSignificantDigits: 6 })} CWU</p>{/if}
 						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
 						{#if msg('resize')?.error}<p class="error">{msg('resize')?.error}</p>{/if}
 						{#if msg('resize')?.ok}<p class="ok">{msg('resize')?.ok}</p>{/if}

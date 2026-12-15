@@ -145,6 +145,14 @@ a.card:hover {
 	background: color-mix(in srgb, var(--warn) 14%, var(--bg));
 	color: var(--warn);
 }
+.pill.bad {
+	background: color-mix(in srgb, var(--down, #b42318) 12%, var(--bg));
+	color: var(--down, #b42318);
+}
+.pill.good {
+	background: var(--mint);
+	color: var(--mintink);
+}
 .pill.plain {
 	background: var(--panel);
 	border: 1px solid var(--line);

@@ -1,6 +1,9 @@
 <script lang="ts">
-	// Swap ticket. Quotes are worked out here with the same maths and rules as GET /api/v1/quote
-	// (@jex/core quoteCrossSwap, safety rule 1, trading limits). Swaps themselves aren't open yet.
+	// Swap ticket. Quotes are worked out here with the same maths and rules as GET /api/v1/quote and
+	// the database (@jex/core quoteCrossSwap, safety rule 1, trading limits). "Start swap" posts to
+	// /swap?/start, which checks the account with the receiving bank and makes the swap.
+	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { TIER_RULES, quoteCrossSwap, type Pool } from '@jex/core';
 	import { crossRate, fmtRate } from '$lib/rates';
 	import type { Market } from '$lib/types';
@@ -8,6 +11,10 @@
 	let { markets, from = $bindable(''), to = $bindable('') }: { markets: (Market & { is_sandbox?: boolean })[]; from?: string; to?: string } = $props();
 
 	let amount = $state('100');
+	let account = $state('');
+	let allowance = $state('100');
+	let starting = $state(false);
+	const startError = $derived((page.form as { startError?: string } | null)?.startError ?? null);
 	const a = $derived(markets.find((m) => m.code === from));
 	const b = $derived(markets.find((m) => m.code === to));
 
@@ -95,12 +102,31 @@
 			<dt>Price impact</dt><dd class:bad={q.impact > 0.05}>{(q.impact * 100).toFixed(2)}%</dd>
 			<dt>Fees</dt><dd>{((a?.fee_bps ?? 0) / 100).toFixed(2)}% + {((b?.fee_bps ?? 0) / 100).toFixed(2)}%</dd>
 		</dl>
-		{#if q.capped}<p class="msg">Only part of the amount can be sold now: the {a?.code} jar pays out only CWU that buyers paid in.</p>{/if}
+		{#if q.capped}<p class="msg">The {a?.code} jar can't take that much right now. Try a smaller amount: a jar only pays out CWU buyers paid in, plus a quarter of its starting CWU.</p>{/if}
 		{#if !q.withinLimit}<p class="msg">This would take {b?.code} past its trading limit, so buying it pauses.</p>{/if}
 	{/if}
 
-	<button class="btn go" type="button" disabled title="Swaps open once the Governing Council launches trading">Swaps open soon</button>
-	<p class="fine">A quote, not a promise: prices move with every trade. Through CWU, both jars' fees apply.</p>
+	<form method="POST" action="/swap?/start" class="start" use:enhance={() => {
+		starting = true;
+		return async ({ update }) => { await update({ reset: false }); starting = false; };
+	}}>
+		<input type="hidden" name="from" value={from} />
+		<input type="hidden" name="to" value={to} />
+		<input type="hidden" name="amount" value={amount} />
+		<label>Pay the {b?.code ?? 'money'} into
+			<input name="account" bind:value={account} placeholder="Your account number{b ? ` at ${b.nation_name}'s bank` : ''}" autocomplete="off" required />
+		</label>
+		<label>Price can move by
+			<select name="allowance" bind:value={allowance}>
+				<option value="50">0.5%</option>
+				<option value="100">1%</option>
+				<option value="200">2%</option>
+			</select>
+		</label>
+		{#if startError}<p class="err">{startError}</p>{/if}
+		<button class="btn go" disabled={starting || !q || 'error' in q || q.capped || !q.withinLimit || !account.trim()}>{starting ? 'Starting…' : 'Start swap'}</button>
+	</form>
+	<p class="fine">Next you pay the {a?.code ?? ''} into JEX's account at {a?.nation_name ?? 'the'}'s bank with a reference. When it arrives, JEX swaps and pays you. If the price moves more than you allow, you get your money back.</p>
 </div>
 
 <style>
@@ -187,6 +213,37 @@
 		margin: 0;
 		border-left: 3px solid var(--warn);
 		padding-left: 10px;
+	}
+	.start {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 10px;
+		margin-top: 4px;
+	}
+	.start label {
+		display: grid;
+		gap: 4px;
+		font-size: 13px;
+		color: var(--ink2);
+	}
+	.start input,
+	.start select {
+		background: var(--bg);
+		color: var(--ink);
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		padding: 9px 10px;
+		font: 500 15px Inter, sans-serif;
+		min-width: 0;
+	}
+	.start .err,
+	.start .go {
+		grid-column: 1 / -1;
+	}
+	.err {
+		margin: 0;
+		font-size: 14px;
+		color: var(--down, #b42318);
 	}
 	.go {
 		width: 100%;

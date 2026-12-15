@@ -84,9 +84,11 @@ insert into public.jex_server_keys (key_hash, label)
 values (extensions.digest('jex-test-server-secret-nas-db-only-0123456789', 'sha256'), 'TrueNAS test server');
 
 -- Open jars for the two sandbox currencies so the exchange pages have data. A jar's money has to
--- be in JEX's account at the bank first, so each governor moves it there.
+-- be in JEX's account at the bank first (exactly the jar's amount), so each governor moves it
+-- there. Jars open 1:1 (N units against N CWU). Alice also gets an account at Borealis, so a swap
+-- from AUR to BOR can be tried end to end.
 do $$
-declare v_from text; v_jex text;
+declare v_from text; v_jex text; v_cust uuid;
 begin
   perform pg_temp.act_as('00000000-0000-4000-a000-000000000002');
   select number into v_from from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XA' and a.kind = 'treasury';
@@ -97,11 +99,18 @@ begin
   perform public.cb_money_supply('XB', 'mint', 3000000, 'Starting money for testing');
   select number into v_from from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XB' and a.kind = 'treasury';
   select number into v_jex from bank.accounts a join public.nations n on n.id = a.nation_id where n.code = 'XB' and a.kind = 'jex';
-  perform public.cb_transfer('XB', v_from, v_jex, 2000000, 'Money for the BOR jar on JEX');
+  perform public.cb_transfer('XB', v_from, v_jex, 100000, 'Money for the BOR jar on JEX');
 
   perform pg_temp.act_as('00000000-0000-4000-a000-000000000001');
-  perform public.jex_admin_open_pool('AUR', 500000, 50000);   -- 0.1 CWU per AUR
-  perform public.jex_admin_open_pool('BOR', 2000000, 50000);  -- 0.025 CWU per BOR
+  perform public.jex_admin_open_pool('AUR', 500000, null);   -- 500,000 AUR / 500,000 CWU
+  perform public.jex_admin_open_pool('BOR', 100000, null);   -- 100,000 BOR / 100,000 CWU
+
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000003');
+  perform public.bank_apply('XB', 'Alice Anders', 'BO-0001');
+  select c.id into v_cust from bank.customers c join public.nations n on n.id = c.nation_id
+   where c.user_id = '00000000-0000-4000-a000-000000000003' and n.code = 'XB';
+  perform pg_temp.act_as('00000000-0000-4000-a000-000000000004');
+  perform public.cb_customer_decide('XB', v_cust, true, null);
   perform set_config('request.jwt.claims', '', false);
 end $$;
 

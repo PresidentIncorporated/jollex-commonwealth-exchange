@@ -107,3 +107,25 @@ export interface CountryView {
 	statements: { reported: string; expected: string; matches: boolean; source: 'api' | 'link_check'; as_of: string; received_at: string }[];
 	reps: string[];
 }
+
+/** `jex_swap_get(reference)`: one swap, for the person who made it (and JEX admins). Amounts in minor units. */
+export interface SwapView {
+	reference: string;
+	status: 'awaiting_deposit' | 'paying' | 'paid' | 'refunding' | 'refunded' | 'expired' | 'failed';
+	status_note: string | null;
+	from: { code: string; name: string; decimals: number; nation: string; nation_code: string };
+	to: { code: string; name: string; decimals: number; nation: string; nation_code: string };
+	amount_in: string;
+	quoted_out: string;
+	min_out: string;
+	amount_out: string | null;
+	cwu: string | null;
+	payout_account: string;
+	expires_at: string;
+	created_at: string;
+	updated_at: string;
+	deposit: { membership: 'hosted' | 'connected'; bank_name: string; account_number: string | null; bank_url?: string };
+	deposits: { amount: string; from_account: string | null; status: string; note: string | null; received_at: string }[];
+	payouts: { purpose: 'swap' | 'refund'; amount: string; currency: string; to_account: string; status: 'pending' | 'sent' | 'failed'; sent_at: string | null }[];
+	who?: string | null;
+}

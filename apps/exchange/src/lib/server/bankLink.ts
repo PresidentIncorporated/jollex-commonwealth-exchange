@@ -1,13 +1,16 @@
 /**
- * Connection test for a connected member's bank (JEX Bank Protocol, jex-bank/1).
+ * Connection test for a connected member's bank (JEX Bank Protocol, jex-bank/2).
  *
- * Every connected bank must serve the same four endpoints under the base address it gives
- * its country (docs/api.md, "Bank protocol"):
- *   GET  {base}/info              → { protocol: 'jex-bank/1', bank_name, currency: { code, decimals }, jex_account_number }
+ * Every connected bank must serve these endpoints under the base address it gives its country
+ * (docs/api.md, "Bank protocol"):
+ *   GET  {base}/info              → { protocol: 'jex-bank/2', bank_name, currency: { code, decimals }, jex_account_number }
  *   GET  {base}/jex-account       → { number, balance: "123.45", currency, as_of, open, frozen }
  *   GET  {base}/accounts/{number} → { exists, can_receive }
  *   POST {base}/transfers         { to_account, amount, reference, dry_run: true } → { dry_run: true, would_succeed, reason }
- * JEX authenticates with `Authorization: Bearer <access key>` issued by the bank.
+ *                                 { ..., dry_run: false, idempotency_key } → { id, status: 'completed' } (a real payout, see swaps.ts)
+ *   GET  {base}/deposits?since=   → { deposits: [{ id, amount, from_account, reference, received_at }] }  (v2)
+ * JEX authenticates with `Authorization: Bearer <access key>` issued by the bank. A jex-bank/1
+ * bank can pass the test, but its currency can't be listed: swaps need v2.
  *
  * The test runs here on the server, never in the browser, so the bank's key is never sent to
  * anyone's browser. Results are stored with jex_link_record_check, which needs both the
@@ -19,7 +22,8 @@ import { isIP } from 'node:net';
 import { dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
 
-export const PROTOCOL = 'jex-bank/1';
+export const PROTOCOL = 'jex-bank/2';
+const PROTOCOLS = ['jex-bank/1', 'jex-bank/2'];
 const TIMEOUT_MS = 8000;
 const MAX_BYTES = 64 * 1024;
 
@@ -49,7 +53,7 @@ function privateAddress(ip: string): boolean {
 }
 
 /** Refuse addresses that would make JEX's server call into a private network. Local dev may use http://localhost. */
-async function checkTarget(base: string): Promise<string | null> {
+export async function checkTarget(base: string): Promise<string | null> {
 	let u: URL;
 	try { u = new URL(base); } catch { return 'The bank address is not a valid URL.'; }
 	if (dev) return u.protocol === 'http:' || u.protocol === 'https:' ? null : 'The bank address must start with https://.';
@@ -85,7 +89,7 @@ async function readCapped(res: Response): Promise<string> {
 	return new TextDecoder().decode(all);
 }
 
-async function call(base: string, key: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
+export async function call(base: string, key: string, path: string, body?: unknown): Promise<{ status: number; json: any }> {
 	const res = await fetch(base + path, {
 		method: body === undefined ? 'GET' : 'POST',
 		headers: { authorization: `Bearer ${key}`, accept: 'application/json', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
@@ -100,9 +104,9 @@ async function call(base: string, key: string, path: string, body?: unknown): Pr
 	return { status: res.status, json };
 }
 
-const errMsg = (e: unknown) =>
+export const errMsg = (e: unknown) =>
 	e instanceof Error ? (e.name === 'TimeoutError' ? 'the bank did not answer within 8 seconds' : e.message) : 'the request failed';
-const bankError = (r: { status: number; json: any }) =>
+export const bankError = (r: { status: number; json: any }) =>
 	`HTTP ${r.status}${r.json?.error?.message ? `: ${String(r.json.error.message).slice(0, 160)}` : ''}`;
 const DEC = /^-?\d{1,30}(\.\d{1,8})?$/;
 
@@ -123,7 +127,7 @@ export async function testBank(base: string, key: string, currency: string, deci
 		out.protocol = typeof j?.protocol === 'string' ? j.protocol.slice(0, 40) : null;
 		out.bank_name = typeof j?.bank_name === 'string' ? j.bank_name.slice(0, 120) : null;
 		out.jex_account_number = typeof j?.jex_account_number === 'string' ? j.jex_account_number.slice(0, 60) : null;
-		if (out.protocol !== PROTOCOL) { add('Bank info', false, `the bank speaks "${out.protocol ?? 'nothing'}", JEX needs "${PROTOCOL}"`); return out; }
+		if (!out.protocol || !PROTOCOLS.includes(out.protocol)) { add('Bank info', false, `the bank speaks "${out.protocol ?? 'nothing'}", JEX needs "${PROTOCOL}"`); return out; }
 		if (j?.currency?.code !== currency) { add('Bank info', false, `the bank's currency is ${j?.currency?.code ?? 'missing'}, but this country's is ${currency}`); return out; }
 		if (j?.currency?.decimals !== decimals) { add('Bank info', false, `the bank uses ${j?.currency?.decimals} decimal places, JEX has ${decimals} for ${currency}`); return out; }
 		if (!out.jex_account_number) { add('Bank info', false, 'the bank did not say which account JEX holds there'); return out; }
@@ -162,6 +166,20 @@ export async function testBank(base: string, key: string, currency: string, deci
 		}
 		add('Transfers (dry run)', true, 'the bank checks transfers without moving money');
 	} catch (e) { add('Transfers (dry run)', false, errMsg(e)); return out; }
+
+	// 5. Deposits (v2): the list JEX reads to see money people paid in for swaps.
+	if (out.protocol === 'jex-bank/2') {
+		try {
+			const since = new Date(Date.now() - 3600_000).toISOString();
+			const r = await call(base, key, `/deposits?since=${encodeURIComponent(since)}`);
+			if (r.status !== 200 || !Array.isArray(r.json?.deposits)) {
+				add('Deposits', false, r.status !== 200 ? bankError(r) : 'the reply needs a deposits list'); return out;
+			}
+			add('Deposits', true, `the bank lists payments into JEX's account (${r.json.deposits.length} in the last hour)`);
+		} catch (e) { add('Deposits', false, errMsg(e)); return out; }
+	} else {
+		add('Swaps', true, `jex-bank/1 passes, but swaps need jex-bank/2, so ${currency} can't be listed until the bank upgrades`);
+	}
 
 	out.ok = true;
 	return out;

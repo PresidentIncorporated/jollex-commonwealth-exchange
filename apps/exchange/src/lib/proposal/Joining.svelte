@@ -7,11 +7,11 @@
       <ol class="steps">
         <li><div><b>Approved</b>The Membership Committee checks Aurelia (a real government, citizens, some history, and a member who vouches for it) and says yes. Aurelia starts as a <b>Member</b>.</div></li>
         <li><div><b>Set up the bank</b>Aurelia picks <b>hosted</b> (it uses JEX's banking software) or <b>connected</b> (it plugs in its own). Either way, Aurelia's central bank opens one account for JEX, which holds only Aurels.</div></li>
-        <li><div><b>Agree a starting price</b>Aurelia and the Membership Committee agree what one Aurel is worth to begin with, for example <b>0.1 CWU</b>.</div></li>
-        <li><div><b>Fill the jar</b>Aurelia's central bank puts <b>500,000 AUR</b> into the jar. The Commonwealth Reserve adds <b>50,000 CWU</b>. 50,000 ÷ 500,000 = 0.1, so the price matches what was agreed. Aurelia pays no CWU and no deposit.</div></li>
-        <li><div><b>The starting CWU is locked</b>Those 50,000 CWU never leave the jar. They are only there so trading can start. If Aurelia dumps newly printed Aurels on day one, it gets nothing.</div></li>
-        <li><div><b>First trade</b>Alice in Jollaria swaps <b>1,000 Jollars</b>. The Jollar jar turns them into about <b>99.6 CWU</b>, and the Aurel jar turns those into about <b>991 AUR</b>, which land in her Aurel wallet. The 99.6 CWU is now "paid-in" CWU in Aurelia's jar.</div></li>
-        <li><div><b>Selling back</b>When someone sells Aurels, they can only take out paid-in CWU, never the locked starting CWU.</div></li>
+        <li><div><b>Fund JEX's account</b>Aurelia's central bank moves the jar's money into JEX's account there. JEX checks the account holds <b>exactly</b> what its books say, every time.</div></li>
+        <li><div><b>Fill the jar, 1:1</b>The jar gets <b>100,000 AUR</b> and the Commonwealth Reserve adds <b>100,000 CWU</b>. Every jar opens at 1 unit = 1 CWU; trading moves the price from there. Aurelia pays no CWU and no deposit.</div></li>
+        <li><div><b>Most of the starting CWU is locked</b>75,000 of those CWU never leave the jar. Up to <b>25,000</b> (a quarter) can be paid to sellers, so the first swaps can happen. If Aurelia dumps newly printed Aurels on day one, it gets at most that quarter, and its trading limit and the insurance fund cover it.</div></li>
+        <li><div><b>First trade</b>Alice in Jollaria starts a swap of <b>1,000 Jollars</b> and pays them into JEX's account at the Jollar Central Bank with her swap's reference. The Jollar jar turns them into about <b>987 CWU</b>, and the Aurel jar turns those into about <b>975 AUR</b>, which JEX pays into her account at Aurelia's central bank. The 987 CWU is now "paid-in" CWU in Aurelia's jar.</div></li>
+        <li><div><b>Selling back</b>When someone sells Aurels, they can take out paid-in CWU plus what's left of the quarter, never the locked 75,000.</div></li>
         <li><div><b>The limit keeps it safe</b>As a Member, buyers can put in at most <b>100,000 CWU</b>. When the jar reaches that, buying Aurels pauses until Aurelia moves up a level. So even if Aurelia cheated, the loss has a ceiling, and the insurance fund would pay those people back.</div></li>
         <li><div><b>Growing up</b>After 12 months with a high score, Aurelia becomes <b>Trusted</b> (1,000,000 CWU limit). It may also leave an optional bond to move up sooner. A country with warnings can be moved down to <b>Probation</b> (10,000 CWU).</div></li>
         <li><div><b>Leaving</b>Aurelia can leave with 30 days' notice. Anyone holding Aurels gets time to swap them back first. Then the starting CWU goes back to the Reserve, the leftover Aurels go back to Aurelia's central bank, and any optional bond is returned.</div></li>
@@ -23,10 +23,11 @@
             <table class="stack">
               <thead><tr><th>What</th><th>Amount</th></tr></thead>
               <tbody>
-                <tr><td data-l="What">Aurels (from Aurelia's central bank)</td><td data-l="Amount">500,000 AUR</td></tr>
-                <tr><td data-l="What">Starting CWU (from the Reserve, locked)</td><td data-l="Amount">50,000 CWU</td></tr>
-                <tr><td data-l="What">Starting price</td><td data-l="Amount">0.1 CWU for 1 AUR</td></tr>
-                <tr><td data-l="What">Paid-in CWU (sellers can take this)</td><td data-l="Amount">0 CWU</td></tr>
+                <tr><td data-l="What">Aurels (from Aurelia's central bank)</td><td data-l="Amount">100,000 AUR</td></tr>
+                <tr><td data-l="What">Starting CWU (from the Reserve)</td><td data-l="Amount">100,000 CWU</td></tr>
+                <tr><td data-l="What">Locked for good</td><td data-l="Amount">75,000 CWU</td></tr>
+                <tr><td data-l="What">Starting price</td><td data-l="Amount">1 CWU for 1 AUR</td></tr>
+                <tr><td data-l="What">Sellers can take now</td><td data-l="Amount">25,000 CWU</td></tr>
                 <tr><td data-l="What">Trading limit as a Member</td><td data-l="Amount">100,000 CWU</td></tr>
               </tbody>
             </table>
