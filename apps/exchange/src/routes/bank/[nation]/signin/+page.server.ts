@@ -1,12 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { str } from '$lib/server/bank';
+import { bankBase, bankHome, str } from '$lib/server/bank';
 import type { Actions, PageServerLoad } from './$types';
 
-const safeNext = (base: string, next: string | null) => (next && next.startsWith(base + '/') ? next : base);
+// Only ever go back to a page of this same bank.
+const safeNext = (base: string, home: string, next: string | null) =>
+	next && next.startsWith(base + '/') && !next.startsWith('//') ? next : home;
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	const base = `/bank/${locals.nation}`;
-	if (await locals.getUser!()) redirect(303, safeNext(base, url.searchParams.get('next')));
+	if (await locals.getUser!()) redirect(303, safeNext(bankBase(locals), bankHome(locals), url.searchParams.get('next')));
 	return { next: url.searchParams.get('next') ?? '', expired: url.searchParams.has('expired') };
 };
 
@@ -23,6 +24,6 @@ export const actions: Actions = {
 				: 'That email and password don\'t match a login.';
 			return fail(400, { email, error: msg });
 		}
-		redirect(303, safeNext(`/bank/${locals.nation}`, url.searchParams.get('next') ?? str(f, 'next')));
+		redirect(303, safeNext(bankBase(locals), bankHome(locals), url.searchParams.get('next') ?? str(f, 'next')));
 	}
 };

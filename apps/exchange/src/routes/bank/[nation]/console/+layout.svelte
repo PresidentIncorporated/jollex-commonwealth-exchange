@@ -12,6 +12,7 @@
 		{ href: `${c}/money`, label: 'Money supply' },
 		{ href: `${c}/audit`, label: 'Audit log' },
 		{ href: `${c}/staff`, label: 'Staff' },
+		{ href: `${c}/website`, label: 'Website' },
 		{ href: `${c}/branding`, label: 'Branding' }
 	]);
 </script>
@@ -22,7 +23,7 @@
 	area="Central bank console"
 	email={data.user?.email}
 	role={data.me?.staff_role}
-	switchTo={{ href: data.base, label: '← Customer view' }}
+	switchTo={{ href: data.home, label: '← Customer view' }}
 	signoutAction="{data.base}/signout"
 >
 	{@render children()}

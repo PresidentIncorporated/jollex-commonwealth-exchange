@@ -2,6 +2,7 @@
 	import { label } from '@jex/core';
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when } from '$lib/bank/money';
+	import PublicHome from '$lib/bank/PublicHome.svelte';
 	let { data, form } = $props();
 	const t = $derived(bankTheme(data.site));
 	const c = $derived(data.me?.customer ?? null);
@@ -11,7 +12,9 @@
 	const kindLabel = (k: string) => (k === 'savings' ? label(t.theme, 'savings', 'Savings') : label(t.theme, 'checking', 'Checking'));
 </script>
 
-{#if !c || c.status === 'rejected'}
+{#if !data.user}
+	<PublicHome site={data.site} base={data.base} />
+{:else if !c || c.status === 'rejected'}
 	<h1>Step 2 of 2: your details</h1>
 	<p>{country}'s central bank checks these before opening your account. Use your name as it appears on your {country} ID.</p>
 	{#if c?.status === 'rejected'}

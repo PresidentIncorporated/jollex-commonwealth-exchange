@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, date, formatUnits, tierLabel } from '$lib/format';
 	import { countrySteps } from '$lib/country';
@@ -134,13 +135,40 @@
 						</div>
 						{#if c.hosted_bank?.set_up}
 							<dl class="facts">
+								<dt>Address</dt><dd><a href="/bank/{c.code.toLowerCase()}"><code>{page.url.host}/bank/{c.code.toLowerCase()}</code></a></dd>
 								<dt>JEX's account</dt><dd><code>{c.hosted_bank.jex_account_number}</code></dd>
 								<dt>Balance</dt><dd class="num">{money(c.hosted_bank.jex_balance)}</dd>
 							</dl>
-							<p><a class="btn ghost" href="/bank/{c.code.toLowerCase()}/console">Open the bank console</a></p>
+							<p class="note">Your bank's website, customer banking and central bank console, run by JEX. Edit the website and its look in the console (Website, Branding). Sign in there with your JEX email and password.</p>
+							<div class="row">
+								<a class="btn" href="/bank/{c.code.toLowerCase()}">Open the website</a>
+								<a class="btn ghost" href="/bank/{c.code.toLowerCase()}/console">Open the console</a>
+							</div>
+							<details class="more">
+								<summary>Add another governor</summary>
+								<form class="form" method="POST" action="?/setupBank" use:enhance={submit('bank')}>
+									<label for="gov2">Their login email</label>
+									<p class="hint">They need a login first (on JEX or at your bank). Officers and viewers are added in the console under Staff.</p>
+									<input id="gov2" name="governor" type="email" required maxlength="200" />
+									<button class="btn ghost" disabled={busy === 'bank'}>Make governor</button>
+								</form>
+							</details>
+						{:else if !c.currency}
+							<p class="note">The JEX team adds your currency first. Then you can set up your bank here.</p>
 						{:else}
-							<p class="note">JEX sets up your bank and makes your governor its first staff member. Ask the JEX team if it's taking long.</p>
+							<p class="note">
+								JEX runs a full central bank for {c.name}: a public website, online accounts for your citizens and a console for your staff.
+								It lives at <code>{page.url.host}/bank/{c.code.toLowerCase()}</code> (your own web address can come later).
+							</p>
+							<form class="form" method="POST" action="?/setupBank" use:enhance={submit('bank')}>
+								<label for="gov">First governor</label>
+								<p class="hint">The governor runs the bank: staff, money supply, website and branding. Leave empty to make it you.</p>
+								<input id="gov" name="governor" type="email" maxlength="200" placeholder="You" />
+								<button class="btn" disabled={busy === 'bank'}>{busy === 'bank' ? 'Setting up…' : 'Set up our bank'}</button>
+							</form>
 						{/if}
+						{#if msg('bank')?.error}<p class="error" role="alert">{msg('bank')?.error}</p>{/if}
+						{#if msg('bank')?.ok}<p class="ok" role="status">{msg('bank')?.ok}</p>{/if}
 					</div>
 				{/if}
 
@@ -504,5 +532,13 @@
 		.checks li .note {
 			grid-column: 2;
 		}
+	}
+	.more {
+		margin-top: 14px;
+	}
+	.more summary {
+		cursor: pointer;
+		font-weight: 600;
+		font-size: 14px;
 	}
 </style>

@@ -2,6 +2,11 @@ import { error, fail } from '@sveltejs/kit';
 
 type Locals = App.Locals;
 
+/** Prefix for a bank's own links: '/bank/xa' now, '' when it's served on its own subdomain. */
+export const bankBase = (locals: Locals) => locals.bankBase ?? `/bank/${locals.nation}`;
+/** A bank's front page. */
+export const bankHome = (locals: Locals) => bankBase(locals) || '/';
+
 /** Turns a database error into a sentence for the person using the page. */
 export function friendly(message: string | undefined): string {
 	const m = (message ?? 'Something went wrong').replace(/^ERROR:\s*/, '');

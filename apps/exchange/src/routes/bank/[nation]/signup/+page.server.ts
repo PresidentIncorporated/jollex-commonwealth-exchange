@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { str } from '$lib/server/bank';
+import { bankBase, bankHome, str } from '$lib/server/bank';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (await locals.getUser!()) redirect(303, `/bank/${locals.nation}`);
+	if (await locals.getUser!()) redirect(303, bankHome(locals));
 };
 
 export const actions: Actions = {
@@ -14,14 +14,14 @@ export const actions: Actions = {
 		if (!email) return fail(400, { email, error: 'Enter your email.' });
 		if (password.length < 10) return fail(400, { email, error: 'Use a password of at least 10 characters.' });
 		if (password !== f.get('password2')) return fail(400, { email, error: 'The two passwords are different.' });
-		const base = `/bank/${locals.nation}`;
+		const base = bankBase(locals);
 		const { data, error } = await locals.sb!.auth.signUp({
 			email,
 			password,
 			options: { emailRedirectTo: `${url.origin}${base}/auth/confirm` }
 		});
 		if (error) return fail(400, { email, error: error.message });
-		if (data.session) redirect(303, base);
+		if (data.session) redirect(303, bankHome(locals));
 		return { sent: true, email };
 	}
 };

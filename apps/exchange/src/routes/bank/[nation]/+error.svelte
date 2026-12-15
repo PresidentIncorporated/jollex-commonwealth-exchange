@@ -7,9 +7,9 @@
 		<h1>{page.status === 403 ? 'Not allowed' : page.status === 404 ? 'Not found' : 'Something went wrong'}</h1>
 		<p>{page.error?.message}</p>
 		<div class="row">
-			<a class="btn" href="/bank/{page.params.nation}">Go to the bank's home page</a>
+			<a class="btn" href={page.data.home ?? `/bank/${page.params.nation}`}>Go to the bank's home page</a>
 			{#if page.status === 403}
-				<form method="POST" action="/bank/{page.params.nation}/signout"><button class="btn ghost">Sign in as someone else</button></form>
+				<form method="POST" action="{page.data.base ?? `/bank/${page.params.nation}`}/signout"><button class="btn ghost">Sign in as someone else</button></form>
 			{/if}
 		</div>
 	</div>

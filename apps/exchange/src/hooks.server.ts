@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { redirect, type Handle } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { env as publicEnv } from '$env/dynamic/public';
+import { bankFromHost } from '$lib/bankHost';
 
 // /bank/<code>/… is a hosted nation's bank. Each nation gets its OWN session:
 // a cookie named for the nation and limited to that nation's path, so signing in
@@ -28,11 +30,16 @@ function client(event: Parameters<Handle>[0]['event'], name: string, path: strin
 export const handle: Handle = async ({ event, resolve }) => {
 	// The API uses API keys, never login cookies.
 	if (event.url.pathname.startsWith('/api/')) return resolve(event);
-	const m = BANK_PATH.exec(event.url.pathname);
-	if (m) {
-		const code = m[1].toLowerCase();
-		if (m[1] !== code) redirect(308, event.url.pathname.replace(BANK_PATH, `/bank/${code}`) + event.url.search);
-		const sb = client(event, `jex-bank-${code}`, `/bank/${code}`);
+	// A bank: on its own subdomain (later) or at /bank/<code> (now).
+	const sub = bankFromHost(event.url.hostname, publicEnv.PUBLIC_BANK_DOMAIN);
+	const m = sub ? null : BANK_PATH.exec(event.url.pathname);
+	const isBank = !!(sub || m);
+	if (sub || m) {
+		const code = sub ?? m![1].toLowerCase();
+		if (m && m[1] !== code) redirect(308, event.url.pathname.replace(BANK_PATH, `/bank/${code}`) + event.url.search);
+		const base = sub ? '' : `/bank/${code}`;
+		const sb = client(event, `jex-bank-${code}`, base || '/');
+		event.locals.bankBase = base;
 		let cached: Promise<import('@supabase/supabase-js').User | null> | undefined;
 		event.locals.nation = code;
 		event.locals.sb = sb;
@@ -48,7 +55,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			(cached ??= hasSession ? sb.auth.getUser().then(({ data, error }) => (error ? null : data.user)) : Promise.resolve(null));
 	}
 	const response = await resolve(event);
-	const personal = m || event.url.pathname.startsWith('/admin') || event.cookies.getAll().some((c) => c.name.startsWith(SITE_COOKIE));
+	const personal = isBank || event.url.pathname.startsWith('/admin') || event.cookies.getAll().some((c) => c.name.startsWith(SITE_COOKIE));
 	if (personal) {
 		// Personal pages (banks, admin, anyone signed in): never cache them anywhere.
 		response.headers.set('cache-control', 'private, no-store');

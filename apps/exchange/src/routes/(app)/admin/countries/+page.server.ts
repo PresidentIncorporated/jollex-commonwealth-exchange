@@ -22,7 +22,7 @@ export const actions: Actions = {
 			rep_email: s(f, 'rep_email') || null,
 			is_sandbox: f.get('is_sandbox') === 'on'
 		};
-		return run(locals, 'nation', 'jex_admin_add_nation', { p }, `Added ${p.name}. ${p.membership === 'connected' ? 'Its representative can now connect its central bank under Your country.' : 'Set up its hosted bank next.'}`);
+		return run(locals, 'nation', 'jex_admin_add_nation', { p }, `Added ${p.name}. ${p.membership === 'connected' ? 'Its representative can now connect its central bank under Your country.' : 'Its representative can now set up its bank under Your country (or set it up here).'}`);
 	},
 	setTier: async ({ locals, request }) => {
 		const f = await request.formData();

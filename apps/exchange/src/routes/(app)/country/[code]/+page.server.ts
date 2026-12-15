@@ -39,6 +39,22 @@ export const actions: Actions = {
 		if (!(await locals.getUser!())) return fail(401, { form: 'link', error: 'Your session has ended. Sign in again.' });
 		return test(locals, params.code.toUpperCase());
 	},
+	setupBank: async ({ locals, request, params }) => {
+		const f = await request.formData();
+		const code = params.code.toUpperCase();
+		const r = await siteAct<{ new: boolean; governor: string }>(locals, 'jex_country_setup_bank', {
+			p_code: code,
+			p_governor_email: s(f, 'governor') || null
+		});
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'bank' });
+		const d = r.data!;
+		return {
+			form: 'bank',
+			ok: d.new
+				? `Your bank is set up, with a starter website. ${d.governor} is its governor: sign in at the bank with the same email and password.`
+				: `${d.governor} is now a governor of the bank.`
+		};
+	},
 	setSandbox: async ({ locals, request, params }) => {
 		const f = await request.formData();
 		const on = s(f, 'on') === 'true';
