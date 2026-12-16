@@ -1,0 +1,51 @@
+import { redirect } from '@sveltejs/kit';
+import { act, rpc, str } from '$lib/server/bank';
+import type { BankCard, BankFlag, BankRequest } from '$lib/bank/types';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ parent, locals }) => {
+	const { me, base } = await parent();
+	if (me?.customer?.status !== 'active' && me?.customer?.status !== 'frozen') redirect(303, base || '/');
+	return await rpc<{ requests: BankRequest[]; cards: BankCard[]; flags: BankFlag[] }>(locals, 'bank_services', {});
+};
+
+const ASKED: Record<string, string> = {
+	open_account: 'Request sent. The central bank will open the account once they approve it.',
+	card: 'Request sent. Your card appears here once the central bank approves it.',
+	close_account: 'Request sent. The central bank will close the account once they approve it.'
+};
+
+export const actions: Actions = {
+	request: async ({ locals, request }) => {
+		const f = await request.formData();
+		const kind = str(f, 'kind');
+		const r = await act(locals, 'bank_request', {
+			p_kind: kind,
+			p_account: str(f, 'account') || null,
+			p_account_kind: str(f, 'account_kind') || null,
+			p_note: str(f, 'note') || null
+		});
+		return r.failure ?? { message: ASKED[kind] ?? 'Request sent.' };
+	},
+	withdraw: async ({ locals, request }) => {
+		const f = await request.formData();
+		const r = await act(locals, 'bank_request_withdraw', { p_id: str(f, 'id') });
+		return r.failure ?? { message: 'Request withdrawn.' };
+	},
+	freeze: async ({ locals, request }) => {
+		const f = await request.formData();
+		const frozen = str(f, 'frozen') === 'yes';
+		const r = await act(locals, 'bank_card_set_frozen', { p_card: str(f, 'id'), p_frozen: frozen });
+		return r.failure ?? { message: frozen ? 'Card frozen. Nobody can use it until you unfreeze it.' : 'Card unfrozen.' };
+	},
+	reveal: async ({ locals, request }) => {
+		const f = await request.formData();
+		const r = await act<BankCard>(locals, 'bank_card_reveal', { p_card: str(f, 'id') });
+		return r.failure ?? { revealed: { id: r.data!.id, number: r.data!.number } };
+	},
+	unflag: async ({ locals, request }) => {
+		const f = await request.formData();
+		const r = await act(locals, 'bank_flag_withdraw', { p_id: str(f, 'id') });
+		return r.failure ?? { message: 'Report withdrawn.' };
+	}
+};

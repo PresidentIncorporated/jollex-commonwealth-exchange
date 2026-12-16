@@ -16,6 +16,7 @@
 			<input id="email" name="email" type="email" autocomplete="username" required value={form?.email ?? ''} />
 			<label for="password">Password</label>
 			<input id="password" name="password" type="password" autocomplete="current-password" required />
+			<p class="forgot"><a href="{data.base}/forgot">Forgot your password?</a></p>
 			<p style="margin-top:16px"><button class="btn">Sign in</button></p>
 		</form>
 		<p class="muted">New here? <a href="{data.base}/signup">Open an account</a></p>
@@ -28,6 +29,10 @@
 		max-width: 440px;
 		margin: 0 auto;
 		padding: 10vh 16px 40px;
+	}
+	.forgot {
+		margin: 6px 0 0;
+		font-size: 13px;
 	}
 	.center {
 		text-align: center;

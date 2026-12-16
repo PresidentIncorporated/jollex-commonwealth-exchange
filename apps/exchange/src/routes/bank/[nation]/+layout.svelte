@@ -19,7 +19,20 @@
 </div>
 
 <style>
+	:global(body:has(.bank)) {
+		margin: 0;
+	}
+	/* Signed-in pages (customer and console) fill the window exactly; their content area scrolls. */
+	.bank:has(:global(.shell)) {
+		height: 100vh;
+		height: 100dvh;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
 	.sandbox {
+		flex: none;
 		background: #fff4ce;
 		color: #3d2e00;
 		font: 600 13px Inter, sans-serif;

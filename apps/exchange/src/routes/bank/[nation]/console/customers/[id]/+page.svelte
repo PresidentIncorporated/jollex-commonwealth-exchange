@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { bankTheme } from '$lib/bank/theme';
-	import { money, when, ACCOUNT_KIND } from '$lib/bank/money';
+	import { money, when, day, ACCOUNT_KIND, requestLabel } from '$lib/bank/money';
 	import Flash from '$lib/bank/Flash.svelte';
 	let { data, form } = $props();
 	const t = $derived(bankTheme(data.site));
@@ -92,6 +92,64 @@
 				<p style="margin-top:10px"><button class="btn ghost">Save status</button></p>
 			</form>
 		</div>
+	{/if}
+
+	<h2>Cards</h2>
+	{#if data.services.cards.length === 0}
+		<p class="muted">No cards.</p>
+	{:else}
+		<div class="scroll">
+			<table>
+				<thead><tr><th>Card</th><th>Account</th><th>Status</th>{#if can}<th>Change</th>{/if}</tr></thead>
+				<tbody>
+					{#each data.services.cards as k (k.id)}
+						<tr>
+							<td class="mono">•••• {k.last4}<br /><span class="muted">exp {k.expires} · issued {day(k.created_at, t.theme.locale)}</span></td>
+							<td class="mono">{k.account}</td>
+							<td><span class="chip" class:warn={k.status !== 'active'}>{k.status}</span>{#if k.status_reason && k.status !== 'active'}<br /><span class="muted">{k.status_reason}</span>{/if}</td>
+							{#if can}
+								<td>
+									{#if k.status !== 'cancelled'}
+										<form method="POST" action="?/cardStatus" class="row">
+											<input type="hidden" name="id" value={k.id} />
+											<select name="status" aria-label="New card status" style="width:auto">
+												{#if k.status === 'active'}<option value="frozen">Freeze</option>{:else}<option value="active">Unfreeze</option>{/if}
+												<option value="cancelled">Cancel for good</option>
+											</select>
+											<input name="reason" required minlength="5" placeholder="Reason" style="flex:1;min-width:120px" aria-label="Reason" />
+											<button class="btn small">Apply</button>
+										</form>
+									{/if}
+								</td>
+							{/if}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+	{#if can && c.status === 'active'}
+		<form method="POST" action="?/cardIssue" class="row" style="margin-top:8px">
+			<select name="account" aria-label="Account for the new card" style="width:auto">
+				{#each data.accounts.filter((a) => a.status === 'open') as a}<option value={a.number}>{ACCOUNT_KIND[a.kind]} {a.number}</option>{/each}
+			</select>
+			<button class="btn small ghost">Issue a card</button>
+		</form>
+	{/if}
+
+	{#if data.services.requests.length || data.services.flags.length}
+		<h2>Requests and reports</h2>
+		<ul class="history">
+			{#each data.services.requests as r}
+				<li>{day(r.created_at, t.theme.locale)}: {requestLabel(r)} · <span class="chip" class:warn={r.status === 'declined'}>{r.status}</span>{#if r.note} <span class="muted">“{r.note}”</span>{/if}{#if r.decision_note} → {r.decision_note}{/if}</li>
+			{/each}
+			{#each data.services.flags as f}
+				<li>{day(f.created_at, t.theme.locale)}: reported <a class="mono" href="../transactions?q={f.ref}">{f.ref}</a> · <span class="chip" class:warn={f.status === 'open'}>{f.status}</span> <span class="muted">“{f.reason}”</span>{#if f.resolution} → {f.resolution}{/if}</li>
+			{/each}
+		</ul>
+		{#if data.services.requests.some((r) => r.status === 'pending') || data.services.flags.some((f) => f.status === 'open')}
+			<p><a href="../requests">Decide on the Requests page →</a></p>
+		{/if}
 	{/if}
 
 	<h2>Transactions</h2>

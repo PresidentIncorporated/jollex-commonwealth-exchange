@@ -60,5 +60,9 @@ max_frequency = "1s"
 subject = "Confirm your email for JEX"
 content_path = "./supabase/email-templates/confirm-signup.html"
 
+[auth.email.template.recovery]
+subject = "Reset your JEX bank password"
+content_path = "./supabase/email-templates/reset-password.html"
+
 [auth.rate_limit]
 email_sent = 100

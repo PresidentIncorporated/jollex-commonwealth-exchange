@@ -90,6 +90,9 @@
 		width: 100%;
 	}
 	header {
+		position: sticky;
+		top: 0;
+		z-index: 5;
 		background: var(--n-primary);
 		color: var(--n-on-primary);
 	}

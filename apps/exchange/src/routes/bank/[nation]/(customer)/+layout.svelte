@@ -16,7 +16,8 @@
 						href: `${data.base}/accounts/${a.id}`,
 						label: a.kind === 'savings' ? label(t.theme, 'savings', 'Savings') : label(t.theme, 'checking', 'Checking')
 					})),
-					{ href: `${data.base}/send`, label: 'Send money' }
+					{ href: `${data.base}/send`, label: 'Send money' },
+					{ href: `${data.base}/services`, label: 'Cards & requests' }
 				]
 			: [{ href: data.home, label: 'Your application' }]),
 		...pages

@@ -66,6 +66,61 @@ export const consoleActions = {
 		const r = await act(locals, 'cb_staff_set', { p_email: str(f, 'email'), p_role: role === 'remove' ? null : role });
 		return err(r) ?? { message: role === 'remove' ? 'Staff member removed.' : 'Staff role saved.' };
 	},
+	requestDecide: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const approve = str(f, 'approve') === 'yes';
+		const r = await act<{ result: { account?: string; card?: string } | null }>(locals, 'cb_request_decide', {
+			p_id: str(f, 'id'),
+			p_approve: approve,
+			p_note: str(f, 'note') || null
+		});
+		if (r.failure) return r.failure;
+		const x = r.data!.result;
+		if (!approve) return { message: 'Request declined. The customer sees your note.' };
+		const kind = str(f, 'kind');
+		return {
+			message:
+				kind === 'open_account' ? `Approved. Account ${x?.account} is open.` : kind === 'card' ? `Approved. Card ending ${x?.card} issued.` : `Approved. Account ${x?.account} is closed.`
+		};
+	},
+	flagResolve: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const r = await act(locals, 'cb_flag_resolve', { p_id: str(f, 'id'), p_resolution: str(f, 'resolution') });
+		return err(r) ?? { message: 'Report answered. The customer sees your answer.' };
+	},
+	alertDecide: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const action = str(f, 'action');
+		const r = await act(locals, 'cb_alert_decide', { p_id: str(f, 'id'), p_action: action, p_note: str(f, 'note') });
+		return err(r) ?? { message: action === 'freeze' ? 'Account frozen and alert closed.' : 'Alert dismissed.' };
+	},
+	monitorSet: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const num = (k: string) => str(f, k).replace(/,/g, '') || null;
+		for (const k of ['large', 'volume']) {
+			const v = num(k);
+			if (v !== null && !/^\d+(\.\d+)?$/.test(v)) return fail(400, { error: 'Amounts must be numbers (leave a box empty to turn that rule off).' });
+		}
+		const count = num('count');
+		if (count !== null && !/^\d+$/.test(count)) return fail(400, { error: 'The number of payments must be a whole number.' });
+		const r = await act(locals, 'cb_monitor_set', {
+			p_large: num('large'),
+			p_daily_count: count === null ? null : Number(count),
+			p_daily_volume: num('volume')
+		});
+		return err(r) ?? { message: 'Monitoring rules saved. They apply to payments from now on.' };
+	},
+	cardIssue: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const r = await act<{ last4: string; account: string }>(locals, 'cb_card_issue', { p_account_number: str(f, 'account') });
+		return err(r) ?? { message: `Card ending ${r.data!.last4} issued for ${r.data!.account}.` };
+	},
+	cardStatus: async ({ locals, request }: Ev) => {
+		const f = await request.formData();
+		const status = str(f, 'status');
+		const r = await act(locals, 'cb_card_set_status', { p_card: str(f, 'id'), p_status: status, p_reason: str(f, 'reason') });
+		return err(r) ?? { message: status === 'active' ? 'Card unfrozen.' : status === 'frozen' ? 'Card frozen.' : 'Card cancelled.' };
+	},
 	publish: async ({ locals, request }: Ev) => {
 		const f = await request.formData();
 		let theme: NationTheme;

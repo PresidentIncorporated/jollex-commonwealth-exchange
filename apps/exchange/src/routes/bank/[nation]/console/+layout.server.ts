@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { rpc } from '$lib/server/bank';
+import type { Insights } from '$lib/bank/types';
 import type { LayoutServerLoad } from './$types';
 
 export interface Overview {
@@ -17,5 +18,6 @@ export const load: LayoutServerLoad = async ({ parent, locals, url }) => {
 	const { user, me, base } = await parent();
 	if (!user) redirect(303, `${base}/signin?next=${encodeURIComponent(url.pathname)}`);
 	if (!me?.staff_role) error(403, 'This page is for central bank staff.');
-	return { overview: await rpc<Overview>(locals, 'cb_overview', {}) };
+	const [overview, insights] = await Promise.all([rpc<Overview>(locals, 'cb_overview', {}), rpc<Insights>(locals, 'cb_insights', {})]);
+	return { overview, insights };
 };

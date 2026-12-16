@@ -1,7 +1,8 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import type { NationTheme } from '@jex/core';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 
 	interface Item {
 		href: string;
@@ -29,9 +30,77 @@
 		children: Snippet;
 	} = $props();
 
+	// The content area is the scroll container, so start each new page at its top
+	// (the browser only does this for the window).
+	let main: HTMLElement | undefined = $state();
+	afterNavigate(({ from, to, type }) => {
+		if (!main || type === 'enter' || to?.url.hash) return;
+		if (from?.url.pathname !== to?.url.pathname) main.scrollTo({ top: 0 });
+	});
+
 	// The first item is the area's home page: it only matches exactly.
 	const here = (href: string) =>
 		page.url.pathname === href || (href !== items[0]?.href && page.url.pathname.startsWith(href + '/'));
+
+	// When the menu runs across the top (top-nav layout, or a narrow screen) and the tabs don't
+	// all fit, the ones that don't go into a "More" pop-up instead of a scrollbar.
+	let nav: HTMLElement | undefined = $state();
+	let measure: HTMLElement | undefined = $state();
+	let fit = $state(Infinity);
+	let moreOpen = $state(false);
+	const shown = $derived(items.slice(0, fit));
+	const hidden = $derived(items.slice(fit));
+	const hiddenBadges = $derived(hidden.reduce((s, it) => s + (it.badge ?? 0), 0));
+	const hiddenHere = $derived(hidden.some((it) => here(it.href)));
+
+	function relayout() {
+		if (!nav || !measure) return;
+		if (getComputedStyle(nav).display !== 'flex') {
+			fit = Infinity; // the sidebar lists every tab, one under another
+			return;
+		}
+		const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+		const widths = [...measure.children].map((e) => e.getBoundingClientRect().width + gap);
+		const moreWidth = widths.pop() ?? 0;
+		const avail = nav.clientWidth;
+		if (widths.reduce((a, b) => a + b, 0) <= avail) {
+			fit = Infinity;
+			return;
+		}
+		let used = moreWidth;
+		let k = 0;
+		while (k < widths.length && used + widths[k] <= avail) used += widths[k++];
+		fit = k;
+	}
+
+	$effect(() => {
+		if (!nav) return;
+		const ro = new ResizeObserver(() => relayout());
+		ro.observe(nav);
+		return () => ro.disconnect();
+	});
+	// Tabs can change (badges, pages); measure again after they render.
+	$effect(() => {
+		void items.map((it) => it.label + (it.badge ?? '')).join();
+		void theme.layout;
+		tick().then(relayout);
+	});
+	afterNavigate(() => (moreOpen = false));
+
+	function closeOnOutside(node: HTMLElement) {
+		const onDoc = (e: Event) => {
+			if (moreOpen && !node.contains(e.target as Node)) moreOpen = false;
+		};
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && moreOpen) {
+				moreOpen = false;
+				node.querySelector('button')?.focus();
+			}
+		};
+		document.addEventListener('pointerdown', onDoc);
+		document.addEventListener('keydown', onKey);
+		return { destroy: () => (document.removeEventListener('pointerdown', onDoc), document.removeEventListener('keydown', onKey)) };
+	}
 </script>
 
 <div class="shell" class:top={theme.layout === 'top-nav'}>
@@ -40,13 +109,37 @@
 			<b>{theme.displayName}</b>
 			{#if area}<span>{area}</span>{:else if theme.tagline}<span>{theme.tagline}</span>{/if}
 		</div>
-		<nav aria-label="Main">
-			{#each items as it}
+		<nav aria-label="Main" bind:this={nav}>
+			{#each shown as it}
 				<a href={it.href} aria-current={here(it.href) ? 'page' : undefined}>
 					{it.label}
 					{#if it.badge}<span class="badge">{it.badge}</span>{/if}
 				</a>
 			{/each}
+			{#if hidden.length}
+				<div class="more" use:closeOnOutside>
+					<button type="button" class="more-btn" class:current={hiddenHere} aria-expanded={moreOpen} aria-haspopup="true" onclick={() => (moreOpen = !moreOpen)}>
+						More <span aria-hidden="true">▾</span>
+						{#if hiddenBadges}<span class="badge">{hiddenBadges}</span>{/if}
+					</button>
+					{#if moreOpen}
+						<div class="pop" role="menu">
+							{#each hidden as it}
+								<a role="menuitem" href={it.href} aria-current={here(it.href) ? 'page' : undefined}>
+									{it.label}
+									{#if it.badge}<span class="badge">{it.badge}</span>{/if}
+								</a>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/if}
+			<!-- Invisible copy of every tab (and the More button), used to measure what fits. -->
+			<div class="measure" aria-hidden="true" inert bind:this={measure}>
+				<!-- svelte-ignore a11y_missing_attribute -->
+				{#each items as it}<a>{it.label}{#if it.badge}<span class="badge">{it.badge}</span>{/if}</a>{/each}
+				<span class="more-btn">More ▾{#if items.some((i) => i.badge)}<span class="badge">0</span>{/if}</span>
+			</div>
 		</nav>
 		<div class="foot">
 			{#if switchTo}<a class="switch" href={switchTo.href}>{switchTo.label}</a>{/if}
@@ -59,22 +152,27 @@
 			{/if}
 		</div>
 	</aside>
-	<main class="main" id="main">
-		{@render children()}
-		<p class="jex">Hosted on the Jollex Commonwealth Exchange.</p>
+	<!-- Only this area scrolls: the menu, bank name and sign-out stay where they are. -->
+	<main class="main" id="main" bind:this={main}>
+		<div class="page">
+			{@render children()}
+			<p class="jex">Hosted on the Jollex Commonwealth Exchange.</p>
+		</div>
 	</main>
 </div>
 
 <style>
+	/* A fixed frame: the page itself never scrolls (see .bank:has(.shell) in the bank layout). */
 	.shell {
+		flex: 1;
+		min-height: 0;
 		display: grid;
 		grid-template-columns: 250px minmax(0, 1fr);
-		min-height: 100vh;
+		grid-template-rows: minmax(0, 1fr);
 	}
 	.side {
-		position: sticky;
-		top: 0;
-		height: 100vh;
+		min-height: 0;
+		overflow: hidden;
 		display: flex;
 		flex-direction: column;
 		background: var(--n-primary);
@@ -160,6 +258,12 @@
 		cursor: pointer;
 	}
 	.main {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-gutter: stable;
+	}
+	.page {
 		padding: calc(28px * var(--n-density)) clamp(16px, 3vw, 40px) 40px;
 		max-width: 1200px;
 		width: 100%;
@@ -169,14 +273,92 @@
 		font: 12px Inter, sans-serif;
 		color: var(--muted);
 	}
+	nav {
+		position: relative;
+	}
+	/* Only needed (and only shown to the measuring code) when the tabs run across the top. */
+	.measure {
+		display: none;
+	}
+	.top .measure {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: flex;
+		gap: inherit;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		pointer-events: none;
+		white-space: nowrap;
+	}
+	.measure a,
+	.measure .more-btn {
+		flex: none;
+	}
+	.more {
+		position: relative;
+		flex: none;
+	}
+	.more-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: calc(9px * var(--n-density)) 12px;
+		border: 0;
+		border-radius: var(--n-radius);
+		background: transparent;
+		color: inherit;
+		font: 600 15px var(--n-font-body);
+		opacity: 0.85;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.more-btn:hover,
+	.more-btn[aria-expanded='true'] {
+		opacity: 1;
+		background: color-mix(in srgb, var(--n-on-primary) 10%, transparent);
+	}
+	.more-btn.current {
+		opacity: 1;
+		background: color-mix(in srgb, var(--n-on-primary) 18%, transparent);
+	}
+	.pop {
+		position: absolute;
+		top: calc(100% + 6px);
+		right: 0;
+		z-index: 20;
+		min-width: 200px;
+		max-height: 70vh;
+		overflow-y: auto;
+		padding: 6px;
+		background: var(--n-surface);
+		color: var(--n-ink);
+		border: 1px solid var(--line);
+		border-radius: var(--n-radius);
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+	}
+	nav .pop a {
+		display: flex;
+		margin: 0;
+		opacity: 1;
+		color: var(--n-ink);
+		white-space: nowrap;
+	}
+	nav .pop a:hover {
+		background: color-mix(in srgb, var(--n-ink) 8%, transparent);
+	}
+	nav .pop a[aria-current='page'] {
+		background: color-mix(in srgb, var(--n-primary) 16%, transparent);
+	}
 	/* Top navigation layout */
 	.shell.top {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: auto 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
 	}
 	.top .side {
-		position: sticky;
-		height: auto;
+		overflow: visible;
 		z-index: 2;
 		flex-direction: row;
 		align-items: center;
@@ -188,9 +370,10 @@
 	}
 	.top nav {
 		display: flex;
-		overflow-x: auto;
+		overflow: visible;
 		padding: 8px 0;
 		gap: 2px;
+		min-width: 0;
 	}
 	.top nav a {
 		flex: none;
@@ -209,17 +392,18 @@
 	.top .out {
 		margin: 0;
 	}
-	.top .main {
+	.top .page {
 		margin: 0 auto;
 	}
 	@media (max-width: 760px) {
-		.shell {
+		.shell,
+		.shell.top {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto minmax(0, 1fr);
 		}
 		.side,
 		.top .side {
-			position: sticky;
-			height: auto;
+			overflow: visible;
 			z-index: 2;
 			flex-direction: column;
 			align-items: stretch;
@@ -230,10 +414,16 @@
 		.top .brand {
 			padding: 12px 16px 4px;
 		}
+		.measure {
+			position: absolute;
+			top: 0;
+			left: 0;
+			display: flex;
+		}
 		nav,
 		.top nav {
 			display: flex;
-			overflow-x: auto;
+			overflow: visible;
 			padding: 4px 10px 8px;
 			gap: 2px;
 		}

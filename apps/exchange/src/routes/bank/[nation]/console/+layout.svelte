@@ -6,8 +6,11 @@
 	const c = $derived(`${data.base}/console`);
 	const items = $derived([
 		{ href: c, label: 'Overview' },
+		{ href: `${c}/requests`, label: 'Requests', badge: data.insights.queues.requests + data.insights.queues.flags },
+		{ href: `${c}/monitoring`, label: 'Monitoring', badge: data.insights.queues.alerts },
 		{ href: `${c}/customers`, label: 'Customers', badge: data.overview.pending.length },
 		{ href: `${c}/accounts`, label: 'Accounts' },
+		{ href: `${c}/cards`, label: 'Cards' },
 		{ href: `${c}/transactions`, label: 'Transactions' },
 		{ href: `${c}/money`, label: 'Money supply' },
 		{ href: `${c}/audit`, label: 'Audit log' },
