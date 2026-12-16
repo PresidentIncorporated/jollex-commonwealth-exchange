@@ -19,6 +19,8 @@ pnpm dev:exchange:nas   # site on :5180 against the test DB (--strictPort: fails
 pnpm nas:up | nas:reset | nas:stop | nas:status
 ```
 
+**Test login switcher:** under `pnpm dev:exchange:nas` a 🧪 pill sits bottom-right on every page: click it (or Alt+Shift+L) and pick a test login, or press Alt+Shift+1…5 (0 = sign out). It signs in at wherever you are (the JEX site or that bank, each has its own login) and reloads the page. Logins are listed in `$lib/devLogins.ts`. It only exists under `vite dev` against a non-hosted database (`devLoginsEnabled()` in `$lib/server/devLogin.ts`); the endpoints (`/dev-login`, `/bank/<code>/dev-login`) return 404 otherwise, and the root layout imports the panel dynamically, so production bundles contain none of it.
+
 Test DB: Studio http://100.115.213.114:56323, Mailpit http://100.115.213.114:56324 (signup emails). `supabase/seed.sql` creates the sandbox nations XA Aurelia and XB Borealis plus test logins (password `sandbox-pass-1`): admin@jex.test (JEX admin), governor@aurelia.test, alice@aurelia.test, bob@aurelia.test (XB governor), rep@nordmark.test (has an application). **Test data lives only there, never in production.** `supabase/config.toml` is only for this local stack.
 
 ## Hosting
