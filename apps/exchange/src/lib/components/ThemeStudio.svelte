@@ -1,6 +1,9 @@
 <script lang="ts">
 	import {
 		DEFAULT_THEME,
+		THEME_PRESETS,
+		applyPreset as withPreset,
+		type ThemePreset,
 		FONTS,
 		RADII,
 		DENSITIES,
@@ -15,32 +18,6 @@
 		type FontKey,
 		type LabelKey
 	} from '@jex/core';
-
-	// Sample presets so a central bank can start from something, then adjust.
-	const PRESETS: Record<string, Partial<NationTheme>> = {
-		'JEX default': {},
-		Forest: {
-			light: { primary: '#1f4d2b', onPrimary: '#ffffff', background: '#fbfaf5', surface: '#eef1e6', ink: '#14210f', accent: '#2f7a3b' },
-			dark: { primary: '#9ed4a5', onPrimary: '#0e1a10', background: '#0e1410', surface: '#17201a', ink: '#e8efe6', accent: '#7cc98a' },
-			headingFont: 'merriweather',
-			bodyFont: 'noto-sans',
-			radius: 'soft'
-		},
-		Royal: {
-			light: { primary: '#2a1f6e', onPrimary: '#ffffff', background: '#ffffff', surface: '#f3f1fb', ink: '#151133', accent: '#8a5a00' },
-			dark: undefined,
-			headingFont: 'source-serif',
-			bodyFont: 'ibm-plex-sans',
-			radius: 'square'
-		},
-		Harbour: {
-			light: { primary: '#005f73', onPrimary: '#ffffff', background: '#ffffff', surface: '#eef6f7', ink: '#0b1f24', accent: '#ae2012' },
-			headingFont: 'space-grotesk',
-			bodyFont: 'inter',
-			radius: 'rounded',
-			layout: 'top-nav'
-		}
-	};
 
 	const LABEL_DEFAULTS: Record<LabelKey, string> = {
 		checking: 'Checking',
@@ -81,11 +58,14 @@
 		{ key: 'accent', name: 'Highlight' }
 	];
 
-	function applyPreset(name: string) {
-		const p = PRESETS[name];
-		theme = structuredClone({ ...DEFAULT_THEME, displayName: theme.displayName, currencySymbol: theme.currencySymbol, ...p });
+	// A preset changes the look only: name, tagline, symbol, number format and labels stay.
+	function applyPreset(p: ThemePreset) {
+		theme = withPreset(theme, p);
 		if (!theme.dark) mode = 'light';
 	}
+	const lookOf = (t: NationTheme) =>
+		JSON.stringify([t.light, t.dark ?? null, t.headingFont, t.bodyFont, t.radius, t.density, t.layout]);
+	const current = $derived(THEME_PRESETS.find((p) => lookOf({ ...theme, ...p.look }) === lookOf(theme))?.name ?? null);
 
 	function toggleDark(on: boolean) {
 		theme.dark = on ? structuredClone(DEFAULT_THEME.dark!) : undefined;
@@ -111,7 +91,65 @@
 </script>
 
 <svelte:head>
-	{@html `<style>${css}</style>`}
+	{@html `<style>
+	.presets {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+		gap: 8px;
+		max-height: 340px;
+		overflow-y: auto;
+		padding: 2px;
+	}
+	.preset {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 3px;
+		text-align: left;
+		padding: 7px;
+		border: 1px solid var(--line, #d7dcda);
+		border-radius: 8px;
+		background: #fff;
+		color: #0b0c0c;
+		font: inherit;
+		cursor: pointer;
+	}
+	.preset:hover {
+		border-color: #0b0c0c;
+	}
+	.preset[aria-pressed='true'] {
+		border-color: #0a7a45;
+		box-shadow: 0 0 0 2px #0a7a45;
+	}
+	.preset b {
+		font-size: 13px;
+	}
+	.preset small {
+		font-size: 11.5px;
+		line-height: 1.3;
+		color: #55605b;
+	}
+	.sw {
+		display: flex;
+		gap: 4px;
+		width: 100%;
+		padding: 6px;
+		border-radius: 5px;
+		border: 1px solid rgb(0 0 0 / 0.08);
+	}
+	.sw i {
+		flex: 1;
+		height: 16px;
+		border-radius: 3px;
+	}
+	.sw i:first-child {
+		flex: 2;
+	}
+	.hint {
+		font-size: 12.5px;
+		color: #55605b;
+		margin: 2px 0 8px;
+	}${css}</style>`}
 </svelte:head>
 
 <div class="studio">
@@ -119,10 +157,23 @@
 		<h1>Branding studio</h1>
 		<p class="note">Design your country's banking app. Safety screens (confirmations, warnings, fees, trust badges) always look the same, so citizens can trust them.</p>
 
-		<label for="preset">Start from</label>
-		<select id="preset" onchange={(e) => applyPreset(e.currentTarget.value)}>
-			{#each Object.keys(PRESETS) as p}<option>{p}</option>{/each}
-		</select>
+		<fieldset>
+			<legend>Start from a look</legend>
+			<p class="hint">Changes colours, fonts and shape. Your bank's name and wording stay. Adjust anything afterwards.</p>
+			<div class="presets">
+				{#each THEME_PRESETS as p}
+					{@const pal = mode === 'dark' && p.look.dark ? p.look.dark : p.look.light}
+					<button type="button" class="preset" aria-pressed={current === p.name} title={p.about} onclick={() => applyPreset(p)}>
+						<span class="sw" style="background:{pal.background}">
+							<i style="background:{pal.primary}"></i><i style="background:{pal.accent}"></i><i style="background:{pal.surface}"></i>
+						</span>
+						<b>{p.name}</b>
+						<small>{p.about}</small>
+					</button>
+				{/each}
+			</div>
+			{#if !current}<p class="hint">Customised.</p>{/if}
+		</fieldset>
 
 		<label for="name">Bank name</label>
 		<input id="name" bind:value={theme.displayName} maxlength="60" />

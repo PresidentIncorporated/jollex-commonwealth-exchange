@@ -137,3 +137,16 @@ test('tier trading limits: 10k / 100k / 1M CWU, suspended has no room', () => {
 	assert.equal(remainingTradingRoom('probation', 12_000n * CWU_SCALE), 0n);
 	assert.equal(remainingTradingRoom('suspended', 0n), 0n);
 });
+
+test('every theme preset passes the theme checks, light and dark', async () => {
+	const { THEME_PRESETS, applyPreset } = await import('../src/presets.ts');
+	assert.ok(THEME_PRESETS.length >= 12);
+	assert.equal(new Set(THEME_PRESETS.map((p) => p.name)).size, THEME_PRESETS.length, 'names are unique');
+	for (const p of THEME_PRESETS) {
+		const t = applyPreset({ ...DEFAULT_THEME, displayName: 'Bank of Test', labels: { checking: 'Everyday' } }, p);
+		assert.deepEqual(validateTheme(t), [], p.name);
+		assert.ok(t.dark, `${p.name} has a dark palette`);
+		assert.equal(t.displayName, 'Bank of Test', 'keeps the bank name');
+		assert.equal(t.labels?.checking, 'Everyday', 'keeps renamed labels');
+	}
+});

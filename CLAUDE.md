@@ -58,7 +58,7 @@ docs/proposal.html    The proposal page.
 - **Government seizure rule:** if JEX detects a member using government power to take money from JEX (freezing, seizing or taxing JEX's account, blocking or reversing payments, ignoring balance checks), the nation is flagged and its trading is suspended at once. Common Arbitration reviews within 72 hours.
 - **JEX holds one real account at every member's bank.** Internally it is split into sub-accounts (`pool`, `escrow`, `custody` per nation, `fees`, `bond`, …) against one `member_bank` contra account, whose negated balance must equal the bank's statement.
 - **Report cards:** `incidents` is append-only; appeals are new rows with `supersedes`.
-- **Nation branding:** themes are validated JSON (`NationTheme`: palette, allowed fonts, radius, density, layout, labels, locale, symbol). Nations never supply raw CSS, HTML or JS. Text contrast is checked (WCAG 4.5:1). Safety screens (swap/deal confirmations, warnings, fees, trust badges) are locked and not themable. Every published theme is kept in `nation_branding_history`.
+- **Nation branding:** 15 ready-made looks in `THEME_PRESETS` (`@jex/core` presets.ts; a test checks each passes `validateTheme`, dark included; applying one keeps the bank's name, symbol, format and labels). Themes are validated JSON (`NationTheme`: palette, allowed fonts, radius, density, layout, labels, locale, symbol). Nations never supply raw CSS, HTML or JS. Text contrast is checked (WCAG 4.5:1). Safety screens (swap/deal confirmations, warnings, fees, trust badges) are locked and not themable. Every published theme is kept in `nation_branding_history`.
 
 ## Database rules
 
