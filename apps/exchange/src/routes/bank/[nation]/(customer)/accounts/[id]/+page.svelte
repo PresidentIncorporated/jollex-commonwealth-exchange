@@ -60,7 +60,7 @@
 					<tr>
 						<td>{when(h.created_at, t.theme.locale)}</td>
 						<td>{h.other_name}<br /><span class="muted mono">{h.other_number}</span></td>
-						<td>{h.note ?? ''}{#if h.reversed} <span class="chip warn">reversed</span>{/if}</td>
+						<td>{h.note ?? ''}{#if h.reversed}{' '}<span class="chip warn">reversed</span>{/if}</td>
 						<td class="mono muted">{h.ref}</td>
 						<td class="n" class:in={h.direction === 'in'}>{h.direction === 'in' ? '+' : '−'}{money(t.theme, h.amount, dec)}</td>
 						<td class="n">

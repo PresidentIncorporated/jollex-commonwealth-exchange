@@ -30,7 +30,8 @@
 	});
 	const lo = $derived(series.length ? Math.min(...series.map((p) => p[1])) : 0);
 	const hi = $derived(series.length ? Math.max(...series.map((p) => p[1])) : 1);
-	const pad = $derived((hi - lo) * 0.1 || hi * 0.05 || 1);
+	// Show at least a 1% band so a tiny move doesn't fill the chart like a crash.
+	const pad = $derived(Math.max((hi - lo) * 0.1, (Math.abs(hi) * 0.01 - (hi - lo)) / 2) || 1);
 	const y0 = $derived(lo - pad), y1 = $derived(hi + pad);
 	const t0 = $derived(series[0]?.[0] ?? now), t1 = $derived(series.at(-1)?.[0] ?? now);
 	const x = (t: number) => PAD_L + ((t - t0) / (t1 - t0 || 1)) * (W - PAD_L - PAD_R);
@@ -40,6 +41,8 @@
 	const area = $derived(series.length ? `${line}V${H - PAD_B}H${x(t0).toFixed(1)}Z` : '');
 	const up = $derived(series.length < 2 || series.at(-1)![1] >= series[0][1]);
 	const ticks = $derived([0, 0.5, 1].map((f) => y0 + (y1 - y0) * f));
+	// Rounded labels can repeat (1, 1, 1): show each one once.
+	const tickLabels = $derived(ticks.map((t, i) => (ticks.slice(0, i).some((u) => fmtRate(u) === fmtRate(t)) ? '' : fmtRate(t))));
 	const when = (t: number) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 	function move(e: PointerEvent) {
@@ -60,9 +63,9 @@
 	</div>
 	{#if series.length}
 		<svg viewBox="0 0 {W} {H}" class:down={!up} role="img" aria-label="Price of {code} in CWU" onpointermove={move} onpointerleave={() => (hover = null)}>
-			{#each ticks as t}
+			{#each ticks as t, i}
 				<line class="grid" x1={PAD_L} x2={W - PAD_R} y1={y(t)} y2={y(t)} />
-				<text class="ax" x={W - PAD_R + 8} y={y(t) + 4}>{fmtRate(t)}</text>
+				{#if tickLabels[i]}<text class="ax" x={W - PAD_R + 8} y={y(t) + 4}>{tickLabels[i]}</text>{/if}
 			{/each}
 			<text class="ax" x={PAD_L} y={H - 8}>{when(t0)}</text>
 			<text class="ax" x={W - PAD_R} y={H - 8} text-anchor="end">Now</text>

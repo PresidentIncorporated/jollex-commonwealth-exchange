@@ -2,6 +2,7 @@
 	import '../../app.css';
 	import '$lib/proposal/proposal.css';
 	import { page } from '$app/state';
+	import { scrollFade } from '$lib/scrollFade';
 	import type { Snippet } from 'svelte';
 
 	let { children, data }: { children: Snippet; data: { user: { email: string; is_admin: boolean } | null } } = $props();
@@ -37,7 +38,7 @@
 			{/if}
 		</div>
 	</div>
-	<nav class="wrap tabs" aria-label="Main">
+	<nav class="wrap tabs fade-x" aria-label="Main" use:scrollFade>
 		{#each tabs as t}
 			<a href={t.href} aria-current={active(t.href) ? 'page' : undefined}>{t.label}</a>
 		{/each}

@@ -88,6 +88,16 @@
 		{ name: 'checking' as LabelKey, amount: 1240050n },
 		{ name: 'savings' as LabelKey, amount: 8800000n }
 	];
+	// Readable names for the font keys in the theme.
+	const FONT_NAMES: Record<string, string> = {
+		inter: 'Inter',
+		'space-grotesk': 'Space Grotesk',
+		'ibm-plex-sans': 'IBM Plex Sans',
+		'source-serif': 'Source Serif',
+		merriweather: 'Merriweather',
+		'noto-sans': 'Noto Sans',
+		system: "The device's own"
+	};
 </script>
 
 <svelte:head>
@@ -200,13 +210,13 @@
 			<div>
 				<label for="hf">Heading font</label>
 				<select id="hf" bind:value={theme.headingFont}>
-					{#each Object.keys(FONTS) as f}<option value={f}>{f}</option>{/each}
+					{#each Object.keys(FONTS) as f}<option value={f}>{FONT_NAMES[f] ?? f}</option>{/each}
 				</select>
 			</div>
 			<div>
 				<label for="bf">Body font</label>
 				<select id="bf" bind:value={theme.bodyFont}>
-					{#each Object.keys(FONTS) as f}<option value={f}>{f}</option>{/each}
+					{#each Object.keys(FONTS) as f}<option value={f}>{FONT_NAMES[f] ?? f}</option>{/each}
 				</select>
 			</div>
 			<div>
@@ -470,6 +480,11 @@
 		background: #e9eceb;
 		min-width: 0;
 	}
+	/* The settings column is long: keep the preview in view while scrolling it. */
+	.stage .preview {
+		position: sticky;
+		top: 16px;
+	}
 
 	/* The nation's app. Everything below reads only the --n-* variables. */
 	.preview {
@@ -607,6 +622,9 @@
 	@media (max-width: 820px) {
 		.studio {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.stage .preview {
+			position: static;
 		}
 		.editor {
 			border-right: 0;

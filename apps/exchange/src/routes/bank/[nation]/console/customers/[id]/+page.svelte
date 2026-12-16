@@ -71,7 +71,7 @@
 	</div>
 
 	{#if can}
-		<div class="grid" style="margin-top:var(--gap)">
+		<div class="grid forms">
 			{#if c.status === 'active'}
 				<form method="POST" action="?/openAccount" class="panel plain">
 					<h3>Open another account</h3>
@@ -104,7 +104,7 @@
 				<tbody>
 					{#each data.services.cards as k (k.id)}
 						<tr>
-							<td class="mono">•••• {k.last4}<br /><span class="muted">exp {k.expires} · issued {day(k.created_at, t.theme.locale)}</span></td>
+							<td><span class="mono">•••• {k.last4}</span><br /><span class="muted nowrap">exp {k.expires} · issued {day(k.created_at, t.theme.locale)}</span></td>
 							<td class="mono">{k.account}</td>
 							<td><span class="chip" class:warn={k.status !== 'active'}>{k.status}</span>{#if k.status_reason && k.status !== 'active'}<br /><span class="muted">{k.status_reason}</span>{/if}</td>
 							{#if can}
@@ -129,11 +129,11 @@
 		</div>
 	{/if}
 	{#if can && c.status === 'active'}
-		<form method="POST" action="?/cardIssue" class="row" style="margin-top:8px">
+		<form method="POST" action="?/cardIssue" class="row" style="margin-top:12px">
 			<select name="account" aria-label="Account for the new card" style="width:auto">
 				{#each data.accounts.filter((a) => a.status === 'open') as a}<option value={a.number}>{ACCOUNT_KIND[a.kind]} {a.number}</option>{/each}
 			</select>
-			<button class="btn small ghost">Issue a card</button>
+			<button class="btn ghost">Issue a card</button>
 		</form>
 	{/if}
 
@@ -141,10 +141,10 @@
 		<h2>Requests and reports</h2>
 		<ul class="history">
 			{#each data.services.requests as r}
-				<li>{day(r.created_at, t.theme.locale)}: {requestLabel(r)} · <span class="chip" class:warn={r.status === 'declined'}>{r.status}</span>{#if r.note} <span class="muted">“{r.note}”</span>{/if}{#if r.decision_note} → {r.decision_note}{/if}</li>
+				<li>{day(r.created_at, t.theme.locale)}: {requestLabel(r)} · <span class="chip" class:warn={r.status === 'declined'}>{r.status}</span>{#if r.note}{' '}<span class="muted">“{r.note}”</span>{/if}{#if r.decision_note}{' → '}{r.decision_note}{/if}</li>
 			{/each}
 			{#each data.services.flags as f}
-				<li>{day(f.created_at, t.theme.locale)}: reported <a class="mono" href="../transactions?q={f.ref}">{f.ref}</a> · <span class="chip" class:warn={f.status === 'open'}>{f.status}</span> <span class="muted">“{f.reason}”</span>{#if f.resolution} → {f.resolution}{/if}</li>
+				<li>{day(f.created_at, t.theme.locale)}: reported <a class="mono" href="../transactions?q={f.ref}">{f.ref}</a> · <span class="chip" class:warn={f.status === 'open'}>{f.status}</span> <span class="muted">“{f.reason}”</span>{#if f.resolution}{' → '}{f.resolution}{/if}</li>
 			{/each}
 		</ul>
 		{#if data.services.requests.some((r) => r.status === 'pending') || data.services.flags.some((f) => f.status === 'open')}
@@ -165,7 +165,7 @@
 							<td>{when(h.created_at, t.theme.locale)}</td>
 							<td class="mono">{h.account}</td>
 							<td>{h.other_name}<br /><span class="mono muted">{h.other_number}</span></td>
-							<td>{h.note ?? ''}{#if h.reversed} <span class="chip warn">reversed</span>{/if}</td>
+							<td>{h.note ?? ''}{#if h.reversed}{' '}<span class="chip warn">reversed</span>{/if}</td>
 							<td class="mono"><a href="../transactions?q={h.ref}">{h.ref}</a></td>
 							<td class="n" class:in={h.direction === 'in'}>{h.direction === 'in' ? '+' : '−'}{money(t.theme, h.amount, dec)}</td>
 						</tr>
@@ -182,3 +182,16 @@
 		{#each data.actions as x}<li>{when(x.created_at, t.theme.locale)}: {x.action.replace(/_/g, ' ')}{x.reason ? ` · ${x.reason}` : ''}</li>{/each}
 	</ul>
 {/if}
+
+<style>
+	.forms {
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		margin-top: var(--gap);
+	}
+	.forms .panel {
+		margin: 0;
+	}
+	.nowrap {
+		white-space: nowrap;
+	}
+</style>

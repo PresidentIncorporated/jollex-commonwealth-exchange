@@ -37,7 +37,7 @@
 				<span class="sym">{#if logoUrl(data.logos, m.code)}<img src={logoUrl(data.logos, m.code)} alt="" />{:else}{m.symbol}{/if}</span>
 				<div>
 					<h1>{m.code}<span>/CWU</span></h1>
-					<p class="note">{m.name} · {m.nation_name}{#if m.is_sandbox} <span class="pill warn">Test</span>{/if}</p>
+					<p class="note">{m.name} · {m.nation_name}{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</p>
 				</div>
 			</div>
 			<div class="quote">
@@ -58,7 +58,7 @@
 			<div class="panel chart">
 				<PriceChart points={data.points} code={m.code} />
 			</div>
-			<aside class="panel">
+			<aside class="panel ticket">
 				<h2>Swap</h2>
 				{#if others.length}
 					<SwapPanel markets={data.markets} bind:from bind:to />
@@ -66,9 +66,8 @@
 					<p class="note">Swaps need a second open market.</p>
 				{/if}
 			</aside>
-		</div>
 
-		<div class="grid lower">
+			<div class="lower">
 			<div class="panel">
 				<h2>The {m.code} jar</h2>
 				<dl class="facts">
@@ -85,6 +84,7 @@
 				<p class="note">{m.nation_name} is at the <b>{tierLabel(m.tier)}</b> level: up to {cwu(limit, 0)} CWU can be paid in. At the cap, buying {m.code} pauses.</p>
 				<div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow={used} aria-label="Share of the trading limit used"><span style="width:{Math.min(used, 100)}%"></span></div>
 				<p class="note num">{used.toFixed(2)}% used · {cwu(paidIn, 0)} of {cwu(limit, 0)} CWU</p>
+			</div>
 			</div>
 		</div>
 	</div>
@@ -157,15 +157,27 @@
 		margin: 0;
 		font-weight: 600;
 	}
+	/* Chart with the jar facts under it on the left, the swap ticket on the right. */
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 360px;
+		grid-template-rows: auto 1fr;
+		grid-template-areas: 'chart ticket' 'lower ticket';
 		gap: 16px;
 		align-items: start;
 	}
-	.grid.lower {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		margin-top: 16px;
+	.chart {
+		grid-area: chart;
+	}
+	.ticket {
+		grid-area: ticket;
+	}
+	.lower {
+		grid-area: lower;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 16px;
+		align-items: start;
 	}
 	.panel {
 		background: var(--panel);
@@ -189,9 +201,10 @@
 		background: var(--acc);
 	}
 	@media (max-width: 960px) {
-		.grid,
-		.grid.lower {
+		.grid {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto;
+			grid-template-areas: 'chart' 'ticket' 'lower';
 		}
 	}
 </style>

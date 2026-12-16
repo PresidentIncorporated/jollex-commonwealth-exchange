@@ -134,7 +134,7 @@
 		{:else}
 			<div class="empty"><b>No cross rates yet</b>They appear once two currencies have open jars.</div>
 		{/if}
-		{#if data.isAdmin}<p class="note">As a JEX admin you also see test jars. <a href="/admin/jars">Manage jars</a></p>{/if}
+		{#if data.isAdmin}<p class="note admin-note">As a JEX admin you also see test jars. <a href="/admin/jars">Manage jars</a></p>{/if}
 	</div>
 </section>
 
@@ -317,5 +317,15 @@
 		.hide-s {
 			display: none;
 		}
+		.kpis {
+			grid-template-columns: 1fr 1fr;
+		}
+		/* An odd last tile fills the row instead of leaving an empty grey cell. */
+		.kpi:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+	.admin-note {
+		margin-top: 12px;
 	}
 </style>

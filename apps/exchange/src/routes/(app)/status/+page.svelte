@@ -16,6 +16,7 @@
 		if (s < 129600) return `${Math.round(s / 3600)} h ago`;
 		return `${Math.round(s / 86400)} days ago`;
 	};
+	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 	const hoursSince = (iso: string | null) => (iso ? (Date.now() - Date.parse(iso)) / 3.6e6 : Infinity);
 	const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1)} MB`;
 	const money = (minor: string | null, d: number | null, code: string | null) =>
@@ -132,7 +133,7 @@
 			<h2>Connected members</h2>
 			<p class="note">
 				Countries running their own central bank, linked by the <a href="/developers">API</a>.
-				{ops.api.active_keys} active keys, {ops.api.keys_used_24h} used in the last 24 h, {ops.api.statements_24h} statements in the last 24 h.
+				{plural(ops.api.active_keys, 'active key')}, {ops.api.keys_used_24h} used in the last 24 h, {plural(ops.api.statements_24h, 'statement')} in the last 24 h.
 			</p>
 			{#if ops.connected.length === 0}
 				<div class="empty"><b>No connected members yet</b>Add one on <a href="/admin/countries">Admin → Countries</a>; its representative connects the bank.</div>
@@ -144,9 +145,9 @@
 							{#each ops.connected as n}
 								{@const flags = connectedFlags(n)}
 								<tr>
-									<td><b>{n.code}</b> {n.name}{#if n.is_sandbox} <span class="pill warn">Test</span>{/if}<br /><span class="note">{tierLabel(n.tier as Tier)}</span></td>
+									<td><b>{n.code}</b> {n.name}{#if n.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}<br /><span class="note">{tierLabel(n.tier as Tier)}</span></td>
 									<td>{n.jar === 'active' ? 'Open' : n.jar === 'paused' ? 'Paused' : 'None'}</td>
-									<td>{n.active_keys ? `${n.active_keys} active` : 'None'}<br /><span class="note">Used {ago(n.last_key_use)}</span></td>
+									<td>{n.active_keys ? `${n.active_keys} active` : 'None'}<br /><span class="note">{n.last_key_use ? `Used ${ago(n.last_key_use)}` : 'Never used'}</span></td>
 									<td>
 										{#if n.last_statement}
 											{#if n.last_statement.matches}<span class="pill good">Matches</span>{:else}<span class="pill warn">Differs</span>{/if}
@@ -179,13 +180,13 @@
 								<tr>
 									<td>
 										{#if n.has_bank}<a href="/bank/{n.code.toLowerCase()}"><b>{n.code}</b> {n.name}</a>{:else}<b>{n.code}</b> {n.name}{/if}
-										{#if n.is_sandbox} <span class="pill warn">Test</span>{/if}
+										{#if n.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}
 										<br /><span class="note">{tierLabel(n.tier as Tier)} · jar {n.jar === 'active' ? 'open' : n.jar === 'paused' ? 'paused' : 'none'}</span>
 									</td>
 									<td>{n.staff}<br /><span class="note">{n.governors} governor{n.governors === 1 ? '' : 's'}</span></td>
 									<td>{n.customers_active} active<br /><span class="note">{n.customers_pending} waiting</span></td>
 									<td class="n">{money(n.money_supply, n.decimals, n.currency)}<br /><span class="note">{n.accounts} accounts</span></td>
-									<td>{n.transfers_24h} transfers today<br /><span class="note">Last {ago(n.last_transfer_at)}</span></td>
+									<td>{n.transfers_24h} transfers today<br /><span class="note">{n.last_transfer_at ? `Last ${ago(n.last_transfer_at)}` : 'No transfers yet'}</span></td>
 									<td>{n.theme_version ? `v${n.theme_version}` : 'Default'}{#if n.theme_updated_at}<br /><span class="note">{ago(n.theme_updated_at)}</span>{/if}</td>
 									<td>{#each flags as fl}<span class="pill" class:warn={fl.state === 'warn'} class:bad={fl.state === 'fail'}>{fl.text}</span> {:else}<span class="pill good">OK</span>{/each}</td>
 								</tr>
@@ -202,7 +203,7 @@
 			<div>
 				<h2>Infrastructure</h2>
 				<dl class="facts">
-					<dt>Site</dt><dd>{data.deploy.where}{#if data.deploy.region} · {data.deploy.region}{/if}</dd>
+					<dt>Site</dt><dd>{data.deploy.where}{#if data.deploy.region}{' '}· {data.deploy.region}{/if}</dd>
 					<dt>Environment</dt><dd>{data.deploy.environment}</dd>
 					{#if data.deploy.commit}<dt>Version</dt><dd><code>{data.deploy.commit}</code></dd>{/if}
 					<dt>Node</dt><dd>{data.deploy.node}</dd>
@@ -211,7 +212,7 @@
 					<dt>Latest migration</dt><dd><code>{ops.database.latest_migration ?? 'unknown'}</code></dd>
 					<dt>Open applications</dt><dd><a href="/admin/applications">{ops.open_applications}</a></dd>
 				</dl>
-				<h3>Dashboards</h3>
+				<h3 class="sub">Dashboards</h3>
 				<ul>
 					<li><a href="https://vercel.com/jollaria/jollex-commonwealth-exchange" target="_blank" rel="noopener">Vercel project</a> (deployments, logs)</li>
 					{#if data.deploy.dbRef}<li><a href="https://supabase.com/dashboard/project/{data.deploy.dbRef}" target="_blank" rel="noopener">Supabase project</a> (database, auth, logs)</li>{/if}
@@ -254,6 +255,9 @@
 {/if}
 
 <style>
+	.sub {
+		margin-top: 24px;
+	}
 	.head {
 		display: flex;
 		align-items: center;

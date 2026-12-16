@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { logoUrl } from '$lib/logos';
+	import { scrollFade } from '$lib/scrollFade';
 	import '../../app.css';
 	import { page } from '$app/state';
 	import { fmtRate } from '$lib/rates';
@@ -62,12 +63,12 @@
 			</nav>
 			<div class="right">
 				{#if data.countries.length === 1}
-					<a class="chip" href="/country/{data.countries[0].code}" aria-current={on('/country') ? 'page' : undefined}>
-						<span class="flag">{data.countries[0].code}</span> Your country
+					<a class="chip" href="/country/{data.countries[0].code}" aria-current={on('/country') ? 'page' : undefined} aria-label="Your country">
+						<span class="flag">{data.countries[0].code}</span><span class="lbl"> Your country</span>
 					</a>
 				{:else if data.countries.length > 1}
 					<details class="dd">
-						<summary class="chip" class:cur={on('/country')}>Your countries ▾</summary>
+						<summary class="chip" class:cur={on('/country')}><span class="lbl">Your </span>countries ▾</summary>
 						<div class="menu">
 							{#each data.countries as c}<a href="/country/{c.code}"><span class="flag">{c.code}</span> {c.name}</a>{/each}
 						</div>
@@ -91,7 +92,7 @@
 				</details>
 			</div>
 		</div>
-		<nav class="main mobile" aria-label="Exchange">
+		<nav class="main mobile fade-x" aria-label="Exchange" use:scrollFade>
 			{#each main as t}<a href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}</a>{/each}
 		</nav>
 		{#if tape.length}
@@ -296,6 +297,8 @@
 		font-weight: 600;
 		cursor: pointer;
 		list-style: none;
+		white-space: nowrap;
+		flex: none;
 	}
 	.chip::-webkit-details-marker {
 		display: none;
@@ -446,6 +449,10 @@
 		}
 		.chip {
 			padding: 5px 9px;
+		}
+		/* Room for every chip and the profile button on a phone: the flag says which country. */
+		.chip .lbl {
+			display: none;
 		}
 	}
 </style>

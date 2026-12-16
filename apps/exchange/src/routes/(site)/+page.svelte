@@ -43,7 +43,7 @@
 <Offer />
 <Roadmap />
 
-<section class="band alt">
+<section class="band">
 	<div class="wrap">
 		<h2>What's here</h2>
 		<div class="g3">

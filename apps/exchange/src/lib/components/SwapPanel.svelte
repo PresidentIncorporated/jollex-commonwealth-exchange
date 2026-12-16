@@ -114,7 +114,7 @@
 		<input type="hidden" name="to" value={to} />
 		<input type="hidden" name="amount" value={amount} />
 		<label>Pay the {b?.code ?? 'money'} into
-			<input name="account" bind:value={account} placeholder="Your account number{b ? ` at ${b.nation_name}'s bank` : ''}" autocomplete="off" required />
+			<input name="account" bind:value={account} placeholder="Your account number" title={b ? `Your account number at ${b.nation_name}'s bank` : undefined} autocomplete="off" required />
 		</label>
 		<label>Price can move by
 			<select name="allowance" bind:value={allowance}>

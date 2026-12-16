@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import SwapPanel from '$lib/components/SwapPanel.svelte';
 	import CrossRates from '$lib/components/CrossRates.svelte';
 	import { fmtRate } from '$lib/rates';
@@ -14,9 +14,12 @@
 		if (!from) from = codes.includes(want('from')) ? want('from') : (codes[0] ?? '');
 		if (!to) to = codes.includes(want('to')) && want('to') !== from ? want('to') : (codes.find((c) => c !== from) ?? '');
 	});
-	// Keep the address in step so a quote can be shared or bookmarked.
+	// Keep the address in step so a quote can be shared or bookmarked
+	// (only once the router has started; calling replaceState during hydration throws).
+	let routerReady = $state(false);
+	afterNavigate(() => (routerReady = true));
 	$effect(() => {
-		if (from && to) {
+		if (routerReady && from && to) {
 			const u = new URL(page.url);
 			u.searchParams.set('from', from);
 			u.searchParams.set('to', to);

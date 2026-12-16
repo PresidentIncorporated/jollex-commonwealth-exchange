@@ -21,7 +21,8 @@ svg text {
 }
 .words {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(15em, 1fr));
+	/* At most three across, so nine words make three full rows. */
+	grid-template-columns: repeat(auto-fit, minmax(max(15em, calc((100% - 28px) / 3)), 1fr));
 	gap: 14px;
 }
 .words div {
@@ -304,7 +305,7 @@ input[type='range'] {
 }
 .split {
 	display: flex;
-	height: 44px;
+	min-height: 44px;
 	border-radius: 8px;
 	overflow: hidden;
 	font-size: 14px;
@@ -314,7 +315,8 @@ input[type='range'] {
 	display: grid;
 	place-items: center;
 	color: var(--mintink);
-	padding: 0 6px;
+	padding: 6px;
+	line-height: 1.2;
 	text-align: center;
 }
 @media (max-width: 860px) {
@@ -345,6 +347,16 @@ input[type='range'] {
 		content: attr(data-l);
 		font-weight: 600;
 		text-align: left;
+	}
+	/* The row's own name (no label) reads as a small heading, on the left. */
+	.stack td[data-l=''] {
+		display: block;
+		text-align: left;
+		font-weight: 700;
+		padding-top: 14px;
+	}
+	.stack td[data-l='']::before {
+		content: none;
 	}
 	.meter,
 	.prow {

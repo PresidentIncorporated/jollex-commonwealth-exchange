@@ -22,7 +22,7 @@
 <section class="band">
 	<div class="wrap">
 		<h1>Connections</h1>
-		<p class="lede">How each country's bank talks to JEX. Connected banks serve the JEX Bank Protocol (jex-bank/1); their representatives enter the address and key and run the test.</p>
+		<p class="lede">How each country's bank talks to JEX. Connected banks serve the JEX Bank Protocol (jex-bank/2); their representatives enter the address and key and run the test.</p>
 
 		<div class="scroll tbl">
 			<table>
@@ -30,7 +30,7 @@
 				<tbody>
 					{#each data.links as l}
 						<tr>
-							<td><a href="/country/{l.code}"><b>{l.code}</b> {l.name}</a>{#if l.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+							<td><a href="/country/{l.code}"><b>{l.code}</b> {l.name}</a>{#if l.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
 							<td><span class="pill" class:good={l.link_status === 'verified' || l.link_status === 'hosted'} class:warn={l.link_status === 'failed'} class:plain={['none', 'unverified', 'not_set_up'].includes(l.link_status)}>{LINK[l.link_status]}</span>{#if l.bank_name}<br /><span class="note">{l.bank_name}</span>{/if}</td>
 							<td class="note">{#if l.base_url}<code>{l.base_url}</code>{:else if l.membership === 'hosted'}On JEX{:else}–{/if}</td>
 							<td><code>{l.jex_account_number ?? '–'}</code></td>

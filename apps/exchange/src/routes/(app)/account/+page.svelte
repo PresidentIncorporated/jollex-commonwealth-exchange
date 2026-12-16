@@ -36,7 +36,7 @@
 							{@const done = steps.filter((s) => s.done).length}
 							<a class="country" href="/country/{c.code}">
 								<span class="flag">{c.code}</span>
-								<span class="cn"><b>{c.name}</b>{#if c.is_sandbox} <span class="pill warn">Test</span>{/if}<br /><span class="note">{c.currency ? `${c.currency.code} · ` : ''}{tierLabel(c.tier)} · {c.membership === 'hosted' ? 'Hosted bank' : 'Own central bank'}</span></span>
+								<span class="cn"><b>{c.name}</b>{#if c.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}<br /><span class="note">{c.currency ? `${c.currency.code} · ` : ''}{tierLabel(c.tier)} · {c.membership === 'hosted' ? 'Hosted bank' : 'Own central bank'}</span></span>
 								<span class="prog" title="{done} of {steps.length} steps done">
 									<span class="dots">{#each steps as s}<i class:on={s.done}></i>{/each}</span>
 									<span class="note">{c.jar ? 'Listed' : steps.find((s) => !s.done)?.label}</span>

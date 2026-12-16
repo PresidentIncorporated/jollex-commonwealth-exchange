@@ -25,10 +25,25 @@
 		</tbody>
 	</table>
 </div>
-<p class="note">Mid prices through CWU, before the 0.3% fee at each jar. A big swap gets a worse rate than this because it moves the price.</p>
+<p class="note foot">Mid prices through CWU, before the 0.3% fee at each jar. A big swap gets a worse rate than this because it moves the price.</p>
 
 <style>
+	.cross th,
+	.cross td {
+		vertical-align: middle;
+	}
 	.cross th[scope='row'] {
 		white-space: nowrap;
+		font-size: 14px;
+		color: var(--ink);
+	}
+	/* The corner label matches the column headers. */
+	.cross thead .note {
+		font: inherit;
+		color: var(--ink2);
+	}
+	.foot {
+		margin: 12px 0 0;
+		padding-inline: 12px;
 	}
 </style>

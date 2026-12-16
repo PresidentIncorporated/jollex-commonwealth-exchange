@@ -52,7 +52,7 @@
 				<tbody>
 					{#each data.links as l}
 						<tr>
-							<td><b>{l.code}</b> {l.name}{#if l.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+							<td><b>{l.code}</b> {l.name}{#if l.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
 							<td>
 								{#if l.link_status === 'verified' || l.link_status === 'hosted'}<span class="pill good">{l.link_status === 'hosted' ? 'Hosted' : 'Connected'}</span>
 								{:else if l.link_status === 'failed'}<span class="pill warn">Test failed</span>
@@ -71,9 +71,18 @@
 <style>
 	.kpis {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 		gap: 12px;
 		margin: 16px 0 8px;
+	}
+	@media (max-width: 600px) {
+		/* The big Reserve number gets its own row; the four counts sit two by two. */
+		.kpis {
+			grid-template-columns: 1fr 1fr;
+		}
+		.kpi:first-child {
+			grid-column: 1 / -1;
+		}
 	}
 	.kpi {
 		background: var(--panel);

@@ -49,7 +49,7 @@
 				<tbody>
 					{#each ex.markets as m}
 						<tr>
-							<td><a href="/exchange/{m.code}"><b>{m.code}</b></a> <span class="note">{m.nation_name}</span>{#if m.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+							<td><a href="/exchange/{m.code}"><b>{m.code}</b></a> <span class="note">{m.nation_name}</span>{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
 							<td class="n num">{fmtRate(priceInCwuNumber(m))}</td>
 							<td class="n num">{formatUnits(m.currency_reserve, m.decimals, 0)}</td>
 							<td class="n num">{cwu(m.cwu_reserve, 0)}</td>
@@ -65,7 +65,7 @@
 		</div>
 
 		<h2 class="sec">Tools</h2>
-		<div class="tools">
+		<div class="tools cols">
 			<div class="card">
 				<h2>Open a jar</h2>
 				<p class="note">Every jar opens 1:1: N of the currency from JEX's account at the country's bank, and N CWU from the Reserve. At most a quarter of that CWU can ever be paid out. JEX's account must hold exactly the jar's amount.</p>

@@ -198,6 +198,10 @@ a.tile:hover {
 	color: var(--n-ink);
 	white-space: nowrap;
 }
+.bank :is(h1, h2, h3) .chip {
+	vertical-align: middle;
+	margin-left: 4px;
+}
 .bank .chip.warn {
 	background: color-mix(in srgb, var(--bad) 14%, var(--n-bg));
 	color: var(--bad);
@@ -229,8 +233,26 @@ a.tile:hover {
 	display: flex;
 	gap: 12px;
 	flex-wrap: wrap;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
+	margin-bottom: 14px;
+}
+.bank .spread > :is(h1, h2, h3, p) {
+	margin: 0;
+}
+/* A new section heading after a table, list or panel gets room above it. */
+.bank .page > h2:not(:first-child, h1 + h2),
+.bank .page > section > h2:not(:first-child, h1 + h2) {
+	margin-top: 1.6em;
+}
+/* No extra space at the bottom of boxes from their last paragraph. */
+.bank :is(.panel, .tile, .alert) > :last-child {
+	margin-bottom: 0;
+}
+/* Account numbers and references never break in the middle. */
+.bank td.mono,
+.bank td .mono {
+	white-space: nowrap;
 }
 .bank details > summary {
 	cursor: pointer;

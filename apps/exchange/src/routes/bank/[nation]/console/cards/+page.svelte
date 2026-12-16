@@ -14,7 +14,7 @@
 <div class="spread">
 	<h1>Debit cards</h1>
 	<form method="GET" class="row">
-		<input type="search" name="q" value={data.q ?? ''} placeholder="Name, account number or last 4 digits" aria-label="Search cards" style="width:280px" />
+		<input type="search" name="q" value={data.q ?? ''} placeholder="Name, account or last 4 digits" aria-label="Search cards" style="width:280px" />
 		<button class="btn ghost small">Search</button>
 	</form>
 </div>

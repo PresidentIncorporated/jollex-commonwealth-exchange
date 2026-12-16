@@ -17,7 +17,7 @@ const drawNet=()=>{
   s+=`<circle cx="${cx}" cy="${cy}" r="${hr}" fill="currentColor"/><text x="${cx}" y="${cy-4}" text-anchor="middle" fill="var(--mint)" style="stroke:none;font:700 ${small?18:22}px 'Space Grotesk',sans-serif">JEX</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="var(--mint)" style="stroke:none;font-size:12px">Exchange</text>`;
   pts.forEach(p=>{s+=`<rect x="${p.x-28}" y="${p.y-20}" width="56" height="40" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="currentColor" style="stroke:none;font:700 13px 'Space Grotesk',sans-serif">Bank</text>`;
     s+=`<text x="${p.x}" y="${p.y>=cy?p.y+40:p.y-30}" text-anchor="middle" fill="currentColor">${p.n}</text>`});
-  if(!small){const a=-Math.PI/2+2*Math.PI/6;s+=`<text x="${cx+rx*.55*Math.cos(a)+16}" y="${cy+ry*.55*Math.sin(a)+4}" fill="currentColor" style="font-size:13px">one jar per currency</text>`}
+  if(!small){const a=-Math.PI/2+2*Math.PI/6;s+=`<text x="${cx+rx*.55*Math.cos(a)+4}" y="${cy+ry*.55*Math.sin(a)+28}" fill="currentColor" style="stroke:none;font-size:13px">one jar per currency</text>`}
   ns.innerHTML=s;
 };
 const ro1=new ResizeObserver(drawNet);ro1.observe(net);

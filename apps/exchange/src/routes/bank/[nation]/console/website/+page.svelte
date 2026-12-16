@@ -179,7 +179,7 @@
 			<tbody>
 				{#each data.history as h}
 					<tr>
-						<td>{h.version}{#if h.version === data.site.content_version} <span class="chip">live</span>{/if}</td>
+						<td>{h.version}{#if h.version === data.site.content_version}{' '}<span class="chip">live</span>{/if}</td>
 						<td>{when(h.published_at, t.theme.locale)}</td>
 						<td>{h.by ?? 'JEX (starter page)'}</td>
 						<td>{#if gov}<button type="button" class="btn ghost small" onclick={() => restore(h)}>Load into editor</button>{/if}</td>

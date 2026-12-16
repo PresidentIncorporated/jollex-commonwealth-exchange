@@ -292,6 +292,11 @@ th.n {
 	padding: 12px 16px;
 	background: color-mix(in srgb, var(--acc) 7%, var(--bg));
 }
+/* Message boxes line up with the panels around them instead of stopping at a reading width. */
+p.ok,
+p.error {
+	max-width: none;
+}
 .narrow {
 	max-width: 480px;
 }
@@ -331,6 +336,21 @@ select:focus-visible,
 a:focus-visible {
 	outline: 3px solid var(--acc);
 	outline-offset: 2px;
+}
+/* Sideways-scrolling rows (use:scrollFade): fade the edge that has more behind it. */
+.fade-x[data-fade='right'] {
+	mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.fade-x[data-fade='left'] {
+	mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+}
+.fade-x[data-fade='both'] {
+	mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+/* Two bands of the same colour in a row read as one: don't double the space between them. */
+.band.mint + .band.mint,
+.band.alt + .band.alt {
+	padding-top: 0;
 }
 @media (max-width: 960px) {
 	.g4 {

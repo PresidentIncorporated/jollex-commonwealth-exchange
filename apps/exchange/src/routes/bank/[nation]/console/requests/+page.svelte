@@ -64,10 +64,10 @@
 			</div>
 			<p class="reason">“{f.reason}”</p>
 			<dl>
-				<dt>Amount</dt><dd>{money(t.theme, f.amount, dec)}{#if f.reversed} <span class="chip warn">reversed</span>{/if}</dd>
+				<dt>Amount</dt><dd>{money(t.theme, f.amount, dec)}{#if f.reversed}{' '}<span class="chip warn">reversed</span>{/if}</dd>
 				<dt>From</dt><dd>{f.from_name} <span class="mono muted">{f.from_number}</span></dd>
 				<dt>To</dt><dd>{f.to_name} <span class="mono muted">{f.to_number}</span></dd>
-				<dt>Paid</dt><dd>{when(f.paid_at, t.theme.locale)}{#if f.note} · “{f.note}”{/if}</dd>
+				<dt>Paid</dt><dd>{when(f.paid_at, t.theme.locale)}{#if f.note}{' '}· “{f.note}”{/if}</dd>
 			</dl>
 			{#if can}
 				<form method="POST" action="?/flagResolve" class="row">

@@ -21,7 +21,7 @@
 		<thead><tr><th>Email</th><th>Role</th><th>Since</th></tr></thead>
 		<tbody>
 			{#each data.staff as s}
-				<tr><td>{s.email}{#if s.you} <span class="chip">you</span>{/if}</td><td style="text-transform:capitalize">{s.role}</td><td>{day(s.added_at, t.theme.locale)}</td></tr>
+				<tr><td>{s.email}{#if s.you}{' '}<span class="chip">you</span>{/if}</td><td style="text-transform:capitalize">{s.role}</td><td>{day(s.added_at, t.theme.locale)}</td></tr>
 			{/each}
 		</tbody>
 	</table>

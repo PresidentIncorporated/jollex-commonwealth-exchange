@@ -50,7 +50,7 @@
 				<p class="note">
 					{c.currency ? `${c.currency.name} (${c.currency.code})` : 'No currency yet'} · {tierLabel(c.tier)} level ·
 					{c.membership === 'hosted' ? 'Hosted bank on JEX' : 'Own central bank'}
-					{#if c.is_sandbox} <span class="pill warn">Test</span>{/if}
+					{#if c.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}
 				</p>
 			</div>
 			{#if c.jar}<a class="btn ghost" href="/exchange/{c.currency?.code}">View market</a>{/if}
@@ -58,7 +58,7 @@
 		{#if data.user?.is_admin}
 			<form class="mode" class:test={c.is_sandbox} method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 				<span>
-					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{#if traded} Its jar has been traded, so it can't go back to test until the jar is restored to its set size.{/if}{/if}
+					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{#if traded}{' '}Its jar has been traded, so it can't go back to test until the jar is restored to its set size.{/if}{/if}
 				</span>
 				<button class="btn {c.is_sandbox ? '' : 'ghost'}" name="on" value={String(!c.is_sandbox)} disabled={busy === 'sandbox' || (!c.is_sandbox && traded)} title={!c.is_sandbox && traded ? 'The jar has been traded. Restore it to its set size first (Admin → Jars).' : undefined}>{c.is_sandbox ? 'Make live' : 'Mark as test'}</button>
 			</form>
@@ -93,7 +93,7 @@
 								<dt>Access key</dt><dd><code>{c.link.key_hint}</code></dd>
 								{#if c.link.bank_name}<dt>Bank</dt><dd>{c.link.bank_name}</dd>{/if}
 								{#if c.link.jex_account_number}<dt>JEX's account</dt><dd><code>{c.link.jex_account_number}</code></dd>{/if}
-								<dt>Last test</dt><dd>{c.link.last_check_at ? when(c.link.last_check_at) : 'Never'}{#if stale} <span class="pill warn">Over 24 hours ago</span>{/if}</dd>
+								<dt>Last test</dt><dd>{c.link.last_check_at ? when(c.link.last_check_at) : 'Never'}{#if stale}{' '}<span class="pill warn">Over 24 hours ago</span>{/if}</dd>
 							</dl>
 							<div class="row">
 								<form method="POST" action="?/test" use:enhance={submit('test')}>
@@ -184,6 +184,7 @@
 							<dt>{c.currency?.code} in the jar</dt><dd class="num">{money(c.jar.currency_reserve)}</dd>
 							<dt>CWU in the jar</dt><dd class="num">{cwu(c.jar.cwu_reserve, 2)}</dd>
 							<dt>Trading limit</dt><dd class="num">{cwu(TIER_RULES[c.tier].tradingLimit, 0)} CWU paid in</dd>
+							{@render owed()}
 						</dl>
 					{:else if c.listing_blocker}
 						<p class="note">Before {c.currency?.code ?? 'your currency'} can be listed:</p>
@@ -191,10 +192,11 @@
 					{:else}
 						<p class="ok">Ready. The JEX team can open the {c.currency?.code} jar: it opens 1:1 with exactly the money in JEX's account (on top of what JEX's books already hold there).</p>
 					{/if}
-					<dl class="facts">
+					{#snippet owed()}
 						<dt>JEX's account should hold</dt><dd class="num">{money(c.expected_balance)} <span class="note">(what JEX's ledger owes)</span></dd>
 						{#if c.membership === 'connected'}<dt>Your bank last reported</dt><dd class="num">{money(c.link?.last_balance)}</dd>{/if}
-					</dl>
+					{/snippet}
+					{#if !c.jar}<dl class="facts">{@render owed()}</dl>{/if}
 				</div>
 			</div>
 
@@ -319,9 +321,10 @@
 		align-items: center;
 		gap: 14px;
 		flex-wrap: wrap;
+		margin-bottom: 20px;
 	}
 	.head > div {
-		flex: 1;
+		flex: 1 1 260px;
 	}
 	.head h1,
 	.head p {
@@ -361,10 +364,27 @@
 		flex: 1;
 		min-width: 0;
 		font-size: 13px;
-		padding: 6px 8px;
+		padding: 5px 6px;
 		border: 1px dashed var(--line);
 		border-radius: 8px;
 		background: var(--bg);
+		color: var(--ink2);
+	}
+	.logoacts input[type='file']::file-selector-button {
+		margin-right: 10px;
+		padding: 6px 12px;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: var(--panel);
+		color: var(--ink);
+		font: 600 13px Inter, sans-serif;
+		cursor: pointer;
+	}
+	.panel :global(dl.facts:not(:last-child)) {
+		margin-bottom: 12px;
+	}
+	.panel > :global(:last-child) {
+		margin-bottom: 0;
 	}
 	.flag {
 		overflow: hidden;

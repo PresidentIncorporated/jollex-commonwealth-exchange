@@ -58,7 +58,7 @@
 				<p class="lede">Send exactly <b>{pay}</b> from your own account to JEX's account at {s.deposit.bank_name}. Put the reference in the payment note so JEX knows it's yours.</p>
 				<dl>
 					<dt>Bank</dt>
-					<dd>{s.deposit.bank_name}{#if s.deposit.bank_url} · <a href={s.deposit.bank_url} target="_blank" rel="noopener">open the bank</a>{/if}</dd>
+					<dd>{s.deposit.bank_name}{#if s.deposit.bank_url}{' '}· <a href={s.deposit.bank_url} target="_blank" rel="noopener">open the bank</a>{/if}</dd>
 					<dt>JEX's account</dt>
 					<dd><code>{s.deposit.account_number}</code> <button class="link" onclick={() => copy(s.deposit.account_number ?? '', 'acct')}>{copied === 'acct' ? 'Copied' : 'Copy'}</button></dd>
 					<dt>Amount</dt>

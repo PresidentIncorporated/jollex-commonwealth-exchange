@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { scrollFade } from '$lib/scrollFade';
 	import type { Snippet } from 'svelte';
 	let { children, data }: { children: Snippet; data: { pendingApplications: number } } = $props();
 	const tabs = $derived([
@@ -18,7 +19,7 @@
 <div class="adminbar">
 	<div class="wrap">
 		<span class="ttl">Exchange admin</span>
-		<nav aria-label="Exchange admin">
+		<nav class="fade-x" aria-label="Exchange admin" use:scrollFade>
 			{#each tabs as t}
 				<a href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}{#if t.count}<span class="ct">{t.count}</span>{/if}</a>
 			{/each}
@@ -37,17 +38,29 @@
 		gap: 16px;
 		align-items: start;
 	}
+	/* Cards of different heights: fill two columns top to bottom instead of leaving holes. */
+	:global(.adm .tools.cols) {
+		display: block;
+		columns: 2 420px;
+		column-gap: 16px;
+	}
+	:global(.adm .tools.cols > *) {
+		break-inside: avoid;
+		margin: 0 0 16px;
+	}
 	:global(.adm .card h2) {
 		margin-top: 0;
 	}
 	:global(.adm .form .row > label) {
 		flex: 1 1 180px;
 		display: grid;
+		align-content: start;
 		gap: 4px;
 		margin-top: 0;
 	}
 	:global(.adm .form > label) {
 		display: grid;
+		align-content: start;
 		gap: 4px;
 	}
 	:global(.adm .form .hint) {

@@ -18,7 +18,7 @@
 		{#if data.applications.length === 0}
 			<div class="empty"><b>Nothing here</b>No applications with this status.</div>
 		{:else}
-			<div class="scroll">
+			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Country</th><th>Contact</th><th>Currency</th><th>Sent</th><th>Status</th></tr></thead>
 					<tbody>

@@ -143,7 +143,7 @@
 									{/each}
 								</tbody>
 							</table>
-							<p class="note id">Entry {e.id}{#if e.reverses} · reverses {e.reverses}{/if}</p>
+							<p class="note id">Entry {e.id}{#if e.reverses}{' '}· reverses {e.reverses}{/if}</p>
 						</li>
 					{/each}
 				</ul>
@@ -158,9 +158,9 @@
 					<tbody>
 						{#each data.accounts ?? [] as a}
 							<tr>
-								<td>{a.label}{#if a.locked} <span class="pill plain">Locked</span>{/if}</td>
+								<td>{a.label}{#if a.locked}{' '}<span class="pill plain">Locked</span>{/if}</td>
 								<td>{ACCOUNT_KINDS[a.kind] ?? a.kind}</td>
-								<td>{a.nation ?? '–'}{#if a.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+								<td>{a.nation ?? '–'}{#if a.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
 								<td class="n num">{bal(a.balance, a.decimals)} {a.currency}</td>
 								<td class="n num">{a.entries}</td>
 							</tr>

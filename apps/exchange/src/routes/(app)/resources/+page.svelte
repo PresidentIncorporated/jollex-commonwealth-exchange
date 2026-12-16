@@ -93,7 +93,7 @@
 						<button class="res" type="button" onclick={() => show(it)} aria-haspopup="dialog">
 							<span class="t">{it.title}</span>
 							<span class="d">{it.text}</span>
-							<span class="go">Read</span>
+							<span class="go">Read →</span>
 						</button>
 					{/if}
 				{/each}

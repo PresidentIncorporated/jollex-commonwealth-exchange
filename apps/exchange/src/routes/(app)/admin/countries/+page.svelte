@@ -45,6 +45,9 @@
 		if (!confirm(q)) return cancel();
 		return submit('sandbox')();
 	};
+	// Someone can be both a representative and the hosted bank's governor: list them once.
+	const people = (reps: string[], governors: string[]) =>
+		[...new Set([...reps, ...governors])].map((e) => (governors.includes(e) ? `${e} (governor)` : e)).join(', ');
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
 	const TIERS: Tier[] = ['probation', 'member', 'trusted', 'suspended'];
 	const LINK = { none: 'Not connected', unverified: 'Not tested', verified: 'Connected', failed: 'Test failed', hosted: 'Hosted', not_set_up: 'Bank not set up' } as const;
@@ -67,7 +70,7 @@
 						{@const l = link.get(n.code)}
 						<tr>
 							<td>
-								<a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox} <span class="pill warn">Test</span>{:else} <span class="pill good">Live</span>{/if}
+								<a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox}{' '}<span class="pill warn">Test</span>{:else} <span class="pill good">Live</span>{/if}
 								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 									<input type="hidden" name="nation" value={n.code} />
 									<input type="hidden" name="name" value={n.name} />
@@ -81,7 +84,7 @@
 							</td>
 							<td><span class="pill" class:warn={n.tier === 'suspended' || n.tier === 'probation'}>{tierLabel(n.tier)}</span>{#if n.suspension_reason}<br /><span class="note">{n.suspension_reason}</span>{/if}</td>
 							<td>{#if n.currency}{n.currency.symbol} {n.currency.code} <span class="note">· {n.currency.decimals} dp</span>{:else}<span class="note">None</span>{/if}</td>
-							<td class="note">{[...(l?.reps ?? []), ...n.governors.map((g) => `${g} (governor)`)].join(', ') || '–'}</td>
+							<td class="note">{people(l?.reps ?? [], n.governors) || '–'}</td>
 						</tr>
 					{:else}
 						<tr><td colspan="5" class="note">No countries yet. Add the first one below.</td></tr>
@@ -247,7 +250,16 @@
 		gap: 4px;
 		font-weight: 600;
 		font-size: 15px;
-		margin-bottom: 8px;
+		margin: 14px 0 4px;
+	}
+	.pick select {
+		min-height: 44px;
+		padding: 10px 12px;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: var(--bg);
+		color: var(--ink);
+		font: 16px/1.4 Inter, sans-serif;
 	}
 	.flip {
 		display: block;

@@ -44,7 +44,7 @@
 			<h2>Payouts not sent yet</h2>
 			{#if f?.form === 'retry' && f.ok}<p class="ok">{f.ok}</p>{/if}
 			{#if f?.form === 'retry' && f.error}<p class="error">{f.error}</p>{/if}
-			<div class="scroll panel">
+			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Swap</th><th>What</th><th class="r">Amount</th><th>To account</th><th>State</th><th></th></tr></thead>
 					<tbody>
@@ -79,7 +79,7 @@
 			<p class="note">JEX couldn't tell which account these came from, so it can't send them back by itself. Find the sender and return the money.</p>
 			{#if f?.form === 'return' && f.ok}<p class="ok">{f.ok}</p>{/if}
 			{#if f?.form === 'return' && f.error}<p class="error">{f.error}</p>{/if}
-			<div class="scroll panel">
+			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Received</th><th class="r">Amount</th><th>Payment note</th><th>Return it</th></tr></thead>
 					<tbody>
@@ -107,7 +107,7 @@
 		{#if data.swaps.length === 0}
 			<div class="empty"><b>No swaps yet</b>They show up here once someone starts one on Swap.</div>
 		{:else}
-			<div class="scroll panel">
+			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Reference</th><th>Who</th><th class="r">Paid</th><th class="r">Got</th><th>State</th><th>Started</th></tr></thead>
 					<tbody>

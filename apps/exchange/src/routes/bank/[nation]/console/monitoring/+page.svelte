@@ -34,7 +34,7 @@
 						<td>
 							{#if al.customer_id}<a href="{c}/customers/{al.customer_id}">{al.customer}</a>{:else}–{/if}
 							<br /><span class="mono muted">{al.account}</span>
-							{#if al.account_status !== 'open'} <span class="chip warn">{al.account_status}</span>{/if}
+							{#if al.account_status !== 'open'}{' '}<span class="chip warn">{al.account_status}</span>{/if}
 						</td>
 						<td>{RULE[al.rule]}</td>
 						<td>{al.detail}{#if al.ref}<br /><a class="mono" href="{c}/transactions?q={al.ref}">{al.ref}</a>{/if}</td>

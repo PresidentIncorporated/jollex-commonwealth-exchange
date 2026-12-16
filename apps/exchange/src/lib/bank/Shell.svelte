@@ -279,12 +279,9 @@
 	/* Only needed (and only shown to the measuring code) when the tabs run across the top. */
 	.measure {
 		display: none;
-	}
-	.top .measure {
 		position: absolute;
 		top: 0;
 		left: 0;
-		display: flex;
 		gap: inherit;
 		width: 0;
 		height: 0;
@@ -292,6 +289,9 @@
 		visibility: hidden;
 		pointer-events: none;
 		white-space: nowrap;
+	}
+	.top .measure {
+		display: flex;
 	}
 	.measure a,
 	.measure .more-btn {
@@ -415,9 +415,6 @@
 			padding: 12px 16px 4px;
 		}
 		.measure {
-			position: absolute;
-			top: 0;
-			left: 0;
 			display: flex;
 		}
 		nav,

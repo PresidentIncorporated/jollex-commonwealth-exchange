@@ -15,7 +15,7 @@
 		<tbody>
 			{#each markets as m}
 				<tr>
-					<td><b>{m.code}</b> <span class="note">{m.name}</span>{#if m.is_sandbox} <span class="pill warn">Test</span>{/if}</td>
+					<td><b>{m.code}</b> <span class="note">{m.name}</span>{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
 					<td>{m.nation_name}</td>
 					<td><span class="pill" class:warn={m.tier === 'suspended' || m.tier === 'probation'}>{tierLabel(m.tier)}</span></td>
 					<td class="n">{priceInCwu(m.cwu_reserve, m.currency_reserve, m.decimals)}</td>
