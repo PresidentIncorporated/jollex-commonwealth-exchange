@@ -39,14 +39,14 @@
 	const ratesFor = $derived(open.length > 1 ? open : []);
 </script>
 
-<svelte:head><title>Markets · JEX</title></svelte:head>
+<svelte:head><title>{data.user ? 'Markets' : 'Exchange'} · JEX</title></svelte:head>
 
 <section class="band">
 	<div class="wrap">
 		<div class="head">
 			<div>
-				<h1>Markets</h1>
-				<p class="lede">Every member currency, priced in Commonwealth Units (CWU).</p>
+				<h1>{data.user ? 'Markets' : 'Exchange'}</h1>
+				<p class="lede">{data.user ? 'Every member currency, priced in Commonwealth Units (CWU).' : 'Live prices for every member currency in Commonwealth Units (CWU), with 24-hour moves and charts.'}</p>
 			</div>
 			<a class="btn" href={data.user ? '/swap' : '/signin?next=/swap'}>{data.user ? 'Swap currencies' : 'Sign in to swap'}</a>
 		</div>

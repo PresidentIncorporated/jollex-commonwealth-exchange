@@ -6,6 +6,8 @@
 	import { fmtRate } from '$lib/rates';
 	import type { Snippet } from 'svelte';
 	import type { Ticker } from '$lib/types';
+	import SiteHeader from '$lib/components/SiteHeader.svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	let {
 		children,
@@ -57,7 +59,11 @@
 
 <svelte:head><meta name="theme-color" content="#ffffff" /></svelte:head>
 
-<div class="jx-app">
+<div class="jx-app" class:visitor={!data.user}>
+	{#if !data.user}
+	<!-- Visitors see the public site's header, so "Exchange" is just another tab there. -->
+	<SiteHeader user={null} />
+	{:else}
 	<a class="skip" href="#main">Skip to content</a>
 
 	<header class="jx-top">
@@ -123,10 +129,12 @@
 			</div>
 		{/if}
 	</header>
+	{/if}
 
 	<main id="main">
 		{@render children()}
 	</main>
+	{#if !data.user}<SiteFooter />{/if}
 </div>
 
 <style>
@@ -164,16 +172,16 @@
 		color-scheme: light;
 		font-size: 17px;
 	}
-	:global(.jx-app main .band) {
+	:global(.jx-app:not(.visitor) main .band) {
 		padding-block: 24px 40px;
 	}
-	:global(.jx-app main h1) {
+	:global(.jx-app:not(.visitor) main h1) {
 		font-size: clamp(24px, 3vw, 32px);
 	}
-	:global(.jx-app main h2) {
+	:global(.jx-app:not(.visitor) main h2) {
 		font-size: 19px;
 	}
-	:global(.jx-app main .lede) {
+	:global(.jx-app:not(.visitor) main .lede) {
 		font-size: 16px;
 		color: var(--ink2);
 	}

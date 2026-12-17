@@ -31,7 +31,7 @@
 
 <section class="band">
 	<div class="wrap">
-		<p class="crumb"><a href="/exchange">Markets</a> / {m.code}</p>
+		<p class="crumb"><a href="/exchange">{data.user ? 'Markets' : 'Exchange'}</a> / {m.code}</p>
 		<div class="top">
 			<div class="id">
 				<span class="sym">{#if logoUrl(data.logos, m.code)}<img src={logoUrl(data.logos, m.code)} alt="" />{:else}{m.symbol}{/if}</span>
