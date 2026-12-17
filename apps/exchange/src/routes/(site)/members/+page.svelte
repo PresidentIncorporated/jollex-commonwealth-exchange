@@ -30,7 +30,13 @@
 									<span class="pill" class:warn={m.tier === 'suspended' || m.tier === 'probation'}>{tierLabel(m.tier)}</span>
 									{#if m.suspension_reason}<br /><span class="note">{m.suspension_reason}</span>{/if}
 								</td>
-								<td>{m.membership === 'hosted' ? 'Hosted (uses JEX software)' : 'Connected (its own system)'}</td>
+								<td>
+									{#if m.membership === 'hosted'}
+										Hosted (uses JEX software)<br /><a href="/bank/{m.code.toLowerCase()}">Visit its central bank →</a>
+									{:else}
+										Connected (its own system)
+									{/if}
+								</td>
 								<td>{date(m.joined_at)}</td>
 								<td class="n">{m.incidents}{#if m.serious_incidents} <span class="note">({m.serious_incidents} serious)</span>{/if}</td>
 							</tr>
