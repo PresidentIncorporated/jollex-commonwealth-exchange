@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { requireMe, siteAct } from '$lib/server/site';
 import { runLinkCheck } from '$lib/server/bankLink';
 import { friendly } from '$lib/server/bank';
+import { loadBankSites } from '$lib/server/bankSites';
 import { CONNECT_COOKIE, connectPath, newConnectRequest, oneClickBank } from '$lib/server/oneClick';
 import type { CountryView } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
@@ -12,7 +13,8 @@ export const load: PageServerLoad = async ({ locals, url, params }) => {
 	if (err) error(err.message.includes('manage') ? 403 : 400, err.message.includes('manage') ? 'You don\'t manage this country on JEX.' : err.message);
 	const c = data as CountryView;
 	const bank = c.membership === 'connected' ? oneClickBank(c.code) : null;
-	return { c, oneClick: bank ? { name: bank.name } : null };
+	const sites = c.membership === 'connected' ? await loadBankSites(locals) : {};
+	return { c, oneClick: bank ? { name: bank.name } : null, bankWebsite: sites[c.code] ?? null };
 };
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -88,6 +90,12 @@ export const actions: Actions = {
 		const r = await siteAct(locals, 'jex_admin_set_sandbox', { p_nation: params.code.toUpperCase(), p_on: on });
 		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'sandbox' });
 		return { form: 'sandbox', ok: on ? 'Marked as a test country. It is hidden from the public site and the API.' : 'This country is live. It shows on the public site and in the API.' };
+	},
+	setBankWebsite: async ({ locals, request, params }) => {
+		const f = await request.formData();
+		const r = await siteAct(locals, 'jex_country_set_bank_website', { p_code: params.code.toUpperCase(), p_url: s(f, 'bank_website') || null });
+		if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'site' });
+		return { form: 'site', ok: s(f, 'bank_website') ? 'Saved. The exchange and the Members page link to it.' : 'Removed.' };
 	},
 	setLogo: async ({ locals, request, params }) => {
 		const f = await request.formData();

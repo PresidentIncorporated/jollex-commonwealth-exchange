@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bankLinkAttrs } from '$lib/bankSite';
 	import { logoUrl } from '$lib/logos';
 	import { TIER_RULES } from '@jex/core';
 	import { cwu, date, formatUnits, tierLabel } from '$lib/format';
@@ -37,7 +38,10 @@
 				<span class="sym">{#if logoUrl(data.logos, m.code)}<img src={logoUrl(data.logos, m.code)} alt="" />{:else}{m.symbol}{/if}</span>
 				<div>
 					<h1>{m.code}<span>/CWU</span></h1>
-					<p class="note">{m.name} · {m.nation_name}{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</p>
+					<p class="note">
+						{m.name} · {m.nation_name}{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}
+						{#if data.bankSite}· <a href={data.bankSite} {...bankLinkAttrs(data.bankSite)}>Visit its central bank{data.bankSite.startsWith('/') ? ' →' : ' ↗'}</a>{/if}
+					</p>
 				</div>
 			</div>
 			<div class="quote">

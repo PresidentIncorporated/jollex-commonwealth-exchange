@@ -226,6 +226,18 @@
 			</div>
 
 			<div class="stack">
+				{#if c.membership === 'connected'}
+					<div class="panel">
+						<div class="ph"><h2>Bank website</h2></div>
+						<p class="note">Your central bank's public website. The exchange and the Members page link to it so people can find your bank.</p>
+						<form class="form inline" method="POST" action="?/setBankWebsite" use:enhance={submit('site')}>
+							<input name="bank_website" type="url" maxlength="300" placeholder="https://" value={data.bankWebsite ?? ''} aria-label="Bank website" autocomplete="off" />
+							<button class="btn" disabled={busy === 'site'}>Save</button>
+						</form>
+						{#if msg('site')?.error}<p class="error">{msg('site')?.error}</p>{/if}
+						{#if msg('site')?.ok}<p class="ok">{msg('site')?.ok}</p>{/if}
+					</div>
+				{/if}
 				<div class="panel">
 					<div class="ph"><h2>Currency picture</h2></div>
 					{#if c.currency}

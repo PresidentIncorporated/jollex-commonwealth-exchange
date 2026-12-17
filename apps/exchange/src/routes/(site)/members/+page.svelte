@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { date, tierLabel } from '$lib/format';
+	import { bankLinkAttrs } from '$lib/bankSite';
 	import Reputation from '$lib/proposal/Reputation.svelte';
 	import Reputation2 from '$lib/proposal/Reputation2.svelte';
 	let { data } = $props();
@@ -31,10 +32,9 @@
 									{#if m.suspension_reason}<br /><span class="note">{m.suspension_reason}</span>{/if}
 								</td>
 								<td>
-									{#if m.membership === 'hosted'}
-										Hosted (uses JEX software)<br /><a href="/bank/{m.code.toLowerCase()}">Visit its central bank →</a>
-									{:else}
-										Connected (its own system)
+									{m.membership === 'hosted' ? 'Hosted (uses JEX software)' : 'Connected (its own system)'}
+									{#if data.bankSites[m.code]}
+										<br /><a href={data.bankSites[m.code]} {...bankLinkAttrs(data.bankSites[m.code])}>Visit its central bank{data.bankSites[m.code].startsWith('/') ? ' →' : ' ↗'}</a>
 									{/if}
 								</td>
 								<td>{date(m.joined_at)}</td>

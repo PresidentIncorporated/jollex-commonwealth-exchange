@@ -5,6 +5,7 @@
 	import { cwu, formatUnits, tierLabel } from '$lib/format';
 	import { fmtRate } from '$lib/rates';
 	import Spark from '$lib/components/Spark.svelte';
+	import { bankLinkAttrs } from '$lib/bankSite';
 	import CrossRates from '$lib/components/CrossRates.svelte';
 
 	let { data } = $props();
@@ -110,6 +111,9 @@
 											<span><b>{m.code}</b><span class="note">/CWU</span><br /><span class="note">{m.nation_name}</span></span>
 										</a>
 										{#if m.is_sandbox}<span class="pill warn">Test</span>{/if}
+										{#if data.bankSites[m.nation_code]}
+											<a class="bank" href={data.bankSites[m.nation_code]} {...bankLinkAttrs(data.bankSites[m.nation_code])} onclick={(e) => e.stopPropagation()} title="{m.nation_name}'s central bank">Bank ↗</a>
+										{/if}
 									</td>
 									<td class="n num">{t ? fmtRate(price) : '–'}</td>
 									<td class="n num" class:up={change > 0} class:down={change < 0}>{t ? pct(change) : '–'}</td>
@@ -274,6 +278,17 @@
 	}
 	.mk tr:last-child td {
 		border-bottom: 0;
+	}
+	.bank {
+		margin-left: 8px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--acc);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.bank:hover {
+		text-decoration: underline;
 	}
 	.mkt {
 		display: inline-flex;
