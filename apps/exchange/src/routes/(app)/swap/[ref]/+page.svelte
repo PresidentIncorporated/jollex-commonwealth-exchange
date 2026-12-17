@@ -55,7 +55,15 @@
 		{#if s.status === 'awaiting_deposit'}
 			<div class="card steps">
 				<h2>Pay to finish your swap</h2>
-				<p class="lede">Send exactly <b>{pay}</b> from your own account to JEX's account at {s.deposit.bank_name}. Put the reference in the payment note so JEX knows it's yours.</p>
+				{#if s.deposit.membership === 'hosted' && s.deposit.bank_url}
+					<div class="oneclick">
+						<a class="btn" href="{s.deposit.bank_url}/pay/{s.reference}" target="_blank" rel="noopener">Pay with {s.deposit.bank_name} ↗</a>
+						<p class="note">Opens your bank in a new tab with everything filled in. Check it and click Authorize; this page moves on by itself.</p>
+					</div>
+					<p class="lede">Or pay by hand: send exactly <b>{pay}</b> from your own account to JEX's account at {s.deposit.bank_name}, with the reference in the payment note.</p>
+				{:else}
+					<p class="lede">Send exactly <b>{pay}</b> from your own account to JEX's account at {s.deposit.bank_name}. Put the reference in the payment note so JEX knows it's yours.</p>
+				{/if}
 				<dl>
 					<dt>Bank</dt>
 					<dd>{s.deposit.bank_name}{#if s.deposit.bank_url}{' '}· <a href={s.deposit.bank_url} target="_blank" rel="noopener">open the bank</a>{/if}</dd>
@@ -176,6 +184,15 @@
 		cursor: pointer;
 		font: inherit;
 		padding: 0 4px;
+	}
+	.oneclick {
+		margin: 12px 0 16px;
+		display: grid;
+		gap: 6px;
+		justify-items: start;
+	}
+	.oneclick .note {
+		margin: 0;
 	}
 	.log {
 		margin: 0;
