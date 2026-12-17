@@ -13,7 +13,7 @@
 	}: {
 		children: Snippet;
 		data: {
-			user: { email: string; is_admin: boolean; is_maintainer: boolean };
+			user: { email: string; is_admin: boolean; is_maintainer: boolean } | null;
 			countries: { code: string; name: string }[];
 			hasOpenApplication: boolean;
 			tickers: Ticker[];
@@ -21,12 +21,20 @@
 		};
 	} = $props();
 
-	const main = [
-		{ href: '/exchange', label: 'Markets' },
-		{ href: '/swap', label: 'Swap' },
-		{ href: '/account', label: 'Portfolio' },
-		{ href: '/resources', label: 'Resources' }
-	];
+	// Visitors (signed out) only see the markets; the rest needs a login.
+	const main = $derived(
+		data.user
+			? [
+					{ href: '/exchange', label: 'Markets' },
+					{ href: '/swap', label: 'Swap' },
+					{ href: '/account', label: 'Portfolio' },
+					{ href: '/resources', label: 'Resources' }
+				]
+			: [
+					{ href: '/exchange', label: 'Markets' },
+					{ href: '/', label: 'About JEX' }
+				]
+	);
 	const p = $derived(page.url.pathname);
 	const on = (href: string) => p === href || p.startsWith(href + '/');
 	const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
@@ -74,6 +82,10 @@
 						</div>
 					</details>
 				{/if}
+				{#if !data.user}
+					<a class="chip" href="/signin?next={encodeURIComponent(p)}">Sign in</a>
+					<a class="chip" href="/signup">Create an account</a>
+				{:else}
 				{#if data.user.is_admin}
 					<a class="chip" href="/admin" aria-current={on('/admin') ? 'page' : undefined}>Admin</a>
 				{/if}
@@ -90,6 +102,7 @@
 						<form method="POST" action="/signout"><button>Sign out</button></form>
 					</div>
 				</details>
+				{/if}
 			</div>
 		</div>
 		<nav class="main mobile fade-x" aria-label="Exchange" use:scrollFade>

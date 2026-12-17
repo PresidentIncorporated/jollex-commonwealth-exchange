@@ -1,12 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { requireMe } from '$lib/server/site';
+import { siteMe } from '$lib/server/site';
 import { loadMarkets } from '$lib/server/markets';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url, fetch, params }) => {
-	const me = await requireMe(locals, url);
+export const load: PageServerLoad = async ({ locals, fetch, params }) => {
+	// Public, read-only for visitors; admins also see test jars.
+	const me = await siteMe(locals);
 	const code = params.code.toUpperCase();
-	const { markets } = await loadMarkets(locals, fetch, me.is_admin);
+	const { markets } = await loadMarkets(locals, fetch, !!me?.is_admin);
 	const market = markets.find((m) => m.code === code);
 	if (!market) error(404, `There is no ${code} market.`);
 	const h = await locals.sb!.rpc('exchange_price_history', { p_code: code });

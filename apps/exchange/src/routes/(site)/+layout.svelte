@@ -10,6 +10,7 @@
 	const tabs = [
 		{ href: '/', label: 'Overview' },
 		{ href: '/markets', label: 'Markets' },
+		{ href: '/exchange', label: 'Exchange' },
 		{ href: '/members', label: 'Members' },
 		{ href: '/reserve', label: 'Reserve' },
 		{ href: '/rules', label: 'Rules' },

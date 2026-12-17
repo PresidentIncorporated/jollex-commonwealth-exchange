@@ -60,7 +60,11 @@
 			</div>
 			<aside class="panel ticket">
 				<h2>Swap</h2>
-				{#if others.length}
+				{#if !data.user}
+					<p class="note">Sign in to swap {m.code} for another member currency. Prices here are live.</p>
+					<p><a class="btn" href="/signin?next={encodeURIComponent(`/exchange/${m.code}`)}">Sign in to swap</a></p>
+					<p class="note">New here? <a href="/signup">Create an account</a>.</p>
+				{:else if others.length}
 					<SwapPanel markets={data.markets} bind:from bind:to />
 				{:else}
 					<p class="note">Swaps need a second open market.</p>

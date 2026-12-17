@@ -48,7 +48,7 @@
 				<h1>Markets</h1>
 				<p class="lede">Every member currency, priced in Commonwealth Units (CWU).</p>
 			</div>
-			<a class="btn" href="/swap">Swap currencies</a>
+			<a class="btn" href={data.user ? '/swap' : '/signin?next=/swap'}>{data.user ? 'Swap currencies' : 'Sign in to swap'}</a>
 		</div>
 		{#if data.dbError}<p class="error">{data.dbError}</p>{/if}
 
