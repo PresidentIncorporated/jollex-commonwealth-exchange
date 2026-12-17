@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { label } from '@jex/core';
+	import { accountName, kindLabel as kl } from '$lib/bank/accounts';
 	import { bankTheme } from '$lib/bank/theme';
 	import { money } from '$lib/bank/money';
 	let { data, form } = $props();
 	const t = $derived(bankTheme(data.site));
 	const dec = $derived(data.site.currency!.decimals);
 	const accounts = $derived(data.me!.accounts.filter((a) => a.status === 'open'));
-	const kindLabel = (k: string) => (k === 'savings' ? label(t.theme, 'savings', 'Savings') : label(t.theme, 'checking', 'Checking'));
+	const kindLabel = (k: string) => kl(t.theme, k);
 	const fromAcct = $derived(accounts.find((a) => a.id === form?.from));
 	const toMinor = (s: string) => {
 		const [w, f = ''] = s.split('.');
@@ -52,7 +52,7 @@
 			<label for="from">From</label>
 			<select id="from" name="from">
 				{#each accounts as a}
-					<option value={a.id} selected={form?.from === a.id}>{kindLabel(a.kind)} · {money(t.theme, a.balance, dec)}</option>
+					<option value={a.id} selected={form?.from === a.id}>{accountName(t.theme, a, accounts)} · {money(t.theme, a.balance, dec)}</option>
 				{/each}
 			</select>
 			<label for="to">To account number</label>

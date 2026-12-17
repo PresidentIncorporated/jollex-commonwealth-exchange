@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { label } from '@jex/core';
+	import { accountName } from '$lib/bank/accounts';
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when } from '$lib/bank/money';
 	import Flash from '$lib/bank/Flash.svelte';
@@ -21,7 +21,7 @@
 <svelte:head><title>{a.number} · {t.theme.displayName}</title></svelte:head>
 
 <div class="spread">
-	<h1>{a.kind === 'savings' ? label(t.theme, 'savings', 'Savings') : label(t.theme, 'checking', 'Checking')}</h1>
+	<h1>{accountName(t.theme, a, data.me?.accounts ?? [])}</h1>
 	{#if a.status === 'open'}<a class="btn" href="{data.base}/send">Send money</a>{/if}
 </div>
 <div class="grid">

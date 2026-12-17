@@ -132,6 +132,11 @@ Nations with `membership = 'hosted'` get a full bank on JEX: a citizen site plus
 - **Console:** Requests (`cb_queues`: requests to approve/decline with `cb_request_decide`, reported payments answered with `cb_flag_resolve`, last 30 days decided), Monitoring (governors set large-payment / payments-per-24h / volume-per-24h rules, `cb_monitor_set`; trigger `transfers_monitor` raises `bank.alerts` on customer payments, which still go through; dismiss or freeze the account with `cb_alert_decide`), Cards (`cb_cards`, `cb_card_issue`, `cb_card_set_status`), overview figures from `cb_insights` (7-day payments, queues, busiest accounts, largest balances, frozen accounts; also the nav badges), customer page cards/requests/reports (`cb_customer_services`).
 - New tables cascade from accounts/transfers/customers, so `jex_admin_remove_country` still works.
 
+**Leaders, account names and order** (migrations `20261217000000`–`000200`):
+- Governors, officers and the country's representatives get an active customer record and a checking account automatically (triggers on `bank.staff`, `nation_reps` and the bank's `issuance` account; `bank._ensure_leader_account`). Pending/declined applications are approved; frozen/closed are left alone; viewers are not included. The name comes from their membership application, else their email.
+- With more than one account, accounts are named "Checking ••8055" (last four digits; `accountName()` in `$lib/bank/accounts.ts`). Customers reorder them on Overview → "Arrange accounts" (`bank_order_accounts`, stored in `bank.accounts.position`; `bank_me` returns that order, so the menu and "from" lists follow it).
+- `bank_lookup` (the Send → Review step) accepts JEX's `jex` account, same as `bank_send`, so customers can pay for swaps.
+
 **Layout:** the bank shell is a fixed frame (`.bank:has(.shell)` is 100dvh; only `.main` scrolls, so the header, sidebar footer and sandbox bar stay put; the public site header is sticky). When the top-nav tabs don't fit, the extra ones move into a **More** menu (`Shell.svelte` measures an invisible copy of the tabs with a ResizeObserver).
 
 Phase 2 (not built): business banking, notifications, custom domains per nation.

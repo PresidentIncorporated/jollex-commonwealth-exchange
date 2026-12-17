@@ -3,7 +3,7 @@
 	import PublicSite from '$lib/bank/PublicSite.svelte';
 	import { siteContent } from '$lib/bank/site';
 	import { bankTheme } from '$lib/bank/theme';
-	import { label } from '@jex/core';
+	import { accountName } from '$lib/bank/accounts';
 	let { data, children } = $props();
 	const t = $derived(bankTheme(data.site));
 	const banking = $derived(data.me?.customer && ['active', 'frozen'].includes(data.me.customer.status));
@@ -14,7 +14,7 @@
 					{ href: data.home, label: 'Overview' },
 					...data.me!.accounts.map((a) => ({
 						href: `${data.base}/accounts/${a.id}`,
-						label: a.kind === 'savings' ? label(t.theme, 'savings', 'Savings') : label(t.theme, 'checking', 'Checking')
+						label: accountName(t.theme, a, data.me!.accounts)
 					})),
 					{ href: `${data.base}/send`, label: 'Send money' },
 					{ href: `${data.base}/services`, label: 'Cards & requests' }
