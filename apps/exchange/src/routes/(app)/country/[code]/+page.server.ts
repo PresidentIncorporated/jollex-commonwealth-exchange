@@ -1,7 +1,8 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { requireMe, siteAct } from '$lib/server/site';
 import { runLinkCheck } from '$lib/server/bankLink';
 import { friendly } from '$lib/server/bank';
+import { CONNECT_COOKIE, connectPath, newConnectRequest, oneClickBank } from '$lib/server/oneClick';
 import type { CountryView } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -9,7 +10,9 @@ export const load: PageServerLoad = async ({ locals, url, params }) => {
 	await requireMe(locals, url);
 	const { data, error: err } = await locals.sb!.rpc('jex_country', { p_code: params.code.toUpperCase() });
 	if (err) error(err.message.includes('manage') ? 403 : 400, err.message.includes('manage') ? 'You don\'t manage this country on JEX.' : err.message);
-	return { c: data as CountryView };
+	const c = data as CountryView;
+	const bank = c.membership === 'connected' ? oneClickBank(c.code) : null;
+	return { c, oneClick: bank ? { name: bank.name } : null };
 };
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -28,6 +31,30 @@ async function test(locals: App.Locals, code: string, saved = false) {
 }
 
 export const actions: Actions = {
+	// One-click connect: off to the bank's console to authorize, back at ./connect.
+	connect: async ({ locals, params, url, cookies }) => {
+		if (!(await locals.getUser!())) return fail(401, { form: 'link', error: 'Your session has ended. Sign in again.' });
+		const code = params.code.toUpperCase();
+		const bank = oneClickBank(code);
+		if (!bank) return fail(400, { form: 'link', error: 'This country\'s bank doesn\'t support one-click connect.' });
+		// Only people who manage this country get this far (jex_country checks).
+		const { error: err } = await locals.sb!.rpc('jex_country', { p_code: code });
+		if (err) return fail(403, { form: 'link', error: friendly(err.message) });
+		const req = await newConnectRequest();
+		cookies.set(CONNECT_COOKIE, JSON.stringify({ state: req.state, verifier: req.verifier }), {
+			path: connectPath(code),
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: url.protocol === 'https:',
+			maxAge: 600
+		});
+		const to = new URL(bank.authorizeUrl);
+		to.searchParams.set('return_to', `${url.origin}${connectPath(code)}`);
+		to.searchParams.set('state', req.state);
+		to.searchParams.set('code_challenge', req.challenge);
+		to.searchParams.set('country', code);
+		redirect(303, to.toString());
+	},
 	saveLink: async ({ locals, request, params }) => {
 		const f = await request.formData();
 		const code = params.code.toUpperCase();

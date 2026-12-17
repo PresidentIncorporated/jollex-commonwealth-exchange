@@ -37,6 +37,17 @@
 	// A live country can't go back to test while its jar has trades outstanding.
 	const traded = $derived(!!c.jar && !c.jar.at_set_size);
 	const stale = $derived(!!c.link?.last_check_at && Date.now() - Date.parse(c.link.last_check_at) > 864e5);
+	// Back from one-click connect (see ./connect/+server.ts).
+	const connectMsg = $derived.by(() => {
+		const r = page.url.searchParams.get('connect');
+		const why = page.url.searchParams.get('why');
+		const name = data.oneClick?.name ?? 'your bank';
+		if (r === 'ok') return { good: true, text: `Connected to the ${name}: every check passed.` };
+		if (r === 'tested') return { good: false, text: `Connected to the ${name}, but the connection test failed${why ? `: ${why}` : '. See the checks below.'}` };
+		if (r === 'cancelled') return { good: false, text: 'The bank didn\'t authorize the connection. Nothing was changed.' };
+		if (r === 'failed') return { good: false, text: why ?? 'The connection didn\'t go through. Try again.' };
+		return null;
+	});
 </script>
 
 <svelte:head><title>{c.name} · JEX</title></svelte:head>
@@ -87,6 +98,19 @@
 							<a href="/developers#bank-protocol">What your bank needs</a>
 						</p>
 
+						{#if connectMsg}
+							<p class={connectMsg.good ? 'ok' : 'error'} role="status">{connectMsg.text}</p>
+						{/if}
+
+						{#if data.oneClick && (!c.link || editing)}
+							<div class="oneclick">
+								<form method="POST" action="?/connect">
+									<button class="btn">Connect with the {data.oneClick.name}</button>
+								</form>
+								<p class="hint">You'll go to the {data.oneClick.name}'s console. Someone with finance access there clicks <b>Authorize</b>, and you come straight back here, connected and tested. No address or key to copy.</p>
+							</div>
+						{/if}
+
 						{#if c.link && !editing}
 							<dl class="facts">
 								<dt>Bank address</dt><dd><code>{c.link.base_url}</code></dd>
@@ -99,9 +123,10 @@
 								<form method="POST" action="?/test" use:enhance={submit('test')}>
 									<button class="btn" disabled={busy === 'test'}>{busy === 'test' ? 'Testing…' : 'Test connection'}</button>
 								</form>
-								<button class="btn ghost" type="button" onclick={() => (editing = true)}>Change address or key</button>
+								<button class="btn ghost" type="button" onclick={() => (editing = true)}>{data.oneClick ? 'Reconnect or change' : 'Change address or key'}</button>
 							</div>
 						{:else}
+							{#if data.oneClick}<p class="note or">Or enter the address and key yourself:</p>{/if}
 							<form class="form" method="POST" action="?/saveLink" use:enhance={submit('link')}>
 								<label for="base">Bank address</label>
 								<p class="hint">The address your bank gave you for JEX, ending in its version, e.g. <code>https://jcb.jollaria.org/jex/v1</code></p>
@@ -299,6 +324,15 @@
 </section>
 
 <style>
+	.oneclick {
+		margin: 0 0 12px;
+	}
+	.oneclick .hint {
+		margin-top: 6px;
+	}
+	.or {
+		margin: 14px 0 4px;
+	}
 	.mode {
 		display: flex;
 		align-items: center;
