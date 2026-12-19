@@ -115,26 +115,43 @@ export async function sweep(fetchFn: typeof fetch) {
 	return { deposits, payouts };
 }
 
-/** Can this account at the receiving bank take a payout? Null when it can, else a reason. */
-export async function checkPayoutAccount(fetchFn: typeof fetch, currency: string, account: string): Promise<string | null> {
+export type AccountCheck = {
+	/** true: the account can take the payout; false: it can't (message says why); null: couldn't check. */
+	ok: boolean | null;
+	message: string;
+};
+
+/** Can this account at the receiving bank take a payout? Asked while the swap form is filled in and again on Start. */
+export async function checkPayoutAccount(fetchFn: typeof fetch, currency: string, account: string): Promise<AccountCheck> {
 	const s = secret();
-	if (!s) return 'Swaps are not set up on this server.';
+	if (!s) return { ok: null, message: 'Swaps are not set up on this server.' };
+	const acct = account.replace(/\s/g, '').toUpperCase();
+	if (!/^[A-Z0-9-]{3,60}$/.test(acct)) return { ok: false, message: 'That doesn\'t look like an account number (letters, digits and dashes only).' };
 	const bank = await rpc<{ membership: string; base_url: string | null; access_key: string | null; protocol: string | null; nation: string }>(
 		fetchFn, 'jex_server_bank_for', { p_secret: s, p_currency: currency });
-	if ('error' in bank) return bank.error;
+	if ('error' in bank) return { ok: null, message: bank.error };
 	const b = bank.data;
-	if (b.membership === 'hosted') return null; // the database checks hosted accounts itself
-	if (!b.base_url || !b.access_key || b.protocol !== 'jex-bank/2') return `${b.nation}'s bank isn't ready for swaps yet.`;
+	const where = `${b.nation}'s bank`;
+	if (b.membership === 'hosted') {
+		const h = await rpc<{ exists: boolean; can_receive: boolean; kind: string | null; status: string | null }>(
+			fetchFn, 'jex_server_hosted_account', { p_secret: s, p_currency: currency, p_account: acct });
+		if ('error' in h) return { ok: null, message: `The account couldn't be checked: ${h.error}` };
+		if (!h.data.exists) return { ok: false, message: `There's no account ${acct} at ${where}. Copy the number from your account page there.` };
+		if (!h.data.can_receive) return { ok: false, message: `Account ${acct} at ${where} can't receive money (${h.data.status !== 'open' ? h.data.status : 'not a checking or savings account'}).` };
+		return { ok: true, message: `Account found at ${where}. It can receive ${currency}.` };
+	}
+	if (!b.base_url || !b.access_key || b.protocol !== 'jex-bank/2') return { ok: null, message: `${where} isn't ready for swaps yet.` };
 	const base = b.base_url.replace(/\/+$/, '');
 	const blocked = await checkTarget(base);
-	if (blocked) return `JEX can't reach ${b.nation}'s bank right now.`;
+	if (blocked) return { ok: null, message: `JEX can't reach ${where} right now.` };
 	try {
-		const r = await call(base, b.access_key, `/accounts/${encodeURIComponent(account.replace(/\s/g, '').toUpperCase())}`);
-		if (r.status !== 200) return `${b.nation}'s bank didn't answer the account check (${bankError(r)}).`;
-		if (!r.json?.exists) return `There's no account ${account} at ${b.nation}'s bank.`;
-		if (!r.json?.can_receive) return `Account ${account} at ${b.nation}'s bank can't receive money.`;
-		return null;
+		const r = await call(base, b.access_key, `/accounts/${encodeURIComponent(acct)}`);
+		if (r.status === 400) return { ok: false, message: `${where} says ${acct} isn't an account number.` };
+		if (r.status !== 200) return { ok: null, message: `${where} didn't answer the account check (${bankError(r)}).` };
+		if (!r.json?.exists) return { ok: false, message: `There's no account ${acct} at ${where}. Copy the number from your account page there.` };
+		if (!r.json?.can_receive) return { ok: false, message: `Account ${acct} at ${where} can't receive money (it may be frozen or closed).` };
+		return { ok: true, message: `Account found at ${where}. It can receive ${currency}.` };
 	} catch (e) {
-		return `${b.nation}'s bank didn't answer the account check: ${errMsg(e)}.`;
+		return { ok: null, message: `${where} didn't answer the account check: ${errMsg(e)}.` };
 	}
 }

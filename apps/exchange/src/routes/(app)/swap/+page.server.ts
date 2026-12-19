@@ -27,8 +27,8 @@ export const actions: Actions = {
 		if (!/^\d{1,15}(\.\d{1,6})?$/.test(amount)) return fail(400, { startError: 'Enter an amount like 100 or 12.50.' });
 		if (!/^[A-Z0-9-]{3,60}$/.test(account)) return fail(400, { startError: `Enter the account number the ${to} should go to.` });
 		if (![50, 100, 200].includes(allowance)) return fail(400, { startError: 'Choose how far the price may move.' });
-		const problem = await checkPayoutAccount(fetch, to, account);
-		if (problem) return fail(400, { startError: problem });
+		const check = await checkPayoutAccount(fetch, to, account);
+		if (check.ok !== true) return fail(400, { startError: check.message });
 		const { data, error } = await locals.sb!.rpc('jex_swap_create', {
 			p_secret: env.JEX_SERVER_SECRET ?? '',
 			p_from: from,

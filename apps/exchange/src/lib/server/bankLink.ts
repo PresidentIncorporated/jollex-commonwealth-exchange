@@ -3,7 +3,9 @@
  *
  * Every connected bank must serve these endpoints under the base address it gives its country
  * (docs/api.md, "Bank protocol"):
- *   GET  {base}/info              → { protocol: 'jex-bank/2', bank_name, currency: { code, decimals }, jex_account_number }
+ *   GET  {base}/info              → { protocol: 'jex-bank/2', bank_name, currency: { code, decimals }, jex_account_number,
+ *                                     pay_url? }  (optional: a page where customers approve a swap payment in one click;
+ *                                     JEX opens {pay_url}?to=<JEX account>&amount=<decimal>&reference=<JEX ref>)
  *   GET  {base}/jex-account       → { number, balance: "123.45", currency, as_of, open, frozen }
  *   GET  {base}/accounts/{number} → { exists, can_receive }
  *   POST {base}/transfers         { to_account, amount, reference, dry_run: true } → { dry_run: true, would_succeed, reason }
@@ -35,6 +37,7 @@ export type CheckResult = {
 	protocol: string | null;
 	jex_account_number: string | null;
 	balance: string | null;
+	pay_url: string | null;
 };
 
 // "1000000.00" → "1,000,000.00" for people to read.
@@ -110,10 +113,23 @@ export const bankError = (r: { status: number; json: any }) =>
 	`HTTP ${r.status}${r.json?.error?.message ? `: ${String(r.json.error.message).slice(0, 160)}` : ''}`;
 const DEC = /^-?\d{1,30}(\.\d{1,8})?$/;
 
+/** The bank's one-click payment page, if it gave a usable one (https only, except http in local dev). */
+function payUrl(v: unknown): string | null {
+	if (typeof v !== 'string' || v.length > 300) return null;
+	try {
+		const u = new URL(v);
+		if (u.protocol !== 'https:' && !(dev && u.protocol === 'http:')) return null;
+		if (u.username || u.password || u.search || u.hash) return null;
+		return u.toString();
+	} catch {
+		return null;
+	}
+}
+
 /** Runs the four protocol checks against a bank. Never throws. */
 export async function testBank(base: string, key: string, currency: string, decimals: number): Promise<CheckResult> {
 	base = base.replace(/\/+$/, '');
-	const out: CheckResult = { ok: false, checks: [], bank_name: null, protocol: null, jex_account_number: null, balance: null };
+	const out: CheckResult = { ok: false, checks: [], bank_name: null, protocol: null, jex_account_number: null, balance: null, pay_url: null };
 	const add = (name: string, ok: boolean, detail: string) => { out.checks.push({ name, ok, detail }); return ok; };
 
 	const blocked = await checkTarget(base);
@@ -131,6 +147,7 @@ export async function testBank(base: string, key: string, currency: string, deci
 		if (j?.currency?.code !== currency) { add('Bank info', false, `the bank's currency is ${j?.currency?.code ?? 'missing'}, but this country's is ${currency}`); return out; }
 		if (j?.currency?.decimals !== decimals) { add('Bank info', false, `the bank uses ${j?.currency?.decimals} decimal places, JEX has ${decimals} for ${currency}`); return out; }
 		if (!out.jex_account_number) { add('Bank info', false, 'the bank did not say which account JEX holds there'); return out; }
+		out.pay_url = payUrl(j?.pay_url);
 		add('Bank info', true, `${out.bank_name ?? 'The bank'} speaks ${PROTOCOL} in ${currency}`);
 	} catch (e) { add('Bank info', false, errMsg(e)); return out; }
 
@@ -181,6 +198,9 @@ export async function testBank(base: string, key: string, currency: string, deci
 		add('Swaps', true, `jex-bank/1 passes, but swaps need jex-bank/2, so ${currency} can't be listed until the bank upgrades`);
 	}
 
+	add('One-click payment', true, out.pay_url
+		? `customers approve swap payments at ${out.pay_url}`
+		: 'not offered, so customers pay for swaps by hand (optional pay_url in /info)');
 	out.ok = true;
 	return out;
 }

@@ -124,7 +124,7 @@ export interface SwapView {
 	expires_at: string;
 	created_at: string;
 	updated_at: string;
-	deposit: { membership: 'hosted' | 'connected'; bank_name: string; account_number: string | null; bank_url?: string };
+	deposit: { membership: 'hosted' | 'connected'; bank_name: string; account_number: string | null; bank_url?: string; pay_url?: string | null };
 	deposits: { amount: string; from_account: string | null; status: string; note: string | null; received_at: string }[];
 	payouts: { purpose: 'swap' | 'refund'; amount: string; currency: string; to_account: string; status: 'pending' | 'sent' | 'failed'; sent_at: string | null }[];
 	who?: string | null;

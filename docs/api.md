@@ -144,7 +144,7 @@ The other direction: how **JEX calls a member's central bank**. Every connected 
 
 | Call | Answer |
 |---|---|
-| `GET /info` | `{ protocol: "jex-bank/2", bank_name, currency: { code, decimals }, jex_account_number }` |
+| `GET /info` | `{ protocol: "jex-bank/2", bank_name, currency: { code, decimals }, jex_account_number, pay_url? }`. Optional `pay_url` (https): a page at the bank where a customer approves a swap payment in one click. JEX opens `{pay_url}?to=<JEX account>&amount=<decimal>&reference=<JEX-XXXX-XXXX>` in a new tab; the bank must only let it pay JEX's own account, once per reference. |
 | `GET /jex-account` | `{ number, balance: "1000000.00", currency, as_of, open, frozen }` |
 | `GET /accounts/{number}` | `{ exists, can_receive }` (never names) |
 | `POST /transfers` | dry run: `{ to_account, amount, reference, dry_run: true }` → `{ dry_run: true, would_succeed, reason }`. Payout: `{ to_account, amount, reference, idempotency_key, dry_run: false }` → `{ id, status: "completed" }`; from JEX's account only; a repeated `idempotency_key` returns the first result and never pays twice; refuse with `422` and an error code. |

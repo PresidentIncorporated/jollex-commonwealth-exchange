@@ -66,6 +66,36 @@
 	function flip() {
 		[from, to] = [to, from];
 	}
+
+	// Check the payout account with the receiving bank while it's typed (half a second after the last key).
+	type Check = { ok: boolean | null; message: string };
+	let check = $state<Check | null>(null);
+	let checking = $state(false);
+	const acct = $derived(account.replace(/\s/g, '').toUpperCase());
+	$effect(() => {
+		const code = to, number = acct;
+		check = null;
+		if (!code || !number) { checking = false; return; }
+		if (!/^[A-Z0-9-]{3,60}$/.test(number)) {
+			checking = false;
+			check = { ok: false, message: 'Account numbers use letters, digits and dashes only.' };
+			return;
+		}
+		checking = true;
+		const ctl = new AbortController();
+		const t = setTimeout(async () => {
+			try {
+				const r = await fetch(`/swap/check-account?to=${encodeURIComponent(code)}&account=${encodeURIComponent(number)}`, { signal: ctl.signal });
+				const j = (await r.json().catch(() => null)) as Check | null;
+				check = j && typeof j.message === 'string' ? j : { ok: null, message: 'The account couldn\'t be checked right now.' };
+			} catch (e) {
+				if ((e as Error)?.name !== 'AbortError') check = { ok: null, message: 'The account couldn\'t be checked right now.' };
+			} finally {
+				if (!ctl.signal.aborted) checking = false;
+			}
+		}, 500);
+		return () => { clearTimeout(t); ctl.abort(); };
+	});
 </script>
 
 <div class="ticket">
@@ -114,7 +144,9 @@
 		<input type="hidden" name="to" value={to} />
 		<input type="hidden" name="amount" value={amount} />
 		<label>Pay the {b?.code ?? 'money'} into
-			<input name="account" bind:value={account} placeholder="Your account number" title={b ? `Your account number at ${b.nation_name}'s bank` : undefined} autocomplete="off" required />
+			<input name="account" bind:value={account} placeholder="Your account number" title={b ? `Your account number at ${b.nation_name}'s bank` : undefined}
+				autocomplete="off" spellcheck="false" required aria-invalid={check?.ok === false} aria-describedby="acct-check"
+				class:good={check?.ok === true} class:bad={check?.ok === false} />
 		</label>
 		<label>Price can move by
 			<select name="allowance" bind:value={allowance}>
@@ -123,8 +155,13 @@
 				<option value="200">2%</option>
 			</select>
 		</label>
+		<p id="acct-check" class="acct" aria-live="polite" class:ok={check?.ok === true} class:no={check?.ok === false}>
+			{#if !acct}{b ? `The account at ${b.nation_name}'s bank that gets the ${b.code}.` : ''}
+			{:else if checking}Checking the account with {b?.nation_name ?? 'the'}'s bank…
+			{:else if check}{check.ok === true ? '✓ ' : check.ok === false ? '✗ ' : '⚠ '}{check.message}{/if}
+		</p>
 		{#if startError}<p class="err">{startError}</p>{/if}
-		<button class="btn go" disabled={starting || !q || 'error' in q || q.capped || !q.withinLimit || !account.trim()}>{starting ? 'Starting…' : 'Start swap'}</button>
+		<button class="btn go" disabled={starting || !q || 'error' in q || q.capped || !q.withinLimit || !acct || checking || check?.ok !== true}>{starting ? 'Starting…' : 'Start swap'}</button>
 	</form>
 	<p class="fine">Next you pay the {a?.code ?? ''} into JEX's account at {a?.nation_name ?? 'the'}'s bank with a reference. When it arrives, JEX swaps and pays you. If the price moves more than you allow, you get your money back.</p>
 </div>
@@ -237,8 +274,27 @@
 		min-width: 0;
 	}
 	.start .err,
-	.start .go {
+	.start .go,
+	.start .acct {
 		grid-column: 1 / -1;
+	}
+	.start input.good {
+		border-color: var(--up, #0e9f6e);
+	}
+	.start input.bad {
+		border-color: var(--down, #b42318);
+	}
+	.acct {
+		margin: -4px 0 0;
+		font-size: 13px;
+		color: var(--ink2);
+		min-height: 1.3em;
+	}
+	.acct.ok {
+		color: var(--up, #0e7a54);
+	}
+	.acct.no {
+		color: var(--down, #b42318);
 	}
 	.err {
 		margin: 0;

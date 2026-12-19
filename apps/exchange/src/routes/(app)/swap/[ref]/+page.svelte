@@ -7,6 +7,17 @@
 	const money = (minor: string | null, d: number, code: string) => (minor == null ? '–' : `${formatUnits(minor, d, d)} ${code}`);
 	const pay = $derived(money(s.amount_in, s.from.decimals, s.from.code));
 	const live = $derived(['awaiting_deposit', 'paying', 'refunding'].includes(s.status));
+	// One-click payment: hosted banks have a pay page for the swap; connected banks may offer one
+	// (pay_url from their connection test), opened with JEX's account, the amount and the reference.
+	const payLink = $derived.by(() => {
+		const d = s.deposit;
+		if (d.membership === 'hosted' && d.bank_url) return `${d.bank_url}/pay/${s.reference}`;
+		if (d.membership === 'connected' && d.pay_url && d.account_number) {
+			const q = new URLSearchParams({ to: d.account_number, amount: formatUnits(s.amount_in, s.from.decimals, s.from.decimals).replace(/,/g, ''), reference: s.reference });
+			return `${d.pay_url}?${q}`;
+		}
+		return null;
+	});
 
 	// Keep the page up to date while something is still happening.
 	let now = $state(Date.now());
@@ -55,10 +66,10 @@
 		{#if s.status === 'awaiting_deposit'}
 			<div class="card steps">
 				<h2>Pay to finish your swap</h2>
-				{#if s.deposit.membership === 'hosted' && s.deposit.bank_url}
+				{#if payLink}
 					<div class="oneclick">
-						<a class="btn" href="{s.deposit.bank_url}/pay/{s.reference}" target="_blank" rel="noopener">Pay with {s.deposit.bank_name} ↗</a>
-						<p class="note">Opens your bank in a new tab with everything filled in. Check it and click Authorize; this page moves on by itself.</p>
+						<a class="btn" href={payLink} target="_blank" rel="noopener">Pay with {s.deposit.bank_name} ↗</a>
+						<p class="note">Opens your bank in a new tab with everything filled in. Sign in if asked, pick an account and approve; this page moves on by itself.</p>
 					</div>
 					<p class="lede">Or pay by hand: send exactly <b>{pay}</b> from your own account to JEX's account at {s.deposit.bank_name}, with the reference in the payment note.</p>
 				{:else}
