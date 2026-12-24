@@ -14,6 +14,11 @@
 	const past = $derived(data.requests.filter((r) => r.status !== 'pending'));
 	const STATUS: Record<string, string> = { pending: 'Waiting', approved: 'Approved', declined: 'Declined', withdrawn: 'Withdrawn', open: 'Open', resolved: 'Answered' };
 	let ask = $state<'card' | 'open_account' | 'close_account'>('card');
+	const fullName = $derived(data.me!.customer!.full_name.trim());
+	const initialName = $derived(
+		fullName.includes(' ') ? `${fullName.split(/\s+/)[0]} ${fullName.split(/\s+/).at(-1)![0].toUpperCase()}.` : fullName
+	);
+	const nameDisplay = $derived(data.me!.customer!.name_display ?? 'initial');
 </script>
 
 <svelte:head><title>Cards & requests · {t.theme.displayName}</title></svelte:head>
@@ -120,6 +125,16 @@
 		</table>
 	</div>
 {/if}
+
+<h2>How others see your name</h2>
+<form method="POST" action="?/nameDisplay" class="panel plain" style="max-width:560px">
+	<p class="muted">Shown to people you pay or who pay you, and when someone looks up your account. The central bank always sees your full name.</p>
+	<div class="tabs" role="radiogroup" aria-label="How others see your name">
+		<label><input type="radio" name="name_display" value="initial" checked={nameDisplay === 'initial'} /> {initialName} (first name and last initial)</label>
+		<label><input type="radio" name="name_display" value="full" checked={nameDisplay === 'full'} /> {fullName} (full name)</label>
+	</div>
+	<button class="btn small">Save</button>
+</form>
 
 <h2>Payments you reported</h2>
 {#if data.flags.length === 0}

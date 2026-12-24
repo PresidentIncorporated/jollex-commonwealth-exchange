@@ -58,6 +58,8 @@ export interface BankMe {
 		status_note: string | null;
 		national_id: string | null;
 		created_at: string;
+		/** How others see this customer's name on payments: "First L." (initial, default) or full. */
+		name_display?: 'initial' | 'full';
 	} | null;
 	accounts: BankAccount[];
 	recent: HistoryItem[];

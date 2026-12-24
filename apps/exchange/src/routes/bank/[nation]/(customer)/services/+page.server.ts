@@ -43,6 +43,11 @@ export const actions: Actions = {
 		const r = await act<BankCard>(locals, 'bank_card_reveal', { p_card: str(f, 'id') });
 		return r.failure ?? { revealed: { id: r.data!.id, number: r.data!.number } };
 	},
+	nameDisplay: async ({ locals, request }) => {
+		const f = await request.formData();
+		const r = await act<{ shown_as: string }>(locals, 'bank_set_name_display', { p_choice: str(f, 'name_display') });
+		return r.failure ?? { message: `Saved. People you pay now see your name as "${r.data!.shown_as}".` };
+	},
 	unflag: async ({ locals, request }) => {
 		const f = await request.formData();
 		const r = await act(locals, 'bank_flag_withdraw', { p_id: str(f, 'id') });
