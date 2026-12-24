@@ -27,6 +27,29 @@
 		};
 	}
 
+	// Edit an existing country (opened from its row).
+	type Edit = { code: string; name: string; membership: string; currency_code: string; currency_name: string; symbol: string; decimals: string; hasCurrency: boolean };
+	let edit = $state<Edit | null>(null);
+	let editBox = $state<HTMLElement>();
+	function startEdit(n: (typeof ex.nations)[number]) {
+		edit = {
+			code: n.code,
+			name: n.name,
+			membership: n.membership,
+			currency_code: n.currency?.code ?? '',
+			currency_name: n.currency?.name ?? '',
+			symbol: n.currency?.symbol ?? '',
+			decimals: String(n.currency?.decimals ?? 2),
+			hasCurrency: !!n.currency
+		};
+		requestAnimationFrame(() => editBox?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+	}
+	const lock = $derived(edit ? data.locks[edit.code] : undefined);
+	// The edit form closes itself once a save worked.
+	$effect(() => {
+		if (msg('edit')?.ok) edit = null;
+	});
+
 	let busy = $state('');
 	const submit = (name: string) => () => {
 		busy = name;
@@ -72,6 +95,7 @@
 							<td>
 								<a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox}{' '}<span class="pill warn">Test</span>{:else} <span class="pill good">Live</span>{/if}
 								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
+									<button type="button" class="btn ghost sm" onclick={() => startEdit(n)}>Edit</button>
 									<input type="hidden" name="nation" value={n.code} />
 									<input type="hidden" name="name" value={n.name} />
 									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox' || (!n.is_sandbox && n.jar_traded)} title={!n.is_sandbox && n.jar_traded ? 'Its jar has been traded. Restore it to its set size first (Jars).' : undefined}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
@@ -92,6 +116,46 @@
 				</tbody>
 			</table>
 		</div>
+
+		{#if msg('edit')?.ok}<p class="ok">{msg('edit')?.ok}</p>{/if}
+		{#if edit}
+			<div class="card edit" bind:this={editBox}>
+				<h2>Edit {edit.code} {edit.name}</h2>
+				<p class="note">The country code can't change. {lock?.currency_locked
+						? `The currency code, decimal places and banking are locked because ${lock.currency_locked}.`
+						: 'No money has moved in its currency yet, so everything below can still change.'}</p>
+				<form class="form" method="POST" action="?/editNation" use:enhance={submit('edit')}>
+					<input type="hidden" name="nation" value={edit.code} />
+					<div class="row">
+						<label>Country name <input name="name" bind:value={edit.name} required minlength="2" maxlength="120" /></label>
+						<label>
+							Banking
+							<select name="membership" bind:value={edit.membership} disabled={!!lock?.currency_locked}>
+								<option value="connected">Connected (own central bank)</option>
+								<option value="hosted">Hosted on JEX</option>
+							</select>
+							{#if lock?.currency_locked}<input type="hidden" name="membership" value={edit.membership} />{/if}
+							{#if lock?.bank_set_up && edit.membership === 'hosted'}<span class="hint">Its hosted bank is set up, so it can't switch to connected.</span>{/if}
+						</label>
+					</div>
+					{#if edit.hasCurrency}
+						<div class="row">
+							<label>Currency code <input name="currency_code" bind:value={edit.currency_code} required maxlength="4" pattern={'[A-Za-z]{3,4}'} readonly={!!lock?.currency_locked} /></label>
+							<label>Currency name <input name="currency_name" bind:value={edit.currency_name} required minlength="2" maxlength="120" /></label>
+						</div>
+						<div class="row">
+							<label>Symbol <input name="symbol" bind:value={edit.symbol} required maxlength="4" /></label>
+							<label>Decimal places <input name="decimals" type="number" min="0" max="6" bind:value={edit.decimals} required readonly={!!lock?.currency_locked} /><span class="hint">Must match what its bank uses (the Jollar Central Bank uses 0).</span></label>
+						</div>
+					{/if}
+					{#if msg('edit')?.error}<p class="error">{msg('edit')?.error}</p>{/if}
+					<div class="row">
+						<button class="btn" disabled={busy === 'edit'}>Save changes</button>
+						<button type="button" class="btn ghost" onclick={() => (edit = null)}>Cancel</button>
+					</div>
+				</form>
+			</div>
+		{/if}
 
 		<h2 class="sec">Tools</h2>
 		<div class="tools">
@@ -262,8 +326,14 @@
 		font: 16px/1.4 Inter, sans-serif;
 	}
 	.flip {
-		display: block;
+		display: flex;
+		gap: 6px;
 		margin-top: 6px;
+	}
+	.edit {
+		margin-top: 20px;
+		max-width: 760px;
+		scroll-margin-top: 90px;
 	}
 	.sm {
 		min-height: 0 !important;
