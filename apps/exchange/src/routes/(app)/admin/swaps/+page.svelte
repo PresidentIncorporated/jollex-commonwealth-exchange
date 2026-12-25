@@ -1,8 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { enhance } from '$app/forms';
 	import { formatUnits, dateTime } from '$lib/format';
 
 	let { data, form } = $props();
+	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const f = $derived(form as { ok?: string; error?: string; form?: string } | null);
 	const amt = (minor: string | null, d: number, code: string) => (minor == null ? '–' : `${formatUnits(minor, d, d)} ${code}`);
 	const STATUS: Record<string, [string, string]> = {
@@ -34,7 +37,7 @@
 				<p class="lede">People pay into JEX's account at one bank; JEX swaps through the two jars and pays them at the other bank. Hosted banks settle at once. Connected banks are checked while a person's swap page is open, once a day, and when you press the button.</p>
 			</div>
 			<form method="POST" action="?/sweep" use:enhance={go('sweep')}>
-				<button class="btn" disabled={busy === 'sweep'}>{busy === 'sweep' ? 'Checking…' : 'Check banks and send payouts now'}</button>
+				<button class="btn" disabled={!can('manager') || busy === 'sweep'}>{busy === 'sweep' ? 'Checking…' : 'Check banks and send payouts now'}</button>
 			</form>
 		</div>
 		{#if f?.form === 'sweep' && f.ok}<p class="ok">{f.ok}</p>{/if}
@@ -63,7 +66,7 @@
 										<form method="POST" action="?/retry" class="row" use:enhance={go('retry' + p.id)}>
 											<input type="hidden" name="id" value={p.id} />
 											<input name="to_account" placeholder="Same account" aria-label="Pay into a different account (optional)" />
-											<button class="btn ghost" disabled={busy === 'retry' + p.id}>Try again</button>
+											<button class="btn ghost" disabled={!can('manager') || busy === 'retry' + p.id}>Try again</button>
 										</form>
 									{/if}
 								</td>
@@ -93,7 +96,7 @@
 										<input type="hidden" name="id" value={d.id} />
 										<input name="to_account" placeholder="Account number" required aria-label="Account to return it to" />
 										<input name="reason" placeholder="Why" required minlength="5" aria-label="Reason" />
-										<button class="btn ghost" disabled={busy === 'ret' + d.id}>Return</button>
+										<button class="btn ghost" disabled={!can('director') || busy === 'ret' + d.id}>Return</button>
 									</form>
 								</td>
 							</tr>

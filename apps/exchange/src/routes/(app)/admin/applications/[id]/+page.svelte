@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { STATUS_LABEL, BANK_MODE_LABEL, day } from '$lib/site/applications';
 	let { data, form } = $props();
+	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const a = $derived(data.a);
 	const closed = $derived(['approved', 'declined', 'withdrawn'].includes(a.status));
 </script>
@@ -42,9 +45,9 @@
 						<p class="hint">They see this on their account page. Required when declining.</p>
 						<textarea id="note" name="note" maxlength="2000">{a.review_note ?? ''}</textarea>
 						<div class="row">
-							{#if a.status === 'submitted'}<button class="btn ghost" name="status" value="reviewing">Mark as being reviewed</button>{/if}
-							<button class="btn" name="status" value="approved">Approve</button>
-							<button class="btn ghost" name="status" value="declined">Decline</button>
+							{#if a.status === 'submitted'}<button class="btn ghost" disabled={!can('reviewer')} name="status" value="reviewing">Mark as being reviewed</button>{/if}
+							<button class="btn" disabled={!can('reviewer')} name="status" value="approved">Approve</button>
+							<button class="btn ghost" disabled={!can('reviewer')} name="status" value="declined">Decline</button>
 						</div>
 					</form>
 					<p class="note">After approving, add the country on <a href="/admin/countries">Countries</a>: the form can fill itself in from this application.</p>

@@ -16,6 +16,12 @@
 	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
 	const checks = $derived((msg('link') as { checks?: { name: string; ok: boolean; detail: string }[] } | null)?.checks ?? c.link?.last_check ?? []);
 	const STATUS = { unverified: 'Not tested', verified: 'Connected', failed: 'Test failed' } as const;
+	const people = $derived(data.people);
+	// These change who is in charge, so ask first.
+	const ask = (q: string) => ({ cancel }: { cancel: () => void }) => {
+		if (!confirm(q)) return cancel();
+		return submit('people')();
+	};
 	let busy = $state('');
 	let editing = $state(false);
 	const submit = (name: string) => () => {
@@ -66,7 +72,7 @@
 			</div>
 			{#if c.jar}<a class="btn ghost" href="/exchange/{c.currency?.code}">View market</a>{/if}
 		</div>
-		{#if data.user?.is_admin}
+		{#if data.user?.is_admin && people.can_manage}
 			<form class="mode" class:test={c.is_sandbox} method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
 				<span>
 					{#if c.is_sandbox}<b>Test country.</b> Hidden from the public site and the API.{:else}<b>Live.</b> Shown on the public site and in the API.{#if traded}{' '}Its jar has been traded, so it can't go back to test until the jar is restored to its set size.{/if}{/if}
@@ -84,6 +90,8 @@
 			{/each}
 		</ol>
 
+		{#if !people.can_manage}<p class="note">You can look at this country, but changing it needs the Manager level.</p>{/if}
+		<fieldset class="bare" disabled={!people.can_manage}>
 		<div class="grid">
 			<div class="stack">
 				{#if c.membership === 'connected'}
@@ -169,17 +177,10 @@
 								<a class="btn" href="/bank/{c.code.toLowerCase()}">Open the website</a>
 								<a class="btn ghost" href="/bank/{c.code.toLowerCase()}/console">Open the console</a>
 							</div>
-							<details class="more">
-								<summary>Add another governor</summary>
-								<form class="form" method="POST" action="?/setupBank" use:enhance={submit('bank')}>
-									<label for="gov2">Their login email</label>
-									<p class="hint">They need a login first (on JEX or at your bank). Officers and viewers are added in the console under Staff.</p>
-									<input id="gov2" name="governor" type="email" required maxlength="200" />
-									<button class="btn ghost" disabled={busy === 'bank'}>Make governor</button>
-								</form>
-							</details>
 						{:else if !c.currency}
 							<p class="note">The JEX team adds your currency first. Then you can set up your bank here.</p>
+						{:else if !people.can_people}
+							<p class="note">The lead representative sets up the bank here.</p>
 						{:else}
 							<p class="note">
 								JEX runs a full central bank for {c.name}: a public website, online accounts for your citizens and a console for your staff.
@@ -326,16 +327,133 @@
 					{/if}
 				</div>
 
-				<div class="panel">
-					<div class="ph"><h2>People</h2></div>
-					<p class="note">Representatives who can manage {c.name} here: {c.reps.join(', ') || 'none'}. Emails are partly hidden. Ask the JEX team to add or remove someone.</p>
+				<div class="panel" id="people">
+					<div class="ph"><h2>Representatives</h2></div>
+					<p class="note">They manage {c.name} on JEX: its bank connection, API keys and statements. The <b>lead representative</b> also decides who the others are, and hands the lead over when {c.name}'s leadership changes.</p>
+					{#if msg('people')?.error}<p class="error" role="alert">{msg('people')?.error}</p>{/if}
+					{#if msg('people')?.ok}<p class="ok" role="status">{msg('people')?.ok}</p>{/if}
+					<ul class="ppl">
+						{#each people.reps as r (r.id)}
+							<li>
+								<span class="em">{r.email}{#if r.you}{' '}(you){/if}{#if r.lead}{' '}<span class="pill good">Lead</span>{/if}</span>
+								{#if people.can_lead && !r.lead}
+									<form method="POST" action="?/handOver" use:enhance={(e) => ask(`Make ${r.email} the lead representative of ${c.name}? They'll decide who else represents it.`)(e)}>
+										<input type="hidden" name="id" value={r.id} />
+										<button class="btn ghost" disabled={busy === 'people'}>Make lead</button>
+									</form>
+								{/if}
+								{#if (people.can_people || r.you) && !r.lead}
+									<form method="POST" action="?/removeRep" use:enhance={(e) => ask(r.you ? `Step down as a representative of ${c.name}?` : `Remove ${r.email} as a representative of ${c.name}?`)(e)}>
+										<input type="hidden" name="id" value={r.id} />
+										{#if r.you && !data.user?.is_admin}<input type="hidden" name="self" value="1" />{/if}
+										<button class="btn ghost" disabled={busy === 'people'}>{r.you ? 'Step down' : 'Remove'}</button>
+									</form>
+								{:else if r.lead && data.user?.is_admin && people.can_lead && people.reps.length === 1}
+									<form method="POST" action="?/removeRep" use:enhance={(e) => ask(`Remove ${r.email}? ${c.name} will have no representative.`)(e)}>
+										<input type="hidden" name="id" value={r.id} />
+										<button class="btn ghost" disabled={busy === 'people'}>Remove</button>
+									</form>
+								{/if}
+							</li>
+						{:else}<li class="note">None yet.</li>{/each}
+					</ul>
+					{#if people.can_people}
+						<form class="add" method="POST" action="?/addRep" use:enhance={submit('people')}>
+							<input name="email" type="email" required maxlength="200" placeholder="Their JEX login email" aria-label="Email of the new representative" />
+							<button class="btn" disabled={busy === 'people'}>Add</button>
+						</form>
+						{#if people.reps.length === 0}<p class="hint">The first one becomes the lead.</p>{/if}
+					{/if}
+
+					{#if people.has_bank}
+						<div class="ph gov"><h2>Bank governors</h2></div>
+						<p class="note">They run {c.name}'s hosted bank, including its money supply. Officers and viewers are added in the bank's console, under Staff.</p>
+						<ul class="ppl">
+							{#each people.governors as g (g.id)}
+								<li>
+									<span class="em">{g.email}{#if g.you}{' '}(you){/if}</span>
+									{#if people.can_lead && people.governors.length > 1}
+										<form method="POST" action="?/removeGovernor" use:enhance={(e) => ask(`Remove ${g.email} as a governor? They lose access to the bank's console.`)(e)}>
+											<input type="hidden" name="id" value={g.id} />
+											<button class="btn ghost" disabled={busy === 'people'}>Remove</button>
+										</form>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+						{#if people.can_lead}
+							<form class="add" method="POST" action="?/addGovernor" use:enhance={submit('people')}>
+								<input name="email" type="email" required maxlength="200" placeholder="Their login email" aria-label="Email of the new governor" />
+								<button class="btn" disabled={busy === 'people'}>Add</button>
+							</form>
+							{#if people.governors.length === 1}<p class="hint">To replace the governor, add the new one first.</p>{/if}
+						{/if}
+					{/if}
 				</div>
 			</div>
 		</div>
+		</fieldset>
 	</div>
 </section>
 
 <style>
+	.bare {
+		border: 0;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+	}
+	.bare:disabled :global(button) {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+	#people {
+		scroll-margin-top: 90px;
+	}
+	.gov {
+		margin-top: 24px;
+	}
+	.ppl {
+		list-style: none;
+		margin: 12px 0;
+		padding: 0;
+	}
+	.ppl li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.ppl .em {
+		flex: 1 1 180px;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.ppl form {
+		margin: 0;
+	}
+	.ppl .btn {
+		min-height: 30px;
+		padding: 0 10px;
+		font-size: 13px;
+	}
+	.add {
+		display: flex;
+		gap: 8px;
+	}
+	.add input {
+		flex: 1;
+		min-width: 0;
+		min-height: 44px;
+		padding: 10px 12px;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: var(--bg);
+		color: var(--ink);
+		font: inherit;
+	}
 	.oneclick {
 		margin: 0 0 12px;
 	}
@@ -598,13 +716,5 @@
 		.checks li .note {
 			grid-column: 2;
 		}
-	}
-	.more {
-		margin-top: 14px;
-	}
-	.more summary {
-		cursor: pointer;
-		font-weight: 600;
-		font-size: 14px;
 	}
 </style>

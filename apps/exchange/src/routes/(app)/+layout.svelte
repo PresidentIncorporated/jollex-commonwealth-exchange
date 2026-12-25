@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { AdminLevel } from '$lib/adminLevel';
 	import { logoUrl } from '$lib/logos';
 	import { scrollFade } from '$lib/scrollFade';
 	import '../../app.css';
@@ -15,7 +16,7 @@
 	}: {
 		children: Snippet;
 		data: {
-			user: { email: string; is_admin: boolean; is_maintainer: boolean } | null;
+			user: { email: string; is_admin: boolean; admin_level: AdminLevel | null; is_maintainer: boolean } | null;
 			countries: { code: string; name: string }[];
 			hasOpenApplication: boolean;
 			tickers: Ticker[];

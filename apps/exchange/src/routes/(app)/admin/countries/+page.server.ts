@@ -60,10 +60,5 @@ export const actions: Actions = {
 		const code = s(f, 'nation');
 		return run(locals, 'remove', 'jex_admin_remove_country', { p_code: code, p_confirm: s(f, 'confirm') },
 			`${code.toUpperCase()} and everything it had are removed. Its CWU went back to the Reserve.`);
-	},
-	setRep: async ({ locals, request }) => {
-		const f = await request.formData();
-		const on = s(f, 'on') !== 'false';
-		return run(locals, 'rep', 'jex_admin_set_rep', { p_code: s(f, 'nation'), p_email: s(f, 'email'), p_on: on }, on ? 'Representative added.' : 'Representative removed.');
 	}
 };

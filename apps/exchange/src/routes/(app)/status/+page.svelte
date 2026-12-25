@@ -233,12 +233,12 @@
 				{/if}
 
 				<h2 id="team">Team</h2>
-				<p class="note">Admins can change money, members and keys. Maintainers can see this page.</p>
+				<p class="note">Admins run the exchange, each at their own <a href="/admin/team">level</a>. Maintainers can only see this page.</p>
 				<dl class="facts">
 					<dt>Admins</dt><dd>{ops.team.admins.join(', ') || '–'}</dd>
 					<dt>Maintainers</dt><dd>{ops.team.maintainers.map((m) => m.email).join(', ') || 'None yet'}</dd>
 				</dl>
-				{#if data.isAdmin}
+				{#if data.isDirector}
 					<form class="form" method="POST" action="?/maintainer" use:enhance>
 						<label>Email of their JEX login <input name="email" type="email" required /></label>
 						<div class="row">

@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 export const actions: Actions = {
 	// Ask every connected bank for deposits and send every payout still owed.
 	sweep: async ({ locals, url, fetch }) => {
-		await requireAdmin(locals, url);
+		await requireAdmin(locals, url, 'manager');
 		const r = await sweep(fetch);
 		const msg = `Checked ${r.deposits.banks} bank${r.deposits.banks === 1 ? '' : 's'}: ${r.deposits.new} new deposit${r.deposits.new === 1 ? '' : 's'}. Payouts: ${r.payouts.sent} sent, ${r.payouts.failed} refused, ${r.payouts.waiting} still waiting.`;
 		const errs = [...r.deposits.errors, ...r.payouts.errors];

@@ -10,7 +10,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const [tickers, { data: logos }] = await Promise.all([loadTickers(locals), locals.sb!.rpc('currency_logo_versions')]);
 	const open = !!me?.applications.some((a) => a.status === 'submitted' || a.status === 'reviewing');
 	return {
-		user: me ? { email: me.email, is_admin: me.is_admin, is_maintainer: !!me.is_maintainer } : null,
+		user: me ? { email: me.email, is_admin: me.is_admin, admin_level: me.admin_level ?? null, is_maintainer: !!me.is_maintainer } : null,
 		countries: me?.countries ?? [],
 		hasOpenApplication: open,
 		tickers,

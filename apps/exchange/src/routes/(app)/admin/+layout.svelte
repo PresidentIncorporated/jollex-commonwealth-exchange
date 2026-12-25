@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { LEVEL_INFO, type AdminLevel } from '$lib/adminLevel';
 	import { scrollFade } from '$lib/scrollFade';
 	import type { Snippet } from 'svelte';
 	let { children, data }: { children: Snippet; data: { pendingApplications: number } } = $props();
@@ -10,8 +11,10 @@
 		{ href: '/admin/swaps', label: 'Swaps' },
 		{ href: '/admin/applications', label: 'Applications', count: data.pendingApplications },
 		{ href: '/admin/connections', label: 'Connections' },
-		{ href: '/admin/ledger', label: 'Ledger' }
+		{ href: '/admin/ledger', label: 'Ledger' },
+		{ href: '/admin/team', label: 'Team' }
 	]);
+	const level = $derived(page.data.user?.admin_level as AdminLevel | null | undefined);
 	const p = $derived(page.url.pathname);
 	const on = (href: string) => (href === '/admin' ? p === '/admin' : p === href || p.startsWith(href + '/'));
 </script>
@@ -23,10 +26,14 @@
 			{#each tabs as t}
 				<a href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}{#if t.count}<span class="ct">{t.count}</span>{/if}</a>
 			{/each}
-			<a href="/status#team" class="side">Team &amp; status</a>
+			<a href="/status" class="side">Status</a>
 		</nav>
 	</div>
 </div>
+
+{#if level && level !== 'director'}
+	<p class="lvl"><b>{LEVEL_INFO[level].label}.</b> {LEVEL_INFO[level].can} Anything else is greyed out.</p>
+{/if}
 
 <div class="adm">{@render children()}</div>
 
@@ -104,6 +111,17 @@
 	}
 	:global(.adm h2.sec) {
 		margin-top: 32px;
+	}
+	.lvl {
+		margin: 0;
+		padding: 8px max(5vw, 16px);
+		border-bottom: 1px solid var(--line);
+		font-size: 14px;
+		color: var(--ink2);
+	}
+	:global(.adm .btn:disabled) {
+		opacity: 0.45;
+		cursor: not-allowed;
 	}
 	.adminbar {
 		border-bottom: 1px solid var(--line);

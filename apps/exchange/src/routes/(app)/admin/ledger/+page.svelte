@@ -28,6 +28,13 @@
 		jar_paused: 'Paused jar',
 		jar_reopened: 'Reopened jar',
 		rep_added: 'Added representative',
+		lead_handed_over: 'Handed over the lead',
+		admin_added: 'Added to the JEX team',
+		admin_level_changed: 'Changed a JEX team level',
+		admin_removed: 'Removed from the JEX team',
+		bank_governor_added: 'Added bank governor',
+		bank_governor_removed: 'Removed bank governor',
+		country_edited: 'Edited country',
 		rep_removed: 'Removed representative',
 		payout_retried: 'Retried payout',
 		deposit_returned: 'Returned deposit'

@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { enhance } from '$app/forms';
 	import { cwu, formatUnits } from '$lib/format';
 	import { fmtRate, priceInCwuNumber } from '$lib/rates';
 
 	let { data, form } = $props();
+	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const ex = $derived(data.exchange);
 	const unlisted = $derived(data.links.filter((l) => l.currency && !l.listed));
 	const ready = $derived(unlisted.filter((l) => !l.blocker));
@@ -96,7 +99,7 @@
 							<label>Fee (basis points) <input name="fee_bps" type="number" min="0" max="1000" value="30" /><span class="hint">30 = 0.3%</span></label>
 							{#if Number(jarAmount.replace(/,/g, '')) > 0}<p class="note">The jar gets {jarAmount} {jarCur || 'units'} and {jarAmount} CWU. Opening price: 1 {jarCur || 'unit'} = 1 CWU.</p>{/if}
 							{#if msg('pool')?.error}<p class="error">{msg('pool')?.error}</p>{/if}
-							<div class="row"><button class="btn" disabled={busy === 'pool'}>Open jar</button></div>
+							<div class="row"><button class="btn" disabled={!can('director') || busy === 'pool'}>Open jar</button></div>
 						</form>
 					{:else}
 						<p class="note">None is ready yet. Each country's representative connects its bank and funds JEX's account first.</p>
@@ -124,7 +127,7 @@
 						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
 						{#if msg('resize')?.error}<p class="error">{msg('resize')?.error}</p>{/if}
 						{#if msg('resize')?.ok}<p class="ok">{msg('resize')?.ok}</p>{/if}
-						<div class="row"><button class="btn" disabled={busy === 'resize'}>Change size</button></div>
+						<div class="row"><button class="btn" disabled={!can('director') || busy === 'resize'}>Change size</button></div>
 					</form>
 				{/if}
 
@@ -143,7 +146,7 @@
 						</label>
 						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
 						{#if msg('restore')?.error}<p class="error">{msg('restore')?.error}</p>{/if}
-						<div class="row"><button class="btn" disabled={busy === 'restore'}>Restore</button></div>
+						<div class="row"><button class="btn" disabled={!can('director') || busy === 'restore'}>Restore</button></div>
 					</form>
 				{/if}
 			</div>
@@ -172,7 +175,7 @@
 						<label>Reason <input name="reason" maxlength="500" /><span class="hint">Needed when pausing</span></label>
 						{#if msg('status')?.error}<p class="error">{msg('status')?.error}</p>{/if}
 						{#if msg('status')?.ok}<p class="ok">{msg('status')?.ok}</p>{/if}
-						<div class="row"><button class="btn ghost" disabled={busy === 'status'}>Save</button></div>
+						<div class="row"><button class="btn ghost" disabled={!can('reviewer') || busy === 'status'}>Save</button></div>
 					</form>
 				{/if}
 			</div>

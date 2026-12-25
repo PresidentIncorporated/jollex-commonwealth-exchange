@@ -1,3 +1,4 @@
+import { hasLevel, LEVEL_INFO, type AdminLevel } from '$lib/adminLevel';
 import { error, fail } from '@sveltejs/kit';
 import { requireMe, siteAct, type Application } from './site';
 import type { AppMarket } from '$lib/types';
@@ -49,9 +50,10 @@ export type ApiKeys = {
 export type { Application };
 
 /** Every /admin page: JEX admins only. */
-export async function requireAdmin(locals: App.Locals, url: URL) {
+export async function requireAdmin(locals: App.Locals, url: URL, need: AdminLevel = 'viewer') {
 	const me = await requireMe(locals, url);
 	if (!me.is_admin) error(403, 'This page is for the JEX team.');
+	if (!hasLevel(me.admin_level, need)) error(403, `This needs the ${LEVEL_INFO[need].label} level.`);
 	return me;
 }
 

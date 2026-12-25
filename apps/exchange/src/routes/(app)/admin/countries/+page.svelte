@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { enhance } from '$app/forms';
 	import { TIER_RULES, type Tier } from '@jex/core';
 	import { cwu, tierLabel } from '$lib/format';
 
 	let { data, form } = $props();
+	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const ex = $derived(data.exchange);
 	const link = $derived(new Map(data.links.map((l) => [l.code, l])));
 	const testCountries = $derived(ex.nations.filter((n) => n.is_sandbox));
@@ -81,7 +84,7 @@
 <section class="band">
 	<div class="wrap">
 		<h1>Countries</h1>
-		<p class="lede">Add member countries, give them representatives, change their level and whether they're a test country. A country's representative connects its central bank under <b>Your country</b>.</p>
+		<p class="lede">Add member countries, choose who runs them (<b>People</b>), change their level and whether they're a test country. A country's representative connects its central bank under <b>Your country</b>.</p>
 
 		{#if msg('sandbox')?.error}<p class="error">{msg('sandbox')?.error}</p>{/if}
 		{#if msg('sandbox')?.ok}<p class="ok">{msg('sandbox')?.ok}</p>{/if}
@@ -95,10 +98,11 @@
 							<td>
 								<a href="/country/{n.code}"><b>{n.code}</b> {n.name}</a>{#if n.is_sandbox}{' '}<span class="pill warn">Test</span>{:else} <span class="pill good">Live</span>{/if}
 								<form class="flip" method="POST" action="?/setSandbox" use:enhance={confirmFlip}>
-									<button type="button" class="btn ghost sm" onclick={() => startEdit(n)}>Edit</button>
+									<button type="button" class="btn ghost sm" disabled={!can('manager')} onclick={() => startEdit(n)}>Edit</button>
+									<a class="btn ghost sm" href="/country/{n.code}#people">People</a>
 									<input type="hidden" name="nation" value={n.code} />
 									<input type="hidden" name="name" value={n.name} />
-									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={busy === 'sandbox' || (!n.is_sandbox && n.jar_traded)} title={!n.is_sandbox && n.jar_traded ? 'Its jar has been traded. Restore it to its set size first (Jars).' : undefined}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
+									<button class="btn ghost sm" name="on" value={String(!n.is_sandbox)} disabled={!can('manager') || busy === 'sandbox' || (!n.is_sandbox && n.jar_traded)} title={!n.is_sandbox && n.jar_traded ? 'Its jar has been traded. Restore it to its set size first (Jars).' : undefined}>{n.is_sandbox ? 'Make live' : 'Mark as test'}</button>
 								</form>
 							</td>
 							<td>
@@ -150,7 +154,7 @@
 					{/if}
 					{#if msg('edit')?.error}<p class="error">{msg('edit')?.error}</p>{/if}
 					<div class="row">
-						<button class="btn" disabled={busy === 'edit'}>Save changes</button>
+						<button class="btn" disabled={!can('manager') || busy === 'edit'}>Save changes</button>
 						<button type="button" class="btn ghost" onclick={() => (edit = null)}>Cancel</button>
 					</div>
 				</form>
@@ -205,36 +209,12 @@
 					<label class="check"><input type="checkbox" name="is_sandbox" /> Test country (hidden from the public site and the API)</label>
 					{#if msg('nation')?.error}<p class="error">{msg('nation')?.error}</p>{/if}
 					{#if msg('nation')?.ok}<p class="ok">{msg('nation')?.ok}</p>{/if}
-					<div class="row"><button class="btn" disabled={busy === 'nation'}>Add country</button></div>
+					<div class="row"><button class="btn" disabled={!can('manager') || busy === 'nation'}>Add country</button></div>
 				</form>
 			</div>
 
 			<div class="card">
-				<h2>Representatives</h2>
-				<p class="note">People who manage a country on JEX: connect its bank, make API keys, see its statements. They need a JEX login.</p>
-				{#if ex.nations.length === 0}
-					<p class="note">Add a country first.</p>
-				{:else}
-					<form class="form" method="POST" action="?/setRep" use:enhance={submit('rep')}>
-						<div class="row">
-							<label>
-								Country
-								<select name="nation" required>
-									{#each ex.nations as n}<option value={n.code}>{n.name}</option>{/each}
-								</select>
-							</label>
-							<label>Email <input name="email" type="email" required /></label>
-						</div>
-						{#if msg('rep')?.error}<p class="error">{msg('rep')?.error}</p>{/if}
-						{#if msg('rep')?.ok}<p class="ok">{msg('rep')?.ok}</p>{/if}
-						<div class="row">
-							<button class="btn" name="on" value="true" disabled={busy === 'rep'}>Add</button>
-							<button class="btn ghost" name="on" value="false" disabled={busy === 'rep'}>Remove</button>
-						</div>
-					</form>
-				{/if}
-
-				<h2 style="margin-top:28px">Change a level</h2>
+				<h2>Change a level</h2>
 				<p class="note">The level sets the trading limit: {TIERS.filter((t) => t !== 'suspended').map((t) => `${tierLabel(t)} ${cwu(TIER_RULES[t].tradingLimit, 0)}`).join(', ')} CWU.</p>
 				{#if ex.nations.length}
 					<form class="form" method="POST" action="?/setTier" use:enhance={submit('tier')}>
@@ -255,7 +235,7 @@
 						<label>Reason <input name="reason" maxlength="500" /><span class="hint">Needed when suspending</span></label>
 						{#if msg('tier')?.error}<p class="error">{msg('tier')?.error}</p>{/if}
 						{#if msg('tier')?.ok}<p class="ok">{msg('tier')?.ok}</p>{/if}
-						<div class="row"><button class="btn ghost" disabled={busy === 'tier'}>Save</button></div>
+						<div class="row"><button class="btn ghost" disabled={!can('manager') || busy === 'tier'}>Save</button></div>
 					</form>
 				{/if}
 			</div>
@@ -279,7 +259,7 @@
 						</div>
 						{#if msg('remove')?.error}<p class="error">{msg('remove')?.error}</p>{/if}
 						{#if msg('remove')?.ok}<p class="ok">{msg('remove')?.ok}</p>{/if}
-						<div class="row"><button class="btn danger" disabled={busy === 'remove' || !rmCode || rmConfirm.trim().toUpperCase() !== rmCode}>Remove for good</button></div>
+						<div class="row"><button class="btn danger" disabled={!can('director') || busy === 'remove' || !rmCode || rmConfirm.trim().toUpperCase() !== rmCode}>Remove for good</button></div>
 					</form>
 				{/if}
 			</div>
@@ -300,7 +280,7 @@
 						</div>
 						{#if msg('bank')?.error}<p class="error">{msg('bank')?.error}</p>{/if}
 						{#if msg('bank')?.ok}<p class="ok">{msg('bank')?.ok}</p>{/if}
-						<div class="row"><button class="btn" disabled={busy === 'bank'}>Set up bank</button></div>
+						<div class="row"><button class="btn" disabled={!can('manager') || busy === 'bank'}>Set up bank</button></div>
 					</form>
 				</div>
 			{/if}

@@ -28,7 +28,7 @@ select pg_temp.add_user('00000000-0000-4000-a000-000000000002', 'governor@aureli
 select pg_temp.add_user('00000000-0000-4000-a000-000000000003', 'alice@aurelia.test');
 select pg_temp.add_user('00000000-0000-4000-a000-000000000004', 'bob@aurelia.test');
 
-insert into public.jex_admins (user_id) values ('00000000-0000-4000-a000-000000000001');
+insert into public.jex_admins (user_id, level) values ('00000000-0000-4000-a000-000000000001', 'director');
 
 insert into public.nations (code, name, membership, is_sandbox) values
   ('XA', 'Aurelia (sandbox)', 'hosted', true),

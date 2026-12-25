@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import type { AdminLevel } from '$lib/adminLevel';
 import { friendly } from './bank';
 
 export type Application = {
@@ -27,6 +28,7 @@ export type Application = {
 export type SiteMe = {
 	email: string;
 	is_admin: boolean;
+	admin_level?: AdminLevel | null;
 	is_maintainer?: boolean;
 	/** Countries this person runs on JEX (representative or hosted-bank governor). */
 	countries?: { code: string; name: string }[];

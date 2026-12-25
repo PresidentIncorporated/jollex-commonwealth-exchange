@@ -105,7 +105,7 @@ export const load: PageServerLoad = async ({ locals, url, fetch }) => {
 		dbRef: isProdDb ? host.split('.')[0] : null
 	};
 
-	return { ops, checks, deploy, isAdmin: me.is_admin };
+	return { ops, checks, deploy, isDirector: me.admin_level === 'director' };
 };
 
 export const actions: Actions = {

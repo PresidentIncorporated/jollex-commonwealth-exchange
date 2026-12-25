@@ -7,14 +7,26 @@ import { CONNECT_COOKIE, connectPath, newConnectRequest, oneClickBank } from '$l
 import type { CountryView } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
+type Person = { id: string; email: string; you: boolean; added_at: string };
+export type CountryPeople = {
+	can_manage: boolean;
+	can_people: boolean;
+	can_lead: boolean;
+	has_bank: boolean;
+	reps: (Person & { lead: boolean })[];
+	governors: Person[];
+};
+
 export const load: PageServerLoad = async ({ locals, url, params }) => {
 	await requireMe(locals, url);
 	const { data, error: err } = await locals.sb!.rpc('jex_country', { p_code: params.code.toUpperCase() });
 	if (err) error(err.message.includes('manage') ? 403 : 400, err.message.includes('manage') ? 'You don\'t manage this country on JEX.' : err.message);
 	const c = data as CountryView;
+	const { data: people, error: pErr } = await locals.sb!.rpc('jex_country_people', { p_code: c.code });
+	if (pErr) error(400, pErr.message);
 	const bank = c.membership === 'connected' ? oneClickBank(c.code) : null;
 	const sites = c.membership === 'connected' ? await loadBankSites(locals) : {};
-	return { c, oneClick: bank ? { name: bank.name } : null, bankWebsite: sites[c.code] ?? null };
+	return { c, people: people as CountryPeople, oneClick: bank ? { name: bank.name } : null, bankWebsite: sites[c.code] ?? null };
 };
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -32,7 +44,32 @@ async function test(locals: App.Locals, code: string, saved = false) {
 	};
 }
 
+async function people(locals: App.Locals, fn: string, args: Record<string, unknown>, ok: string) {
+	const r = await siteAct(locals, fn, args);
+	if (r.failure) return fail(r.failure.status, { ...r.failure.data, form: 'people' });
+	return { form: 'people', ok };
+}
+
 export const actions: Actions = {
+	addRep: async ({ locals, request, params }) => {
+		const email = s(await request.formData(), 'email');
+		return people(locals, 'jex_country_add_rep', { p_code: params.code.toUpperCase(), p_email: email }, `${email} is now a representative.`);
+	},
+	removeRep: async ({ locals, request, params }) => {
+		const f = await request.formData();
+		const r = await people(locals, 'jex_country_remove_rep', { p_code: params.code.toUpperCase(), p_user: s(f, 'id') }, 'Representative removed.');
+		// Someone who stepped down can't open this page any more.
+		if ('ok' in r && s(f, 'self') === '1') redirect(303, '/account');
+		return r;
+	},
+	handOver: async ({ locals, request, params }) =>
+		people(locals, 'jex_country_hand_over', { p_code: params.code.toUpperCase(), p_user: s(await request.formData(), 'id') }, 'The lead was handed over.'),
+	addGovernor: async ({ locals, request, params }) => {
+		const email = s(await request.formData(), 'email');
+		return people(locals, 'jex_country_set_governor', { p_code: params.code.toUpperCase(), p_email: email, p_user: null, p_on: true }, `${email} is now a governor of the bank.`);
+	},
+	removeGovernor: async ({ locals, request, params }) =>
+		people(locals, 'jex_country_set_governor', { p_code: params.code.toUpperCase(), p_email: null, p_user: s(await request.formData(), 'id'), p_on: false }, 'Governor removed.'),
 	// One-click connect: off to the bank's console to authorize, back at ./connect.
 	connect: async ({ locals, params, url, cookies }) => {
 		if (!(await locals.getUser!())) return fail(401, { form: 'link', error: 'Your session has ended. Sign in again.' });

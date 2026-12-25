@@ -1,8 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { enhance } from '$app/forms';
 	import { formatUnits } from '$lib/format';
 
 	let { data, form } = $props();
+	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	let busy = $state('');
 	const submit = (name: string) => () => {
 		busy = name;
@@ -60,7 +63,7 @@
 						<label>Name <input name="label" required minlength="2" maxlength="80" placeholder="Central bank server" /></label>
 					</div>
 					{#if msg('key')?.error}<p class="error">{msg('key')?.error}</p>{/if}
-					<div class="row"><button class="btn" disabled={busy === 'key'}>Create key</button></div>
+					<div class="row"><button class="btn" disabled={!can('manager') || busy === 'key'}>Create key</button></div>
 				</form>
 				{#if form && 'key' in form && form.key}
 					<div class="newkey" role="status">
@@ -113,7 +116,7 @@
 									{:else}
 										<form method="POST" action="?/revokeKey" use:enhance={submit('keys')} onsubmit={(e) => { if (!confirm(`Revoke ${k.label} for ${k.nation_name}? Their bank stops working with JEX until it gets a new key.`)) e.preventDefault(); }}>
 											<input type="hidden" name="id" value={k.id} />
-											<button class="btn ghost">Revoke</button>
+											<button class="btn ghost" disabled={!can('manager')}>Revoke</button>
 										</form>
 									{/if}
 								</td>
