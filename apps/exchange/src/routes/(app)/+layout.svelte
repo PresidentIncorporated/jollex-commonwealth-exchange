@@ -426,7 +426,7 @@
 		width: max-content;
 		animation: roll calc(var(--n) * 6s + 12s) linear infinite;
 	}
-	.tape:hover .roll {
+	.tape:has(:focus-visible) .roll {
 		animation-play-state: paused;
 	}
 	.roll a {
