@@ -30,6 +30,7 @@
 			? [
 					{ href: '/exchange', label: 'Markets' },
 					{ href: '/swap', label: 'Swap' },
+					{ href: '/banks', label: 'Banks' },
 					{ href: '/account', label: 'Portfolio' },
 					{ href: '/resources', label: 'Resources' }
 				]
