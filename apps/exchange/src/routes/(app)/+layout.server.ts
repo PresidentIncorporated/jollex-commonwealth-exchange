@@ -3,7 +3,7 @@ import { loadTickers } from '$lib/server/markets';
 import type { LayoutServerLoad } from './$types';
 
 /** The markets pages anyone can look at (read-only); everything else in (app) needs a login. */
-const isPublicExchange = (path: string) => path === '/exchange' || path.startsWith('/exchange/') || path === '/banks';
+const isPublicExchange = (path: string) => path === '/exchange' || path.startsWith('/exchange/');
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const me = isPublicExchange(url.pathname) ? await siteMe(locals) : await requireMe(locals, url);

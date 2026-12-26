@@ -11,7 +11,7 @@ export type BankRow = {
 	url: string | null;
 };
 
-// Public, like /exchange (see (app)/+layout.server.ts).
+// Signed-in members only (the layout's requireMe); visitors find bank links on Members.
 export const load: PageServerLoad = async ({ locals }) => {
 	const { data, error } = await locals.sb!.rpc('exchange_banks');
 	return { banks: (data ?? []) as BankRow[], failed: !!error };

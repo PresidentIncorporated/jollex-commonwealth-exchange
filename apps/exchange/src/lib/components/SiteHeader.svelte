@@ -10,7 +10,6 @@
 		{ href: '/', label: 'Overview' },
 		{ href: '/markets', label: 'Markets' },
 		{ href: '/exchange', label: 'Exchange' },
-		{ href: '/banks', label: 'Banks' },
 		{ href: '/members', label: 'Members' },
 		{ href: '/reserve', label: 'Reserve' },
 		{ href: '/rules', label: 'Rules' },
