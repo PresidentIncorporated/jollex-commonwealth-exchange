@@ -65,7 +65,7 @@
 						<button class:current={info.email === l.email} disabled={!!busy} onclick={() => become(l.email)}>
 							<span class="email">{l.email}</span>
 							<span class="who">{l.who}</span>
-							<kbd>Alt+Shift+{i + 1}</kbd>
+							{#if i < 9}<kbd>Alt+Shift+{i + 1}</kbd>{/if}
 						</button>
 					</li>
 				{/each}
@@ -162,6 +162,8 @@
 		padding: 0;
 		display: grid;
 		gap: 4px;
+		max-height: min(52vh, 460px);
+		overflow-y: auto;
 	}
 	ul button {
 		width: 100%;

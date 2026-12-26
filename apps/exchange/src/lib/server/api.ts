@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { dbSchema } from '$lib/server/dbSchema';
 
 /** Every API response is JSON, never cached by browsers unless a route says so. */
 export function ok(body: unknown, init: { status?: number; cache?: string } = {}) {
@@ -34,7 +35,7 @@ export async function rpc<T>(fetchFn: typeof fetch, fn: string, args: Record<str
 	try {
 		const res = await fetchFn(`${url}/rest/v1/rpc/${fn}`, {
 			method: 'POST',
-			headers: { apikey: key, 'Content-Type': 'application/json' },
+			headers: { apikey: key, 'Content-Type': 'application/json', 'Content-Profile': dbSchema() },
 			body: JSON.stringify(args),
 			signal: AbortSignal.timeout(8000)
 		});

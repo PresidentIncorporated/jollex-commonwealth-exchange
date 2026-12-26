@@ -10,12 +10,13 @@
     "test": "pnpm --filter @jex/core test",
     "check": "pnpm -r check",
     "dev:exchange:nas": "pnpm --filter exchange dev --mode localdb",
-    "nas:start": "node scripts/nas-db.mjs start",
-    "nas:up": "node scripts/nas-db.mjs up",
-    "nas:reset": "node scripts/nas-db.mjs reset",
-    "nas:stop": "node scripts/nas-db.mjs stop",
-    "nas:status": "node scripts/nas-db.mjs status",
-    "nas:env": "node scripts/nas-db.mjs env"
+    "nas:start": "pnpm --dir ../jollarian-federation nas:start",
+    "nas:up": "pnpm --dir ../jollarian-federation nas:apps",
+    "nas:reset": "pnpm --dir ../jollarian-federation nas:reset",
+    "nas:stop": "pnpm --dir ../jollarian-federation nas:stop",
+    "nas:status": "pnpm --dir ../jollarian-federation nas:status",
+    "nas:env": "pnpm --dir ../jollarian-federation nas:apps env",
+    "nas:logins": "pnpm --dir ../jollarian-federation nas:logins"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {

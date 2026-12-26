@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { dbSchema } from '$lib/server/dbSchema';
 import { requireMe, siteAct } from '$lib/server/site';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -69,7 +70,7 @@ export const load: PageServerLoad = async ({ locals, url, fetch }) => {
 		timed(async () => {
 			const r = await fetch(`${base}/rest/v1/rpc/exchange_public_snapshot`, {
 				method: 'POST',
-				headers: { apikey: key, 'Content-Type': 'application/json' },
+				headers: { apikey: key, 'Content-Type': 'application/json', 'Content-Profile': dbSchema() },
 				body: '{}',
 				signal: AbortSignal.timeout(6000)
 			});

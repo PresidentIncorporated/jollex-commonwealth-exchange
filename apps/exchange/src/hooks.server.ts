@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { dbSchema } from '$lib/server/dbSchema';
 import { redirect, type Handle } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
@@ -14,6 +15,7 @@ const SITE_COOKIE = 'jex-site';
 function client(event: Parameters<Handle>[0]['event'], name: string, path: string) {
 	const secure = event.url.protocol === 'https:';
 	return createServerClient(env.SUPABASE_URL!, env.SUPABASE_PUBLISHABLE_KEY!, {
+		db: { schema: dbSchema() as 'public' },
 		cookieOptions: { name, path, sameSite: 'lax', secure, httpOnly: true },
 		cookies: {
 			getAll: () => event.cookies.getAll(),

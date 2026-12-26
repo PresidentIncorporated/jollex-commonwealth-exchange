@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/private';
+import { dbSchema } from '$lib/server/dbSchema';
 import type { Snapshot } from '$lib/types';
 
 /**
@@ -13,7 +14,7 @@ export async function loadSnapshot(fetchFn: typeof fetch): Promise<{ snapshot: S
 	try {
 		const res = await fetchFn(`${url}/rest/v1/rpc/exchange_public_snapshot`, {
 			method: 'POST',
-			headers: { apikey: key, 'Content-Type': 'application/json' },
+			headers: { apikey: key, 'Content-Type': 'application/json', 'Content-Profile': dbSchema() },
 			body: '{}',
 			signal: AbortSignal.timeout(8000)
 		});

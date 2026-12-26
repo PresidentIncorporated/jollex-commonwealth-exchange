@@ -14,14 +14,15 @@ pnpm check              # svelte-check / tsc
 pnpm build:all
 
 # Test database on the TrueNAS server (same approach as jollarian-federation; never Docker on the laptop)
-pnpm nas:start          # copy supabase/ to the server, start the stack (ports 563xx), write apps/exchange/.env.localdb.local
+pnpm nas:up             # apply new JEX migrations to the shared test database (see below)
 pnpm dev:exchange:nas   # site on :5180 against the test DB (--strictPort: fails instead of silently moving ports)
-pnpm nas:up | nas:reset | nas:stop | nas:status
+pnpm nas:logins         # sample logins with roles and balances
+pnpm nas:reset | nas:start | nas:stop | nas:status   # the whole shared database, federation and Jemporium included
 ```
 
-**Test login switcher:** under `pnpm dev:exchange:nas` a 🧪 pill sits bottom-right on every page: click it (or Alt+Shift+L) and pick a test login, or press Alt+Shift+1…5 (0 = sign out). It signs in at wherever you are (the JEX site or that bank, each has its own login) and reloads the page. Logins are listed in `$lib/devLogins.ts`. It only exists under `vite dev` against a non-hosted database (`devLoginsEnabled()` in `$lib/server/devLogin.ts`); the endpoints (`/dev-login`, `/bank/<code>/dev-login`) return 404 otherwise, and the root layout imports the panel dynamically, so production bundles contain none of it.
+**Test login switcher:** under `pnpm dev:exchange:nas` a 🧪 pill sits bottom-right on every page: click it (or Alt+Shift+L) and pick a test login, or press Alt+Shift+1…9 (1 = the ESP, 0 = sign out). It signs in at wherever you are (the JEX site or that bank, each has its own login) and reloads the page. Logins are listed in `$lib/devLogins.ts`. It only exists under `vite dev` against a non-hosted database (`devLoginsEnabled()` in `$lib/server/devLogin.ts`); the endpoints (`/dev-login`, `/bank/<code>/dev-login`) return 404 otherwise, and the root layout imports the panel dynamically, so production bundles contain none of it.
 
-Test DB: Studio http://100.115.213.114:56323, Mailpit http://100.115.213.114:56324 (signup emails). `supabase/seed.sql` creates the sandbox nations XA Aurelia and XB Borealis plus test logins (password `sandbox-pass-1`): admin@jex.test (JEX admin), governor@aurelia.test, alice@aurelia.test, bob@aurelia.test (XB governor), rep@nordmark.test (has an application). **Test data lives only there, never in production.** `supabase/config.toml` is only for this local stack.
+Test DB: since 2026-12-26 JEX shares **one test database** with the federation and Jemporium (Studio http://100.115.213.114:55323, Mailpit :55324; installer `../jollarian-federation/scripts/one-db.mjs`). JEX sits in schema `jex` there (`SUPABASE_DB_SCHEMA=jex`, read by `$lib/server/dbSchema.ts`; unset = `public`, as in production), so **always write `public.` in migrations** and the installer renames it. Call the REST API by hand only with a `Content-Profile: dbSchema()` header. `supabase/seed.sql` plus the federation's `supabase/devdb/seed.sql` create the countries (XA Aurelia, XB Borealis, XC Caledon, XN Nordmark, and JF linked to the local JCB) and the sample logins (password `sandbox-pass-1`; `pnpm nas:logins`). `esp@jcb.test` is a director and governor everywhere and has a JCB account. Sign-up confirmation emails are off there. **Test data lives only there, never in production**, and production stays separate from the federation's database. `supabase/config.toml` and `scripts/nas-db.mjs` belong to the old JEX-only stack.
 
 ## Hosting
 
