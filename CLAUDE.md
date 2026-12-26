@@ -28,7 +28,7 @@ Test DB: since 2026-12-26 JEX shares **one test database** with the federation a
 
 - **Vercel** (team Jollarian Federation, project `jollex-commonwealth-exchange`, `prj_LkepwfHCQKxHNEpecWOrge5nEqrX`), kept off the self-hosted TrueNAS/Coolify on purpose. Root directory `apps/exchange`, Node 22, framework SvelteKit.
 - Deploy from the repo root: `vercel deploy --prod --scope jollaria` (no Git integration yet).
-- **Private:** Vercel Authentication covers every deployment (`ssoProtection: all`). Visitors must be logged into Vercel with access to the team. Turn it off only when JEX goes public.
+- **Public since 2026-12-26:** `jex.jollaria.org` is open to everyone; Vercel Authentication still covers all other deployment URLs (`ssoProtection: all_except_custom_domains`).
 - `svelte.config.js` uses `adapter-vercel` when `VERCEL=1`, otherwise `adapter-node` (the Dockerfile still works as a fallback). Stay on `@sveltejs/adapter-vercel@6`: v7 needs SvelteKit 3.
 - Local `VERCEL=1` builds fail on Windows (symlink EPERM). Let Vercel build.
 
@@ -108,7 +108,7 @@ Docs: public page `/developers` (tab "API") and `docs/api.md`; keep both in step
 - `GET /nation`, `POST /statements` need `Authorization: Bearer jex_<64 hex>`. Keys: table `api_keys` (SHA-256 hash + 12-char prefix only; shown once; max 5 active per nation), issued by admins on Exchange admin. The server calls `jex_api_*` with the publishable key; those functions check the key themselves (`_jex_api_nation`).
 - Statements (`bank_statements`, append-only, max 60/hour) compare what the central bank says JEX's account holds with `-member_bank` balance.
 - Amounts are strings in whole units in requests/top-level responses; inside `jar`/`jex_account` they are minor units. v2 (not built): swaps, transfers, deals, webhooks.
-- Vercel Authentication still covers the whole site, so outside servers can't reach the API until that's turned off.
+- Outside servers can reach the API at `https://jex.jollaria.org/api/v1` (the site is public since 2026-12-26).
 - Countries apply at `/apply` (table `membership_applications`, migration `20261212000000`). One open application per login. Only `jex_admins` can list and review them (`jex_admin_*` RPCs); declining needs a reason. Approving does not create the nation yet: onboarding is manual.
 - New nations start at tier `member` (DB default). Personal pages send `cache-control: private, no-store`; there is no edge caching of public pages because the header shows who is signed in.
 
@@ -154,7 +154,7 @@ Phase 2 (not built): business banking, notifications, custom domains per nation.
 
 - **Flow:** `/swap` → form action `start` → `jex_swap_create` (secret + session; ref `JEX-XXXX-XXXX`, 30 min, slippage allowance 0.5/1/2%, max 3 open and 30/day per person; sandbox currencies admin-only) → `/swap/[ref]` shows "pay exactly N to JEX's account with the reference in the note". The deposit is booked `transfer_in` member_bank → escrow, `_jex_process_deposit` swaps escrow → jar → CWU → jar → escrow and makes a payout; sending it books `transfer_out`. Wrong amount, late, unknown reference, price moved or jar paused → `_jex_refund` (no sender account → held for an admin).
 - **Hosted banks:** trigger on `bank.transfers` (payment to the `jex` account with a JEX reference) and payouts inside the DB at once.
-- **Connected banks:** JEX polls `GET {bank}/deposits?since=` (`$lib/server/swaps.ts`) while a swap page is open (≤ every 10 s per bank), from Admin → Swaps, and by the daily Vercel cron `/api/cron/sweep` (needs env `CRON_SECRET`; Hobby = daily only). The cursor starts when the jar opened, never earlier. Payouts are `POST {bank}/transfers` with `dry_run:false` and `idempotency_key` = payout id (400/422 = final failure, else retried). `POST /api/v1/deposits` lets banks push, but Vercel Authentication blocks outside servers for now.
+- **Connected banks:** JEX polls `GET {bank}/deposits?since=` (`$lib/server/swaps.ts`) while a swap page is open (≤ every 10 s per bank), from Admin → Swaps, and by the daily Vercel cron `/api/cron/sweep` (needs env `CRON_SECRET`; Hobby = daily only). The cursor starts when the jar opened, never earlier. Payouts are `POST {bank}/transfers` with `dry_run:false` and `idempotency_key` = payout id (400/422 = final failure, else retried). `POST /api/v1/deposits` lets banks push.
 - **Exact match:** a statement or connection test showing LESS than the books pauses the jar (`_jex_balance_reported`); more is only flagged. Shrinking a jar moves money to the `fees` account ("set aside for JEX"), not back to the bank.
 - **Admin → Swaps:** unsent payouts (retry, optionally to a new account), held deposits (return), latest swaps, "Check banks and send payouts now". Portfolio shows "Your swaps".
 - **The JCB moves only whole Jollars** (DB check `transactions_amount_whole_number`), so its protocol has 0 decimals and JFJ must be added to JEX with **0 decimals**.
