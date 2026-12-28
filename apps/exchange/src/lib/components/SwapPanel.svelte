@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Swap ticket. Quotes are worked out here with the same maths and rules as GET /api/v1/quote and
-	// the database (@jex/core quoteCrossSwap, safety rule 1, trading limits). "Start swap" posts to
+	// the database (@jex/core quoteLeastInput, safety rule 1, trading limits). "Start swap" posts to
 	// /swap?/start, which checks the account with the receiving bank and makes the swap.
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { TIER_RULES, quoteCrossSwap, type Pool } from '@jex/core';
-	import { crossRate, fmtRate } from '$lib/rates';
+	import { TIER_RULES, quoteLeastInput } from '@jex/core';
+	import { crossRate, fmtRate, poolOf } from '$lib/rates';
 	import type { Market } from '$lib/types';
 
 	let { markets, from = $bindable(''), to = $bindable('') }: { markets: (Market & { is_sandbox?: boolean })[]; from?: string; to?: string } = $props();
@@ -18,12 +18,6 @@
 	const a = $derived(markets.find((m) => m.code === from));
 	const b = $derived(markets.find((m) => m.code === to));
 
-	const pool = (m: Market): Pool => ({
-		currencyReserve: BigInt(m.currency_reserve),
-		cwuReserve: BigInt(m.cwu_reserve),
-		startingCwu: BigInt(m.starting_cwu),
-		feeBps: m.fee_bps
-	});
 	function units(s: string, d: number): bigint | null {
 		const m = /^(\d{1,15})(?:\.(\d+))?$/.exec(s.replace(/[,\s]/g, ''));
 		if (!m || (m[2] ?? '').length > d) return null;
@@ -35,7 +29,7 @@
 		return (v / s).toLocaleString('en-GB') + (frac ? '.' + frac : '');
 	}
 
-	type Q = { error: string } | { out: string; rate: number; mid: number; impact: number; capped: boolean; withinLimit: boolean };
+	type Q = { error: string } | { out: string; pays: string | null; rate: number; mid: number; impact: number; capped: boolean; withinLimit: boolean };
 	const q = $derived.by((): Q | null => {
 		if (!a || !b) return null;
 		if (a.code === b.code) return { error: 'Choose two different currencies.' };
@@ -46,13 +40,14 @@
 		const amt = units(amount, a.decimals);
 		if (!amt || amt <= 0n) return { error: `Enter an amount with at most ${a.decimals} decimal places.` };
 		try {
-			const r = quoteCrossSwap(pool(a), pool(b), amt);
+			const r = quoteLeastInput(poolOf(a), poolOf(b), amt);
 			if (r.amountOut <= 0n) return { error: `No CWU can leave the ${a.code} jar yet: sellers can only take CWU that buyers paid in.` };
 			const got = Number(r.amountOut) / 10 ** b.decimals;
 			const paid = Number(r.from.amountIn) / 10 ** a.decimals;
 			const mid = crossRate(a, b);
 			return {
 				out: show(r.amountOut, b.decimals),
+				pays: !r.capped && r.from.amountIn < amt ? show(r.from.amountIn, a.decimals) : null,
 				rate: got / paid,
 				mid,
 				impact: mid ? 1 - got / paid / mid : 0,
@@ -132,6 +127,7 @@
 			<dt>Price impact</dt><dd class:bad={q.impact > 0.05}>{(q.impact * 100).toFixed(2)}%</dd>
 			<dt>Fees</dt><dd>{((a?.fee_bps ?? 0) / 100).toFixed(2)}% + {((b?.fee_bps ?? 0) / 100).toFixed(2)}%</dd>
 		</dl>
+		{#if q.pays}<p class="msg">You'll pay <b>{q.pays} {a?.code}</b>, not {amount}. That's all {q.out} {b?.code} costs, and {b?.code} {b?.decimals ? `has ${b.decimals} decimal places` : 'only comes in whole numbers'}.</p>{/if}
 		{#if q.capped}<p class="msg">The {a?.code} jar can't take that much right now. Try a smaller amount: a jar only pays out CWU buyers paid in, plus a quarter of its starting CWU.</p>{/if}
 		{#if !q.withinLimit}<p class="msg">This would take {b?.code} past its trading limit, so buying it pauses.</p>{/if}
 	{/if}

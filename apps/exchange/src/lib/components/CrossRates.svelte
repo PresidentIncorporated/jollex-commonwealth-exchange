@@ -25,7 +25,7 @@
 		</tbody>
 	</table>
 </div>
-<p class="note foot">Mid prices through CWU, before the 0.3% fee at each jar. A big swap gets a worse rate than this because it moves the price.</p>
+<p class="note foot">Mid prices through CWU, before each jar's fee. A big swap gets a worse rate than this because it moves the price.</p>
 
 <style>
 	.cross th,

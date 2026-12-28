@@ -37,6 +37,8 @@ export interface Pool {
 	startingCwu: bigint;
 	/** Swap fee in basis points (30 = 0.3%). The fee stays in the pool. */
 	feeBps: number;
+	/** Currency the pool was set up with, in minor units. Needed only for exact round trips at 0% fee. */
+	setCurrency?: bigint;
 }
 
 export interface SwapResult {
@@ -137,8 +139,54 @@ export interface RouteQuote {
 export function quoteCrossSwap(fromPool: Pool, toPool: Pool, amountIn: bigint): RouteQuote {
 	const from = sellCurrency(fromPool, amountIn);
 	if (from.amountOut === 0n) return { from, to: { amountIn: 0n, amountOut: 0n, capped: false, pool: toPool }, amountOut: 0n, capped: true };
+	const flat = restoreFlat(fromPool, toPool, amountIn, from);
+	if (flat) return flat;
 	const to = buyCurrency(toPool, from.amountOut);
 	return { from, to, amountOut: to.amountOut, capped: from.capped };
+}
+
+/**
+ * With no fee in either pool, a swap that puts both pools back at their set sizes restores them exactly, instead of
+ * keeping the last unit or two through rounding. Both pools end holding what they opened with, so nothing can leak.
+ */
+function restoreFlat(a: Pool, b: Pool, amountIn: bigint, from: SwapResult): RouteQuote | null {
+	if (from.capped || a.feeBps || b.feeBps || a.setCurrency === undefined || b.setCurrency === undefined) return null;
+	const cwu = a.cwuReserve - a.startingCwu;
+	const out = b.currencyReserve - b.setCurrency;
+	if (a.currencyReserve + amountIn !== a.setCurrency || cwu <= 0n || b.cwuReserve + cwu !== b.startingCwu) return null;
+	const formula = (b.currencyReserve * from.amountOut) / (b.cwuReserve + from.amountOut);
+	if (out <= 0n || out < formula || out > formula + 2n) return null;
+	return {
+		from: { ...from, amountOut: cwu, pool: { ...a, currencyReserve: a.setCurrency, cwuReserve: a.startingCwu } },
+		to: { amountIn: cwu, amountOut: out, capped: false, pool: { ...b, currencyReserve: b.setCurrency, cwuReserve: b.startingCwu } },
+		amountOut: out,
+		capped: false
+	};
+}
+
+/**
+ * The quote for the least money that buys the same payout as `amountIn`. Payouts are whole smallest units, so the
+ * rest of `amountIn` would buy nothing and stay in the pool. Starting a swap asks for this amount.
+ */
+export function quoteLeastInput(fromPool: Pool, toPool: Pool, amountIn: bigint): RouteQuote {
+	const full = quoteCrossSwap(fromPool, toPool, amountIn);
+	if (full.capped || full.amountOut <= 0n) return full;
+	const outFor = (v: bigint) => {
+		const sold = sellCurrency(fromPool, v);
+		if (sold.amountOut <= 0n) return 0n;
+		if (restoreFlat(fromPool, toPool, v, sold)) return quoteCrossSwap(fromPool, toPool, v).amountOut;
+		const eff = afterFee(sold.amountOut, toPool.feeBps);
+		if ((toPool.currencyReserve * eff) / (toPool.cwuReserve + eff) <= 0n) return 0n;
+		return quoteCrossSwap(fromPool, toPool, v).amountOut;
+	};
+	let lo = 1n;
+	let hi = amountIn;
+	while (lo < hi) {
+		const mid = lo + (hi - lo) / 2n;
+		if (outFor(mid) >= full.amountOut) hi = mid;
+		else lo = mid + 1n;
+	}
+	return quoteCrossSwap(fromPool, toPool, hi);
 }
 
 function ceilDiv(a: bigint, b: bigint): bigint {

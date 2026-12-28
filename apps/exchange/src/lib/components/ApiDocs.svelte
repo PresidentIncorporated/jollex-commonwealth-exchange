@@ -69,6 +69,7 @@
   "note": "A quote, not a promise: prices move with every trade."
 }`}</pre>
 		<ul>
+			<li><code>amount_in</code> can be a little less than you asked: it is the least that buys the same whole-unit payout, so nothing is left behind in the jar.</li>
 			<li><code>capped</code>: a jar only pays out CWU that buyers paid in plus a quarter of its starting CWU, so a big sale may be cut down. <code>amount_in</code> then shows what would really be sold. A swap is only made when the whole amount fits.</li>
 			<li><code>within_trading_limit</code>: false if the swap would push the <code>to</code> country past its trading limit. Such a swap would be refused.</li>
 		</ul>

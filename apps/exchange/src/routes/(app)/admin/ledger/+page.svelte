@@ -24,6 +24,7 @@
 		marked_test: 'Marked as test',
 		jar_opened: 'Opened jar',
 		jar_resized: 'Changed jar size',
+		jar_fee_changed: 'Changed jar fee',
 		jar_restored: 'Restored jar',
 		jar_paused: 'Paused jar',
 		jar_reopened: 'Reopened jar',

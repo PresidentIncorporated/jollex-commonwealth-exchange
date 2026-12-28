@@ -6,6 +6,7 @@ import {
 	sellCurrency,
 	buyCurrency,
 	quoteCrossSwap,
+	quoteLeastInput,
 	withdrawableCwu,
 	cwuFloor,
 	paidInCwu,
@@ -77,6 +78,50 @@ test('cross swap A -> CWU -> B', () => {
 	assert.equal(q.capped, false);
 	assert.ok(q.amountOut > 0n);
 	assert.equal(q.to.amountIn, q.from.amountOut);
+});
+
+test('at 0% fee from set size, swapping there and back restores both jars exactly', () => {
+	const jar = (whole: bigint, decimals: bigint): Pool => ({ currencyReserve: whole * 10n ** decimals, setCurrency: whole * 10n ** decimals, cwuReserve: cwu(Number(whole)), startingCwu: cwu(Number(whole)), feeBps: 0 });
+	let tested = 0;
+	for (const [sa, da, sb, db] of [[20_000n, 2n, 500_000n, 0n], [500_000n, 0n, 20_000n, 2n], [1_000_000n, 0n, 1_000_000n, 0n], [3_000n, 6n, 777_777n, 2n]] as const) {
+		const a = jar(sa, da), b = jar(sb, db);
+		for (const whole of [1n, 2n, 5n, 37n, 99n, 100n, 101n, 499n]) {
+			let go;
+			try { go = quoteLeastInput(a, b, whole * 10n ** da); } catch { continue; } // too small to pay anything
+			tested++;
+			if (go.amountOut === 0n) continue;
+			assert.ok(go.from.amountIn <= whole * 10n ** da);
+			assert.equal(quoteCrossSwap(a, b, go.from.amountIn).amountOut, go.amountOut);
+			const back = quoteLeastInput(go.to.pool, go.from.pool, go.amountOut);
+			assert.equal(back.from.amountIn, go.amountOut);
+			assert.equal(back.amountOut, go.from.amountIn, `${whole} of ${sa}/${sb}`);
+			assert.deepEqual([back.from.pool, back.to.pool], [b, a]);
+		}
+	}
+	assert.ok(tested > 20);
+});
+
+test('no run of swaps takes value out of the jars', () => {
+	let seed = 7;
+	const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+	for (let run = 0; run < 150; run++) {
+		const fee = run % 3 ? 0 : 30;
+		const mk = (whole: number, d: number): Pool => ({ currencyReserve: BigInt(whole * 10 ** d), setCurrency: BigInt(whole * 10 ** d), cwuReserve: cwu(whole), startingCwu: cwu(whole), feeBps: fee });
+		const jars = [mk(1000 + rnd(50_000), rnd(3)), mk(1000 + rnd(50_000), rnd(3)), mk(1000 + rnd(50_000), rnd(3))];
+		const total = jars.reduce((t, j) => t + j.cwuReserve, 0n);
+		for (let i = 0; i < 60; i++) {
+			const f = rnd(3), t = (f + 1 + rnd(2)) % 3;
+			// Often try to bring a jar back to its set size, where the exact restore applies.
+			const gap = jars[f].setCurrency! - jars[f].currencyReserve;
+			const amt = gap > 0n && rnd(2) ? gap : BigInt(1 + rnd(30_000));
+			let q;
+			try { q = quoteLeastInput(jars[f], jars[t], amt); } catch { continue; }
+			if (q.amountOut <= 0n) continue;
+			jars[f] = q.from.pool; jars[t] = q.to.pool;
+			for (const j of jars) assert.ok(j.currencyReserve * j.cwuReserve >= j.setCurrency! * j.startingCwu, 'k never falls below the start');
+			assert.equal(jars.reduce((s, j) => s + j.cwuReserve, 0n), total, 'CWU only moves between jars');
+		}
+	}
 });
 
 test('rejects bad pools and amounts', () => {

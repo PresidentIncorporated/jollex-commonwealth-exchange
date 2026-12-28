@@ -77,6 +77,7 @@ What swapping `amount` of `from` into `to` would pay right now. The swap goes th
 }
 ```
 
+- `amount_in` can be a little less than you asked: it is the least that buys the same whole-unit payout, so nothing is left behind in the jar.
 - `capped`: a jar only pays out CWU that buyers paid in plus a quarter of its starting CWU, so a large sale may be cut down. `amount_in` then shows what would actually be sold. Swaps are only made when the whole amount fits.
 - `within_trading_limit`: false if the swap would push the `to` country past its trading limit. Such a swap would be refused.
 

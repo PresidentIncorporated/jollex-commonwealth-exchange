@@ -1,16 +1,8 @@
-import { CWU_DECIMALS, TIER_RULES, quoteCrossSwap, type Pool } from '@jex/core';
+import { CWU_DECIMALS, TIER_RULES, quoteLeastInput } from '@jex/core';
 import { ok, parseUnits, problem, unitsToString } from '$lib/server/api';
 import { loadSnapshot } from '$lib/server/snapshot';
-import { crossRate } from '$lib/rates';
-import type { Market } from '$lib/types';
+import { crossRate, poolOf } from '$lib/rates';
 import type { RequestHandler } from './$types';
-
-const pool = (m: Market): Pool => ({
-	currencyReserve: BigInt(m.currency_reserve),
-	cwuReserve: BigInt(m.cwu_reserve),
-	startingCwu: BigInt(m.starting_cwu),
-	feeBps: m.fee_bps
-});
 
 export const GET: RequestHandler = async ({ url, fetch }) => {
 	const from = (url.searchParams.get('from') ?? '').toUpperCase();
@@ -33,7 +25,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 
 	let q;
 	try {
-		q = quoteCrossSwap(pool(a), pool(b), amount);
+		q = quoteLeastInput(poolOf(a), poolOf(b), amount);
 	} catch (e) {
 		return problem(400, 'bad_request', e instanceof Error ? e.message : 'That amount cannot be quoted.');
 	}

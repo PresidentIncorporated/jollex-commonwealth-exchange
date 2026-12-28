@@ -1,4 +1,17 @@
+import type { Pool } from '@jex/core';
 import type { Market } from './types';
+
+/** A market's jar for the swap maths. Jars always open 1:1, so the starting CWU also gives the set currency. */
+export function poolOf(m: Market): Pool {
+	const startingCwu = BigInt(m.starting_cwu);
+	return {
+		currencyReserve: BigInt(m.currency_reserve),
+		cwuReserve: BigInt(m.cwu_reserve),
+		startingCwu,
+		setCurrency: (startingCwu * 10n ** BigInt(m.decimals)) / 1_000_000n,
+		feeBps: m.fee_bps
+	};
+}
 
 /** Mid price of one unit of the market's currency, in CWU (fees ignored). */
 export function priceInCwuNumber(m: Pick<Market, 'cwu_reserve' | 'currency_reserve' | 'decimals'>): number {
