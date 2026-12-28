@@ -96,6 +96,7 @@
 		margin: 0;
 	}
 	.body {
+		display: grid;
 		padding: 16px 20px 20px;
 		overflow-y: auto;
 		align-content: start;
@@ -121,7 +122,7 @@
 	}
 	.body :global(.two) {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
 		gap: 14px;
 	}
 	.body :global(label.check) {
@@ -137,6 +138,7 @@
 	}
 	.err {
 		flex: none;
+		max-width: none !important;
 		margin: 0 20px 14px !important;
 		padding: 10px 14px;
 		border: 1px solid #b42318;

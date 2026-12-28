@@ -24,7 +24,7 @@
 
 <div class="scroll" style="margin-top:12px">
 	<table>
-		<thead><tr><th>Date</th><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Note</th><th class="n">Amount</th></tr></thead>
+		<thead><tr><th>Date</th><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Note</th><th class="n">Amount</th>{#if can}<th></th>{/if}</tr></thead>
 		<tbody>
 			{#each data.transfers as x}
 				<tr>
@@ -36,12 +36,14 @@
 					<td>{#if x.kind === 'burn'}Removed from circulation{:else}{x.to_name}<br /><span class="mono muted">{x.to_number}</span>{/if}</td>
 					<td>
 						{x.note ?? ''}
-						{#if x.reversed}<span class="chip warn">reversed</span>
-						{:else if can && (x.kind === 'payment' || x.kind === 'staff_transfer')}
-							<button type="button" class="btn small ghost" onclick={() => (reverse = x)}>Reverse</button>
-						{/if}
+						{#if x.reversed}<span class="chip warn">reversed</span>{/if}
 					</td>
 					<td class="n">{money(t.theme, x.amount, dec)}</td>
+					{#if can}
+						<td class="n">
+							{#if !x.reversed && (x.kind === 'payment' || x.kind === 'staff_transfer')}<button type="button" class="btn small ghost" onclick={() => (reverse = x)}>Reverse</button>{/if}
+						</td>
+					{/if}
 				</tr>
 			{/each}
 		</tbody>
