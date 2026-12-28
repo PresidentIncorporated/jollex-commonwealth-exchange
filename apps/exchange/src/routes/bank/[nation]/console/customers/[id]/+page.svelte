@@ -1,12 +1,20 @@
 <script lang="ts">
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when, day, ACCOUNT_KIND, requestLabel } from '$lib/bank/money';
-	import Flash from '$lib/bank/Flash.svelte';
-	let { data, form } = $props();
+	import FormModal from '$lib/components/FormModal.svelte';
+	let { data } = $props();
 	const t = $derived(bankTheme(data.site));
 	const dec = $derived(data.site.currency!.decimals);
 	const c = $derived(data.customer);
 	const can = $derived(data.overview.role !== 'viewer');
+	let decide = $state<'' | 'yes' | 'no'>('');
+	let opening = $state(false);
+	let issuing = $state(false);
+	const openAccounts = $derived(data.accounts.filter((a) => a.status === 'open'));
+	type To = 'frozen' | 'active' | 'cancelled';
+	let card = $state<{ k: (typeof data.services.cards)[number]; to: To } | null>(null);
+	let account = $state<{ a: (typeof data.accounts)[number]; to: 'open' | 'frozen' | 'closed' } | null>(null);
+	let status = $state<'' | 'active' | 'frozen' | 'closed'>('');
 </script>
 
 <svelte:head><title>{c.full_name} · Console</title></svelte:head>
@@ -15,8 +23,14 @@
 <div class="spread">
 	<h1>{c.full_name}</h1>
 	<span class="chip" class:warn={c.status !== 'active'}>{c.status}</span>
+	{#if can && c.status !== 'pending' && c.status !== 'rejected'}
+		<div class="row acts">
+			{#if c.status !== 'active'}<button type="button" class="btn small ghost" onclick={() => (status = 'active')}>Make active</button>{/if}
+			{#if c.status === 'active'}<button type="button" class="btn small ghost" onclick={() => (status = 'frozen')}>Freeze customer</button>{/if}
+			{#if c.status !== 'closed'}<button type="button" class="btn small ghost" onclick={() => (status = 'closed')}>Close customer</button>{/if}
+		</div>
+	{/if}
 </div>
-<Flash {form} />
 <div class="panel">
 	<p><b>Email:</b> {c.email ?? '–'} · <b>ID:</b> {c.national_id ?? '–'} · <b>Applied:</b> {when(c.created_at, t.theme.locale)}</p>
 	{#if c.status_note}<p class="muted">Note: {c.status_note}</p>{/if}
@@ -26,20 +40,18 @@
 	<div class="panel plain">
 		<h2>Decide application</h2>
 		<p class="muted">Check the name and ID against your country's records. Approving opens a checking account.</p>
-		<form method="POST" action="?/decide">
-			<input type="hidden" name="id" value={c.id} />
-			<label for="note">Note (required to decline; the applicant sees it)</label>
-			<input id="note" name="note" maxlength="500" />
-			<p class="row" style="margin-top:12px">
-				<button class="btn" name="approve" value="yes">Approve</button>
-				<button class="btn danger" name="approve" value="no">Decline</button>
-			</p>
-		</form>
+		<p class="row">
+			<button type="button" class="btn" onclick={() => (decide = 'yes')}>Approve</button>
+			<button type="button" class="btn danger" onclick={() => (decide = 'no')}>Decline</button>
+		</p>
 	</div>
 {/if}
 
 {#if c.status !== 'pending' && c.status !== 'rejected'}
-	<h2>Accounts</h2>
+	<div class="spread top">
+		<h2>Accounts</h2>
+		{#if can && c.status === 'active'}<button type="button" class="btn small" onclick={() => (opening = true)}>Open an account</button>{/if}
+	</div>
 	<div class="scroll">
 		<table>
 			<thead><tr><th>Number</th><th>Type</th><th>Status</th><th class="n">Balance</th>{#if can}<th>Change</th>{/if}</tr></thead>
@@ -52,16 +64,11 @@
 						<td class="n">{money(t.theme, a.balance, dec)}</td>
 						{#if can}
 							<td>
-								<form method="POST" action="?/accountStatus" class="row">
-									<input type="hidden" name="account" value={a.id} />
-									<select name="status" aria-label="New status" style="width:auto">
-										{#if a.status !== 'open'}<option value="open">{a.status === 'closed' ? 'Restore' : 'Unfreeze'}</option>{/if}
-										{#if a.status === 'open'}<option value="frozen">Freeze</option>{/if}
-										{#if a.status !== 'closed'}<option value="closed">Close (balance must be 0)</option>{/if}
-									</select>
-									<input name="reason" placeholder="Reason" required minlength="5" style="width:auto;flex:1" />
-									<button class="btn small">Apply</button>
-								</form>
+								<div class="row">
+									{#if a.status !== 'open'}<button type="button" class="btn small ghost" onclick={() => (account = { a, to: 'open' })}>{a.status === 'closed' ? 'Restore' : 'Unfreeze'}</button>{/if}
+									{#if a.status === 'open'}<button type="button" class="btn small ghost" onclick={() => (account = { a, to: 'frozen' })}>Freeze</button>{/if}
+									{#if a.status !== 'closed'}<button type="button" class="btn small ghost" onclick={() => (account = { a, to: 'closed' })}>Close</button>{/if}
+								</div>
 							</td>
 						{/if}
 					</tr>
@@ -70,31 +77,10 @@
 		</table>
 	</div>
 
-	{#if can}
-		<div class="grid forms">
-			{#if c.status === 'active'}
-				<form method="POST" action="?/openAccount" class="panel plain">
-					<h3>Open another account</h3>
-					<input type="hidden" name="id" value={c.id} />
-					<select name="kind" aria-label="Account type"><option value="savings">Savings</option><option value="checking">Checking</option></select>
-					<p style="margin-top:10px"><button class="btn">Open account</button></p>
-				</form>
-			{/if}
-			<form method="POST" action="?/customerStatus" class="panel plain">
-				<h3>Customer status</h3>
-				<input type="hidden" name="id" value={c.id} />
-				<select name="status" aria-label="New customer status">
-					{#if c.status !== 'active'}<option value="active">Make active</option>{/if}
-					{#if c.status === 'active'}<option value="frozen">Freeze (can't send money)</option>{/if}
-					{#if c.status !== 'closed'}<option value="closed">Close (all accounts closed first)</option>{/if}
-				</select>
-				<input name="reason" placeholder="Reason" required minlength="5" style="margin-top:8px" />
-				<p style="margin-top:10px"><button class="btn ghost">Save status</button></p>
-			</form>
-		</div>
-	{/if}
-
-	<h2>Cards</h2>
+	<div class="spread top">
+		<h2>Cards</h2>
+		{#if can && c.status === 'active' && openAccounts.length}<button type="button" class="btn small" onclick={() => (issuing = true)}>Issue a card</button>{/if}
+	</div>
 	{#if data.services.cards.length === 0}
 		<p class="muted">No cards.</p>
 	{:else}
@@ -110,15 +96,10 @@
 							{#if can}
 								<td>
 									{#if k.status !== 'cancelled'}
-										<form method="POST" action="?/cardStatus" class="row">
-											<input type="hidden" name="id" value={k.id} />
-											<select name="status" aria-label="New card status" style="width:auto">
-												{#if k.status === 'active'}<option value="frozen">Freeze</option>{:else}<option value="active">Unfreeze</option>{/if}
-												<option value="cancelled">Cancel for good</option>
-											</select>
-											<input name="reason" required minlength="5" placeholder="Reason" style="flex:1;min-width:120px" aria-label="Reason" />
-											<button class="btn small">Apply</button>
-										</form>
+										<div class="row">
+									<button type="button" class="btn small ghost" onclick={() => (card = { k, to: k.status === 'active' ? 'frozen' : 'active' })}>{k.status === 'active' ? 'Freeze' : 'Unfreeze'}</button>
+									<button type="button" class="btn small ghost" onclick={() => (card = { k, to: 'cancelled' })}>Cancel</button>
+								</div>
 									{/if}
 								</td>
 							{/if}
@@ -128,15 +109,6 @@
 			</table>
 		</div>
 	{/if}
-	{#if can && c.status === 'active'}
-		<form method="POST" action="?/cardIssue" class="row" style="margin-top:12px">
-			<select name="account" aria-label="Account for the new card" style="width:auto">
-				{#each data.accounts.filter((a) => a.status === 'open') as a}<option value={a.number}>{ACCOUNT_KIND[a.kind]} {a.number}</option>{/each}
-			</select>
-			<button class="btn ghost">Issue a card</button>
-		</form>
-	{/if}
-
 	{#if data.services.requests.length || data.services.flags.length}
 		<h2>Requests and reports</h2>
 		<ul class="history">
@@ -183,13 +155,65 @@
 	</ul>
 {/if}
 
+{#if decide}
+	<FormModal open onclose={() => (decide = '')} title={decide === 'yes' ? `Approve ${c.full_name}?` : `Decline ${c.full_name}?`} action="?/decide" submit={decide === 'yes' ? 'Approve' : 'Decline'} danger={decide === 'no'}>
+		{#if decide === 'yes'}<p>This opens a checking account for them.</p>{/if}
+		<input type="hidden" name="id" value={c.id} />
+		<input type="hidden" name="approve" value={decide} />
+		<label>Note <input name="note" maxlength="500" required={decide === 'no'} /><span class="hint">The applicant sees it.{decide === 'yes' ? ' Optional.' : ''}</span></label>
+	</FormModal>
+{/if}
+
+<FormModal bind:open={opening} title="Open an account" action="?/openAccount" submit="Open account" busyLabel="Opening…">
+	<input type="hidden" name="id" value={c.id} />
+	<label>Type of account <select name="kind"><option value="savings">Savings</option><option value="checking">Checking</option></select></label>
+</FormModal>
+
+<FormModal bind:open={issuing} title="Issue a card" action="?/cardIssue" submit="Issue card" busyLabel="Issuing…">
+	<label>
+		Paid from
+		<select name="account">
+			{#each openAccounts as a}<option value={a.number}>{ACCOUNT_KIND[a.kind]} {a.number}</option>{/each}
+		</select>
+	</label>
+</FormModal>
+
+{#if status}
+	{@const what = { active: ['Make this customer active?', 'Make active', 'They can send money again.'], frozen: ['Freeze this customer?', 'Freeze customer', "They can sign in but can't send money."], closed: ['Close this customer?', 'Close customer', 'All their accounts must be closed first.'] }[status]}
+	<FormModal open onclose={() => (status = '')} title={what[0]} action="?/customerStatus" submit={what[1]} danger={status !== 'active'}>
+		<p>{what[2]}</p>
+		<input type="hidden" name="id" value={c.id} />
+		<input type="hidden" name="status" value={status} />
+		<label>Reason <input name="reason" required minlength="5" /></label>
+	</FormModal>
+{/if}
+
+{#if account}
+	{@const what = { open: ['Reopen this account?', account.a.status === 'closed' ? 'Restore account' : 'Unfreeze account', 'It works again right away.'], frozen: ['Freeze this account?', 'Freeze account', 'No money can leave it until it is unfrozen.'], closed: ['Close this account?', 'Close account', 'Its balance must be 0.'] }[account.to]}
+	<FormModal open onclose={() => (account = null)} title={what[0]} action="?/accountStatus" submit={what[1]} danger={account.to !== 'open'}>
+		<p><span class="mono">{account.a.number}</span>. {what[2]}</p>
+		<input type="hidden" name="account" value={account.a.id} />
+		<input type="hidden" name="status" value={account.to} />
+		<label>Reason <input name="reason" required minlength="5" /></label>
+	</FormModal>
+{/if}
+
+{#if card}
+	{@const what = { frozen: ['Freeze this card?', 'Freeze card', 'Nobody can use it until it is unfrozen.'], active: ['Unfreeze this card?', 'Unfreeze card', 'It works again right away.'], cancelled: ['Cancel this card for good?', 'Cancel card', "This can't be undone."] }[card.to]}
+	<FormModal open onclose={() => (card = null)} title={what[0]} action="?/cardStatus" submit={what[1]} danger={card.to !== 'active'}>
+		<p>Card ending <b>{card.k.last4}</b>. {what[2]}</p>
+		<input type="hidden" name="id" value={card.k.id} />
+		<input type="hidden" name="status" value={card.to} />
+		<label>Reason <input name="reason" required minlength="5" /></label>
+	</FormModal>
+{/if}
+
 <style>
-	.forms {
-		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-		margin-top: var(--gap);
+	.acts {
+		margin-left: auto;
 	}
-	.forms .panel {
-		margin: 0;
+	.top {
+		margin-top: 1.6em;
 	}
 	.nowrap {
 		white-space: nowrap;

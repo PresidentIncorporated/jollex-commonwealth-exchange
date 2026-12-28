@@ -1,38 +1,26 @@
 <script lang="ts">
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when } from '$lib/bank/money';
-	import Flash from '$lib/bank/Flash.svelte';
-	let { data, form } = $props();
+	import FormModal from '$lib/components/FormModal.svelte';
+	let { data } = $props();
 	const t = $derived(bankTheme(data.site));
 	const dec = $derived(data.site.currency!.decimals);
 	const can = $derived(data.overview.role !== 'viewer');
+	let moving = $state(false);
+	let reverse = $state<(typeof data.transfers)[number] | null>(null);
 	const KIND: Record<string, string> = { payment: 'Payment', staff_transfer: 'Central bank transfer', mint: 'Money created', burn: 'Money removed', reversal: 'Reversal' };
 </script>
 
 <svelte:head><title>Transactions · Console</title></svelte:head>
 
-<h1>Transactions</h1>
-<Flash {form} />
+<div class="spread">
+	<h1>Transactions</h1>
+	{#if can}<button type="button" class="btn" onclick={() => (moving = true)}>Move money</button>{/if}
+</div>
 <form class="inline" method="GET">
 	<div><label for="q">Search reference, account number or name</label><input id="q" name="q" value={data.q ?? ''} /></div>
 	<button class="btn">Search</button>
 </form>
-
-{#if can}
-	<details class="panel plain" style="margin-top:var(--gap)">
-		<summary>Move money between accounts</summary>
-		<form method="POST" action="?/transfer">
-			<div class="grid" style="margin:0">
-				<div><label for="from">From account</label><input id="from" name="from" required class="mono" value={data.overview.treasury?.number ?? ''} /></div>
-				<div><label for="to">To account</label><input id="to" name="to" required class="mono" /></div>
-				<div><label for="amount">Amount</label><input id="amount" name="amount" required inputmode="decimal" /></div>
-			</div>
-			<label for="reason">Reason (kept in the audit log)</label>
-			<input id="reason" name="reason" required minlength="5" maxlength="500" />
-			<p style="margin-top:10px"><button class="btn">Transfer</button></p>
-		</form>
-	</details>
-{/if}
 
 <div class="scroll" style="margin-top:12px">
 	<table>
@@ -50,14 +38,7 @@
 						{x.note ?? ''}
 						{#if x.reversed}<span class="chip warn">reversed</span>
 						{:else if can && (x.kind === 'payment' || x.kind === 'staff_transfer')}
-							<details>
-								<summary class="muted">Reverse…</summary>
-								<form method="POST" action="?/reverse" class="row" style="margin-top:6px">
-									<input type="hidden" name="ref" value={x.ref} />
-									<input name="reason" placeholder="Reason" required minlength="5" style="flex:1" />
-									<button class="btn small danger">Reverse</button>
-								</form>
-							</details>
+							<button type="button" class="btn small ghost" onclick={() => (reverse = x)}>Reverse</button>
 						{/if}
 					</td>
 					<td class="n">{money(t.theme, x.amount, dec)}</td>
@@ -69,3 +50,18 @@
 {#if data.transfers.length === 100}
 	<p><a href="?{data.q ? 'q=' + encodeURIComponent(data.q) + '&' : ''}before={data.transfers[99].id}">Older →</a></p>
 {/if}
+
+<FormModal bind:open={moving} title="Move money between accounts" action="?/transfer" submit="Transfer" busyLabel="Sending…">
+	<label>From account <input name="from" required class="mono" value={data.overview.treasury?.number ?? ''} autocomplete="off" /></label>
+	<label>To account <input name="to" required class="mono" autocomplete="off" /></label>
+	<label>Amount ({data.site.currency!.code}) <input name="amount" required inputmode="decimal" autocomplete="off" /></label>
+	<label>Reason <input name="reason" required minlength="5" maxlength="500" /><span class="hint">Kept in the audit log.</span></label>
+</FormModal>
+
+<FormModal open={!!reverse} onclose={() => (reverse = null)} title="Reverse this payment?" action="?/reverse" submit="Reverse" busyLabel="Reversing…" danger>
+	{#if reverse}
+		<p><b>{money(t.theme, reverse.amount, dec)}</b> goes back from {reverse.to_name} to {reverse.from_name} (<span class="mono">{reverse.ref}</span>).</p>
+		<input type="hidden" name="ref" value={reverse.ref} />
+	{/if}
+	<label>Reason <input name="reason" required minlength="5" /></label>
+</FormModal>

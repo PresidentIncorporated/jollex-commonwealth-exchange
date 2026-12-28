@@ -1,42 +1,36 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
-	import { enhance } from '$app/forms';
+	import FormModal from '$lib/components/FormModal.svelte';
 	import { cwu, formatUnits } from '$lib/format';
 	import { fmtRate, priceInCwuNumber } from '$lib/rates';
 
-	let { data, form } = $props();
+	let { data } = $props();
 	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const ex = $derived(data.exchange);
 	const unlisted = $derived(data.links.filter((l) => l.currency && !l.listed));
-	const ready = $derived(unlisted.filter((l) => !l.blocker));
 
-	let jarCur = $state('');
-	let jarAmount = $state('');
-	const sel = $derived(unlisted.find((l) => l.currency === jarCur));
-	const dec = $derived(sel?.decimals ?? 2);
-	// What JEX's account at the bank holds, in whole units, to suggest the most the jar can take.
-	const held = $derived(sel?.balance ? formatUnits(sel.balance, dec, dec) : null);
-
-	let busy = $state('');
-	const submit = (name: string) => () => {
-		busy = name;
-		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
-			await update({ reset: false });
-			busy = '';
-		};
-	};
-	const atSize = $derived(ex.markets.filter((m) => m.at_set_size));
-	const traded = $derived(ex.markets.filter((m) => !m.at_set_size));
-	// Change-size form: prefill with the chosen jar's current set size.
-	let rsCur = $state('');
-	let rsAmount = $state('');
-	const rsJar = $derived(ex.markets.find((m) => m.code === rsCur));
-	function pickResize() {
-		if (!rsJar) return;
-		rsAmount = formatUnits(rsJar.set_currency, rsJar.decimals, 0).replace(/,/g, '');
+	type Market = (typeof ex.markets)[number];
+	let modal = $state<'' | 'open' | 'resize' | 'restore' | 'status'>('');
+	const close = () => (modal = '');
+	// The jar a pop-up is about.
+	let m = $state<Market | null>(null);
+	let amount = $state('');
+	function show(what: typeof modal, x: Market) {
+		m = x;
+		amount = what === 'resize' ? formatUnits(x.set_currency, x.decimals, 0).replace(/,/g, '') : '';
+		modal = what;
 	}
-	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
+	// The currency whose jar is being opened.
+	let cur = $state<(typeof unlisted)[number] | null>(null);
+	const dec = $derived(cur?.decimals ?? 2);
+	// What JEX's account at the bank holds, in whole units, to suggest the most the jar can take.
+	const held = $derived(cur?.balance ? formatUnits(cur.balance, dec, dec) : null);
+	function startOpen(l: (typeof unlisted)[number]) {
+		cur = l;
+		amount = '';
+		modal = 'open';
+	}
 </script>
 
 <svelte:head><title>Jars · Exchange admin · JEX</title></svelte:head>
@@ -48,160 +42,94 @@
 
 		<div class="scroll tbl">
 			<table>
-				<thead><tr><th>Jar</th><th class="n">Price (CWU)</th><th class="n">Currency</th><th class="n">CWU</th><th class="n">Set size</th><th>Trades</th><th>Status</th></tr></thead>
+				<thead><tr><th>Jar</th><th class="n">Price (CWU)</th><th class="n">Currency</th><th class="n">CWU</th><th class="n">Set size</th><th>Trades</th><th>Status</th><th></th></tr></thead>
 				<tbody>
-					{#each ex.markets as m}
+					{#each ex.markets as x}
 						<tr>
-							<td><a href="/exchange/{m.code}"><b>{m.code}</b></a> <span class="note">{m.nation_name}</span>{#if m.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
-							<td class="n num">{fmtRate(priceInCwuNumber(m))}</td>
-							<td class="n num">{formatUnits(m.currency_reserve, m.decimals, 0)}</td>
-							<td class="n num">{cwu(m.cwu_reserve, 0)}</td>
-							<td class="n num">{formatUnits(m.set_currency, m.decimals, 0)} {m.code}<br /><span class="note">{cwu(m.starting_cwu, 0)} CWU</span></td>
-							<td>{#if m.at_set_size}<span class="pill plain">At set size</span>{:else}<span class="pill warn">Traded</span>{/if}</td>
-							<td>{#if m.status === 'active'}<span class="pill good">Open</span>{:else}<span class="pill warn">Paused</span>{#if m.paused_reason}<br /><span class="note">{m.paused_reason}</span>{/if}{/if}</td>
+							<td><a href="/exchange/{x.code}"><b>{x.code}</b></a> <span class="note">{x.nation_name}</span>{#if x.is_sandbox}{' '}<span class="pill warn">Test</span>{/if}</td>
+							<td class="n num">{fmtRate(priceInCwuNumber(x))}</td>
+							<td class="n num">{formatUnits(x.currency_reserve, x.decimals, 0)}</td>
+							<td class="n num">{cwu(x.cwu_reserve, 0)}</td>
+							<td class="n num">{formatUnits(x.set_currency, x.decimals, 0)} {x.code}<br /><span class="note">{cwu(x.starting_cwu, 0)} CWU</span></td>
+							<td>{#if x.at_set_size}<span class="pill plain">At set size</span>{:else}<span class="pill warn">Traded</span>{/if}</td>
+							<td>{#if x.status === 'active'}<span class="pill good">Open</span>{:else}<span class="pill warn">Paused</span>{#if x.paused_reason}<br /><span class="note">{x.paused_reason}</span>{/if}{/if}</td>
+							<td>
+								<div class="acts end">
+									{#if x.at_set_size}
+										<button type="button" class="btn ghost sm" disabled={!can('director')} onclick={() => show('resize', x)}>Change size</button>
+									{:else}
+										<button type="button" class="btn ghost sm" disabled={!can('director')} onclick={() => show('restore', x)}>Restore size</button>
+									{/if}
+									<button type="button" class="btn ghost sm" disabled={!can(x.status === 'active' ? 'reviewer' : 'manager')} onclick={() => show('status', x)}>{x.status === 'active' ? 'Pause' : 'Reopen'}</button>
+								</div>
+							</td>
 						</tr>
 					{:else}
-						<tr><td colspan="7" class="note">No jars yet.</td></tr>
+						<tr><td colspan="8" class="note">No jars yet.</td></tr>
 					{/each}
 				</tbody>
 			</table>
 		</div>
 
-		<h2 class="sec">Tools</h2>
-		<div class="tools cols">
-			<div class="card">
-				<h2>Open a jar</h2>
-				<p class="note">Every jar opens 1:1: N of the currency from JEX's account at the country's bank, and N CWU from the Reserve. At most a quarter of that CWU can ever be paid out. JEX's account must hold exactly the jar's amount.</p>
-				{#if msg('pool')?.ok}<p class="ok">{msg('pool')?.ok}</p>{/if}
-				{#if unlisted.length === 0}
-					<p class="note"><b>Every country with a currency already has a jar.</b></p>
-				{:else}
-					<ul class="queue">
+		<h2 class="sec">Not listed yet</h2>
+		{#if unlisted.length === 0}
+			<p class="note">Every country with a currency already has a jar.</p>
+		{:else}
+			<div class="scroll tbl">
+				<table>
+					<thead><tr><th>Currency</th><th>What's missing</th><th class="n">JEX holds</th><th></th></tr></thead>
+					<tbody>
 						{#each unlisted as l}
-							<li>
-								<b>{l.currency}</b> <span class="note">{l.name}</span>
-								{#if l.blocker}<span class="why">{l.blocker}</span>{:else}<span class="pill good">Ready</span>{#if l.balance}<span class="note"> · JEX holds {formatUnits(l.balance, l.decimals ?? 2, l.decimals ?? 2)} {l.currency}</span>{/if}{/if}
-							</li>
+							<tr>
+								<td><b>{l.currency}</b> <span class="note">{l.name}</span></td>
+								<td>{#if l.blocker}<span class="note why">{l.blocker}</span>{:else}<span class="pill good">Ready</span>{/if}</td>
+								<td class="n num">{l.balance ? `${formatUnits(l.balance, l.decimals ?? 2, l.decimals ?? 2)} ${l.currency}` : '–'}</td>
+								<td><div class="acts end"><button type="button" class="btn sm" disabled={!!l.blocker || !can('director')} onclick={() => startOpen(l)}>Open jar</button></div></td>
+							</tr>
 						{/each}
-					</ul>
-					{#if ready.length}
-						<form class="form" method="POST" action="?/openPool" use:enhance={submit('pool')}>
-							<label>
-								Currency
-								<select name="currency" bind:value={jarCur} required>
-									<option value="">Choose…</option>
-									{#each ready as l}<option value={l.currency}>{l.currency} · {l.name}</option>{/each}
-								</select>
-							</label>
-							<div class="row">
-								<label>Amount of {jarCur || 'currency'} <input name="amount" inputmode="decimal" bind:value={jarAmount} required /><span class="hint">{dec} decimal places · at most 1,000,000{held ? ` · JEX holds ${held}` : ''}</span></label>
-							</div>
-							<label>Fee (basis points) <input name="fee_bps" type="number" min="0" max="1000" value="30" /><span class="hint">30 = 0.3%</span></label>
-							{#if Number(jarAmount.replace(/,/g, '')) > 0}<p class="note">The jar gets {jarAmount} {jarCur || 'units'} and {jarAmount} CWU. Opening price: 1 {jarCur || 'unit'} = 1 CWU.</p>{/if}
-							{#if msg('pool')?.error}<p class="error">{msg('pool')?.error}</p>{/if}
-							<div class="row"><button class="btn" disabled={!can('director') || busy === 'pool'}>Open jar</button></div>
-						</form>
-					{:else}
-						<p class="note">None is ready yet. Each country's representative connects its bank and funds JEX's account first.</p>
-					{/if}
-				{/if}
+					</tbody>
+				</table>
 			</div>
-
-			<div class="card">
-				<h2>Change a jar's size</h2>
-				<p class="note">Only while the jar is at its set size (no trades outstanding). Jars stay 1:1. More currency must already be in JEX's account at the bank and more CWU comes from the Reserve. Currency taken out stays in JEX's account, set aside for JEX; CWU taken out goes back to the Reserve.</p>
-				{#if atSize.length === 0}
-					<p class="note">No jar is at its set size.</p>
-				{:else}
-					<form class="form" method="POST" action="?/resize" use:enhance={submit('resize')}>
-						<label>
-							Jar
-							<select name="currency" bind:value={rsCur} onchange={pickResize} required>
-								<option value="">Choose…</option>
-								{#each atSize as m}<option value={m.code}>{m.code} · {m.nation_name}</option>{/each}
-							</select>
-						</label>
-						<div class="row">
-							<label>{rsCur || 'Currency'} in the jar <input name="amount" inputmode="decimal" bind:value={rsAmount} required /><span class="hint">At most 1,000,000 · the same number of CWU goes in</span></label>
-						</div>
-						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
-						{#if msg('resize')?.error}<p class="error">{msg('resize')?.error}</p>{/if}
-						{#if msg('resize')?.ok}<p class="ok">{msg('resize')?.ok}</p>{/if}
-						<div class="row"><button class="btn" disabled={!can('director') || busy === 'resize'}>Change size</button></div>
-					</form>
-				{/if}
-
-				<h2 style="margin-top:28px">Restore to set size</h2>
-				<p class="note">Puts a traded jar back to exactly its set size with one adjustment entry: currency to or from JEX's account at the bank, CWU to or from the Reserve.</p>
-				{#if msg('restore')?.ok}<p class="ok">{msg('restore')?.ok}</p>{/if}
-				{#if traded.length === 0}
-					<p class="note">Every jar is at its set size.</p>
-				{:else}
-					<form class="form" method="POST" action="?/restore" use:enhance={submit('restore')}>
-						<label>
-							Jar
-							<select name="currency" required>
-								{#each traded as m}<option value={m.code}>{m.code}: now {formatUnits(m.currency_reserve, m.decimals, 0)} / {cwu(m.cwu_reserve, 0)} CWU, set {formatUnits(m.set_currency, m.decimals, 0)} / {cwu(m.starting_cwu, 0)} CWU</option>{/each}
-							</select>
-						</label>
-						<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
-						{#if msg('restore')?.error}<p class="error">{msg('restore')?.error}</p>{/if}
-						<div class="row"><button class="btn" disabled={!can('director') || busy === 'restore'}>Restore</button></div>
-					</form>
-				{/if}
-			</div>
-
-			<div class="card">
-				<h2>Pause or reopen</h2>
-				{#if ex.markets.length === 0}
-					<p class="note">No jars yet.</p>
-				{:else}
-					<form class="form" method="POST" action="?/poolStatus" use:enhance={submit('status')}>
-						<div class="row">
-							<label>
-								Jar
-								<select name="currency" required>
-									{#each ex.markets as m}<option value={m.code}>{m.code} ({m.status === 'active' ? 'open' : 'paused'})</option>{/each}
-								</select>
-							</label>
-							<label>
-								Set to
-								<select name="status">
-									<option value="paused">Paused</option>
-									<option value="active">Open</option>
-								</select>
-							</label>
-						</div>
-						<label>Reason <input name="reason" maxlength="500" /><span class="hint">Needed when pausing</span></label>
-						{#if msg('status')?.error}<p class="error">{msg('status')?.error}</p>{/if}
-						{#if msg('status')?.ok}<p class="ok">{msg('status')?.ok}</p>{/if}
-						<div class="row"><button class="btn ghost" disabled={!can('reviewer') || busy === 'status'}>Save</button></div>
-					</form>
-				{/if}
-			</div>
-		</div>
+		{/if}
 	</div>
 </section>
 
+{#if cur}
+	<FormModal open={modal === 'open'} onclose={close} title="Open the {cur.currency} jar" action="?/openPool" submit="Open jar" busyLabel="Opening…" disabled={!can('director')}>
+		<p class="note">Every jar opens 1:1: the currency comes from JEX's account at the country's bank and the same number of CWU from the Reserve. At most a quarter of that CWU can ever be paid out. JEX's account must hold exactly the jar's amount.</p>
+		<input type="hidden" name="currency" value={cur.currency} />
+		<label>Amount of {cur.currency} <input name="amount" inputmode="decimal" bind:value={amount} required /><span class="hint">{dec} decimal places · at most 1,000,000{held ? ` · JEX holds ${held}` : ''}</span></label>
+		<label>Fee (basis points) <input name="fee_bps" type="number" min="0" max="1000" value="30" /><span class="hint">30 = 0.3%</span></label>
+		{#if Number(amount.replace(/,/g, '')) > 0}<p class="note">The jar gets {amount} {cur.currency} and {amount} CWU. Opening price: 1 {cur.currency} = 1 CWU.</p>{/if}
+	</FormModal>
+{/if}
+
+{#if m}
+	<FormModal open={modal === 'resize'} onclose={close} title="Change the {m.code} jar's size" action="?/resize" submit="Change size" disabled={!can('director')}>
+		<p class="note">Jars stay 1:1. To add, the currency must already be in JEX's account at the bank; the CWU comes from the Reserve. Currency taken out stays in JEX's account, set aside for JEX, and the CWU goes back to the Reserve.</p>
+		<input type="hidden" name="currency" value={m.code} />
+		<label>{m.code} in the jar <input name="amount" inputmode="decimal" bind:value={amount} required /><span class="hint">At most 1,000,000 · the same number of CWU goes in</span></label>
+		<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
+	</FormModal>
+
+	<FormModal open={modal === 'restore'} onclose={close} title="Restore the {m.code} jar" action="?/restore" submit="Restore" busyLabel="Restoring…" disabled={!can('director')}>
+		<p class="note">Puts the jar back to exactly its set size with one adjustment entry: currency to or from JEX's account at the bank, CWU to or from the Reserve.</p>
+		<p>Now: <b>{formatUnits(m.currency_reserve, m.decimals, 0)} {m.code} / {cwu(m.cwu_reserve, 0)} CWU</b><br />Set size: <b>{formatUnits(m.set_currency, m.decimals, 0)} {m.code} / {cwu(m.starting_cwu, 0)} CWU</b></p>
+		<input type="hidden" name="currency" value={m.code} />
+		<label>Reason <input name="reason" required minlength="5" maxlength="500" /></label>
+	</FormModal>
+
+	<FormModal open={modal === 'status'} onclose={close} title={m.status === 'active' ? `Pause the ${m.code} jar?` : `Reopen the ${m.code} jar?`} action="?/poolStatus" submit={m.status === 'active' ? 'Pause jar' : 'Reopen jar'} danger={m.status === 'active'} disabled={!can(m.status === 'active' ? 'reviewer' : 'manager')}>
+		<p class="note">{m.status === 'active' ? `Nobody can swap ${m.code} until the jar is reopened.` : `People can swap ${m.code} again.`}</p>
+		<input type="hidden" name="currency" value={m.code} />
+		<input type="hidden" name="status" value={m.status === 'active' ? 'paused' : 'active'} />
+		<label>Reason <input name="reason" maxlength="500" required={m.status === 'active'} />{#if m.status !== 'active'}<span class="hint">Optional</span>{/if}</label>
+	</FormModal>
+{/if}
+
 <style>
-	.queue {
-		list-style: none;
-		padding: 0;
-		margin: 12px 0;
-		display: grid;
-		gap: 6px;
-	}
-	.queue li {
-		margin: 0;
-		padding: 8px 10px;
-		background: var(--panel2);
-		border-radius: 8px;
-		font-size: 14px;
-	}
 	.why {
 		display: block;
-		color: var(--ink2);
-		font-size: 13px;
 	}
 	.why::first-letter {
 		text-transform: uppercase;

@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { enhance } from '$app/forms';
+	import FormModal from '$lib/components/FormModal.svelte';
 	import { formatUnits, dateTime } from '$lib/format';
 
 	let { data, form } = $props();
@@ -17,6 +18,8 @@
 		expired: ['Ran out', 'plain'],
 		failed: ['Needs attention', 'bad']
 	};
+	let retry = $state<(typeof data.payouts)[number] | null>(null);
+	let giveBack = $state<(typeof data.held)[number] | null>(null);
 	let busy = $state('');
 	const go = (name: string) => () => {
 		busy = name;
@@ -45,8 +48,6 @@
 
 		{#if data.payouts.length}
 			<h2>Payouts not sent yet</h2>
-			{#if f?.form === 'retry' && f.ok}<p class="ok">{f.ok}</p>{/if}
-			{#if f?.form === 'retry' && f.error}<p class="error">{f.error}</p>{/if}
 			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Swap</th><th>What</th><th class="r">Amount</th><th>To account</th><th>State</th><th></th></tr></thead>
@@ -63,11 +64,7 @@
 								</td>
 								<td>
 									{#if p.status === 'failed'}
-										<form method="POST" action="?/retry" class="row" use:enhance={go('retry' + p.id)}>
-											<input type="hidden" name="id" value={p.id} />
-											<input name="to_account" placeholder="Same account" aria-label="Pay into a different account (optional)" />
-											<button class="btn ghost" disabled={!can('manager') || busy === 'retry' + p.id}>Try again</button>
-										</form>
+										<button type="button" class="btn ghost sm" disabled={!can('manager')} onclick={() => (retry = p)}>Try again</button>
 									{/if}
 								</td>
 							</tr>
@@ -80,11 +77,9 @@
 		{#if data.held.length}
 			<h2>Money held for the team</h2>
 			<p class="note">JEX couldn't tell which account these came from, so it can't send them back by itself. Find the sender and return the money.</p>
-			{#if f?.form === 'return' && f.ok}<p class="ok">{f.ok}</p>{/if}
-			{#if f?.form === 'return' && f.error}<p class="error">{f.error}</p>{/if}
 			<div class="scroll tbl">
 				<table>
-					<thead><tr><th>Received</th><th class="r">Amount</th><th>Payment note</th><th>Return it</th></tr></thead>
+					<thead><tr><th>Received</th><th class="r">Amount</th><th>Payment note</th><th></th></tr></thead>
 					<tbody>
 						{#each data.held as d}
 							<tr>
@@ -92,12 +87,7 @@
 								<td class="r num">{amt(d.amount, d.decimals, d.currency)}</td>
 								<td>{d.reference ?? '–'}{#if d.note}<br /><span class="note">{d.note}</span>{/if}</td>
 								<td>
-									<form method="POST" action="?/returnDeposit" class="row" use:enhance={go('ret' + d.id)}>
-										<input type="hidden" name="id" value={d.id} />
-										<input name="to_account" placeholder="Account number" required aria-label="Account to return it to" />
-										<input name="reason" placeholder="Why" required minlength="5" aria-label="Reason" />
-										<button class="btn ghost" disabled={!can('director') || busy === 'ret' + d.id}>Return</button>
-									</form>
+									<button type="button" class="btn ghost sm" disabled={!can('director')} onclick={() => (giveBack = d)}>Return</button>
 								</td>
 							</tr>
 						{/each}
@@ -131,6 +121,24 @@
 	</div>
 </section>
 
+<FormModal open={!!retry} onclose={() => (retry = null)} title="Try this payout again" action="?/retry" submit="Try again" busyLabel="Sending…" disabled={!can('manager')}>
+	{#if retry}
+		<p>{amt(retry.amount, retry.decimals, retry.currency)} to <code>{retry.to_account}</code></p>
+		{#if retry.last_error}<p class="note">The bank refused it: {retry.last_error}</p>{/if}
+		<input type="hidden" name="id" value={retry.id} />
+		{#if can('director')}<label>Pay into a different account <input name="to_account" autocomplete="off" /><span class="hint">Leave empty to use the same account.</span></label>{/if}
+	{/if}
+</FormModal>
+
+<FormModal open={!!giveBack} onclose={() => (giveBack = null)} title="Return this money" action="?/returnDeposit" submit="Return money" busyLabel="Sending…" disabled={!can('director')}>
+	{#if giveBack}
+		<p>{amt(giveBack.amount, giveBack.decimals, giveBack.currency)}, received {dateTime(giveBack.received_at)}{giveBack.reference ? ` (${giveBack.reference})` : ''}</p>
+		<input type="hidden" name="id" value={giveBack.id} />
+		<label>Account to return it to <input name="to_account" required autocomplete="off" /></label>
+		<label>Reason <input name="reason" required minlength="5" /></label>
+	{/if}
+</FormModal>
+
 <style>
 	.head {
 		display: flex;
@@ -144,20 +152,6 @@
 	}
 	.r {
 		text-align: right;
-	}
-	.row {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-	}
-	.row input {
-		min-width: 0;
-		width: 150px;
-		padding: 6px 8px;
-		border: 1px solid var(--line);
-		border-radius: 6px;
-		background: var(--bg);
-		color: var(--ink);
 	}
 	code {
 		font-size: 13px;

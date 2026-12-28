@@ -39,39 +39,40 @@
 
 <style>
 	/* Shared by every admin sub-tab. */
-	:global(.adm .tools) {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-		gap: 16px;
-		align-items: start;
+	:global(.adm .top) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
 	}
-	/* Cards of different heights: fill two columns top to bottom instead of leaving holes. */
-	:global(.adm .tools.cols) {
-		display: block;
-		columns: 2 420px;
-		column-gap: 16px;
+	:global(.adm .top :is(h1, h2)) {
+		margin: 0;
 	}
-	:global(.adm .tools.cols > *) {
-		break-inside: avoid;
-		margin: 0 0 16px;
+	:global(.adm .top + .lede) {
+		margin-top: 10px;
+	}
+	:global(.adm .top.sec) {
+		margin-top: 32px;
+	}
+	:global(.adm .acts) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 6px;
+	}
+	:global(.adm .acts.end) {
+		justify-content: flex-end;
+		margin-top: 0;
+	}
+	:global(.adm .btn.sm) {
+		min-height: 28px !important;
+		padding: 3px 10px !important;
+		font-size: 12px !important;
+		white-space: nowrap;
 	}
 	:global(.adm .card h2) {
 		margin-top: 0;
-	}
-	:global(.adm .form .row > label) {
-		flex: 1 1 180px;
-		display: grid;
-		align-content: start;
-		gap: 4px;
-		margin-top: 0;
-	}
-	:global(.adm .form > label) {
-		display: grid;
-		align-content: start;
-		gap: 4px;
-	}
-	:global(.adm .form .hint) {
-		font-weight: 400;
 	}
 	:global(.adm select) {
 		width: 100%;
@@ -94,20 +95,6 @@
 	}
 	:global(.adm .revoked) {
 		opacity: 0.55;
-	}
-	:global(.adm .newkey) {
-		margin-top: 14px;
-		display: grid;
-		gap: 8px;
-		justify-items: start;
-	}
-	:global(.adm .newkey code) {
-		word-break: break-all;
-		background: var(--bg);
-		border: 1px solid var(--line);
-		border-radius: 8px;
-		padding: 8px 10px;
-		font-size: 13px;
 	}
 	:global(.adm h2.sec) {
 		margin-top: 32px;

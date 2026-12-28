@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import FormModal from '$lib/components/FormModal.svelte';
 	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import { STATUS_LABEL, BANK_MODE_LABEL, day } from '$lib/site/applications';
-	let { data, form } = $props();
+	let { data } = $props();
+	let decide = $state<'' | 'reviewing' | 'approved' | 'declined'>('');
+	const ASK = {
+		reviewing: { title: 'Mark as being reviewed', submit: 'Mark as being reviewed' },
+		approved: { title: 'Approve this application?', submit: 'Approve' },
+		declined: { title: 'Decline this application?', submit: 'Decline' }
+	};
 	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
 	const a = $derived(data.a);
 	const closed = $derived(['approved', 'declined', 'withdrawn'].includes(a.status));
@@ -34,25 +41,25 @@
 		<div>
 			<div class="card">
 				<h2>Review</h2>
-				{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
-				{#if form?.message}<p class="ok" role="status">{form.message}</p>{/if}
 				{#if closed}
 					<p>This application is closed{a.reviewed_at ? ` (${day(a.reviewed_at)}${a.reviewed_by_email ? `, by ${a.reviewed_by_email}` : ''})` : ''}.</p>
 					{#if a.review_note}<p><b>Note:</b> {a.review_note}</p>{/if}
 				{:else}
-					<form method="POST" class="form">
-						<label for="note">Note to the applicant</label>
-						<p class="hint">They see this on their account page. Required when declining.</p>
-						<textarea id="note" name="note" maxlength="2000">{a.review_note ?? ''}</textarea>
-						<div class="row">
-							{#if a.status === 'submitted'}<button class="btn ghost" disabled={!can('reviewer')} name="status" value="reviewing">Mark as being reviewed</button>{/if}
-							<button class="btn" disabled={!can('reviewer')} name="status" value="approved">Approve</button>
-							<button class="btn ghost" disabled={!can('reviewer')} name="status" value="declined">Decline</button>
-						</div>
-					</form>
-					<p class="note">After approving, add the country on <a href="/admin/countries">Countries</a>: the form can fill itself in from this application.</p>
+					<div class="acts">
+						<button type="button" class="btn" disabled={!can('reviewer')} onclick={() => (decide = 'approved')}>Approve</button>
+						<button type="button" class="btn ghost" disabled={!can('reviewer')} onclick={() => (decide = 'declined')}>Decline</button>
+						{#if a.status === 'submitted'}<button type="button" class="btn ghost" disabled={!can('reviewer')} onclick={() => (decide = 'reviewing')}>Mark as being reviewed</button>{/if}
+					</div>
+					<p class="note">After approving, add the country on <a href="/admin/countries">Countries</a>: <b>Add country</b> can fill itself in from this application.</p>
 				{/if}
 			</div>
 		</div>
 	</div>
 </section>
+
+{#if decide}
+	<FormModal open onclose={() => (decide = '')} title={ASK[decide].title} action="" submit={ASK[decide].submit} danger={decide === 'declined'} disabled={!can('reviewer')}>
+		<input type="hidden" name="status" value={decide} />
+		<label>Note to {a.contact_name}<textarea name="note" maxlength="2000" required={decide === 'declined'}>{a.review_note ?? ''}</textarea><span class="hint">They see this on their account page.{decide === 'declined' ? '' : ' Optional.'}</span></label>
+	</FormModal>
+{/if}

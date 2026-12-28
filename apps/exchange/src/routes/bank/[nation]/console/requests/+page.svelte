@@ -1,20 +1,21 @@
 <script lang="ts">
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when, requestLabel } from '$lib/bank/money';
-	import Flash from '$lib/bank/Flash.svelte';
-	let { data, form } = $props();
+	import FormModal from '$lib/components/FormModal.svelte';
+	let { data } = $props();
 	const t = $derived(bankTheme(data.site));
 	const dec = $derived(data.site.currency!.decimals);
 	const q = $derived(data.queues);
 	const can = $derived(data.overview.role !== 'viewer');
 	const c = $derived(`${data.base}/console`);
+	let decide = $state<{ r: (typeof q.requests)[number]; yes: boolean } | null>(null);
+	let answer = $state<(typeof q.flags)[number] | null>(null);
 	const KIND: Record<string, string> = { open_account: 'Another account', close_account: 'Close an account', card: 'Debit card' };
 </script>
 
 <svelte:head><title>Requests · Console</title></svelte:head>
 
 <h1>Requests and reports</h1>
-<Flash {form} />
 
 <h2>Customer requests <span class="chip">{q.requests.length}</span></h2>
 {#if q.requests.length === 0}
@@ -36,13 +37,10 @@
 						</td>
 						{#if can}
 							<td>
-								<form method="POST" action="?/requestDecide" class="row">
-									<input type="hidden" name="id" value={r.id} />
-									<input type="hidden" name="kind" value={r.kind} />
-									<input name="note" maxlength="500" placeholder="Note (needed to decline)" style="flex:1;min-width:160px" aria-label="Note for {r.customer}" />
-									<button class="btn small" name="approve" value="yes">Approve</button>
-									<button class="btn small danger" name="approve" value="no">Decline</button>
-								</form>
+								<div class="row">
+									<button type="button" class="btn small" onclick={() => (decide = { r, yes: true })}>Approve</button>
+									<button type="button" class="btn small ghost" onclick={() => (decide = { r, yes: false })}>Decline</button>
+								</div>
 							</td>
 						{/if}
 					</tr>
@@ -70,11 +68,7 @@
 				<dt>Paid</dt><dd>{when(f.paid_at, t.theme.locale)}{#if f.note}{' '}· “{f.note}”{/if}</dd>
 			</dl>
 			{#if can}
-				<form method="POST" action="?/flagResolve" class="row">
-					<input type="hidden" name="id" value={f.id} />
-					<input name="resolution" required minlength="5" maxlength="500" placeholder="Your answer to the customer (what you found, what you did)" style="flex:1;min-width:220px" aria-label="Answer to {f.customer}" />
-					<button class="btn small">Answer and close</button>
-				</form>
+				<button type="button" class="btn small" onclick={() => (answer = f)}>Answer and close</button>
 				<p class="muted hint">To undo the payment, reverse it on <a href="{c}/transactions?q={f.ref}">Transactions</a> first, then answer here.</p>
 			{/if}
 		</div>
@@ -99,6 +93,22 @@
 		</table>
 	</div>
 {/if}
+
+{#if decide}
+	<FormModal open onclose={() => (decide = null)} title={decide.yes ? 'Approve this request?' : 'Decline this request?'} action="?/requestDecide" submit={decide.yes ? 'Approve' : 'Decline'} danger={!decide.yes}>
+		<p><b>{decide.r.customer}</b>: {requestLabel(decide.r)}</p>
+		<input type="hidden" name="id" value={decide.r.id} />
+		<input type="hidden" name="kind" value={decide.r.kind} />
+		<input type="hidden" name="approve" value={decide.yes ? 'yes' : 'no'} />
+		<label>Note <input name="note" maxlength="500" required={!decide.yes} /><span class="hint">The customer sees it.{decide.yes ? ' Optional.' : ''}</span></label>
+	</FormModal>
+{/if}
+
+<FormModal open={!!answer} onclose={() => (answer = null)} title="Answer {answer?.customer ?? ''}" action="?/flagResolve" submit="Answer and close">
+	<p>“{answer?.reason}”</p>
+	<input type="hidden" name="id" value={answer?.id} />
+	<label>Your answer <textarea name="resolution" required minlength="5" maxlength="500"></textarea><span class="hint">What you found and what you did. The customer sees it.</span></label>
+</FormModal>
 
 <style>
 	.flag {

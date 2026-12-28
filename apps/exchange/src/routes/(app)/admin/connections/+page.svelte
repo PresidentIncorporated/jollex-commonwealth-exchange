@@ -1,20 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
-	import { enhance } from '$app/forms';
+	import FormModal from '$lib/components/FormModal.svelte';
+	import NewKeyModal from '$lib/components/NewKeyModal.svelte';
 	import { formatUnits } from '$lib/format';
 
-	let { data, form } = $props();
+	let { data } = $props();
 	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
-	let busy = $state('');
-	const submit = (name: string) => () => {
-		busy = name;
-		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
-			await update({ reset: false });
-			busy = '';
-		};
-	};
-	const msg = (name: string) => (form && 'form' in form && form.form === name ? form : null);
+	let adding = $state(false);
+	let newKey = $state('');
+	let revoke = $state<(typeof data.api.keys)[number] | null>(null);
 	const when = (iso: string) =>
 		new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 	const LINK = { none: 'Not connected', unverified: 'Not tested', verified: 'Connected', failed: 'Test failed', hosted: 'Hosted', not_set_up: 'Bank not set up' } as const;
@@ -47,58 +42,14 @@
 			</table>
 		</div>
 
-		<h2 class="sec">API keys</h2>
-		<p class="note">Banks use a key to call the <a href="/developers">JEX API</a>. Representatives can make their own under Your country; you can make one for any country here. Only a hash is stored.</p>
-		<div class="tools">
-			<div class="card">
-				<h3>New key</h3>
-				<form class="form" method="POST" action="?/issueKey" use:enhance={submit('key')}>
-					<div class="row">
-						<label>
-							Country
-							<select name="nation" required>
-								{#each data.links as l}<option value={l.code}>{l.name}</option>{/each}
-							</select>
-						</label>
-						<label>Name <input name="label" required minlength="2" maxlength="80" placeholder="Central bank server" /></label>
-					</div>
-					{#if msg('key')?.error}<p class="error">{msg('key')?.error}</p>{/if}
-					<div class="row"><button class="btn" disabled={!can('manager') || busy === 'key'}>Create key</button></div>
-				</form>
-				{#if form && 'key' in form && form.key}
-					<div class="newkey" role="status">
-						<p class="ok">{form.ok}</p>
-						<code>{form.key}</code>
-						<button class="btn ghost" type="button" onclick={() => navigator.clipboard.writeText(String(form.key))}>Copy</button>
-					</div>
-				{/if}
-			</div>
-			<div class="card">
-				<h3>Balance statements</h3>
-				<p class="note">The latest balance each bank reported for JEX's account (by API or a connection test), against JEX's ledger.</p>
-				{#if data.api.statements.length === 0}
-					<p class="note"><b>No statements yet.</b></p>
-				{:else}
-					<table>
-						<thead><tr><th>Country</th><th class="n">Reported</th><th class="n">Ledger</th><th>When</th></tr></thead>
-						<tbody>
-							{#each data.api.statements as st}
-								<tr>
-									<td>{st.nation_name} {#if st.matches}<span class="pill good">Matches</span>{:else}<span class="pill warn">Differs</span>{/if}</td>
-									<td class="n num">{formatUnits(st.reported_balance, st.decimals, st.decimals)} {st.currency}</td>
-									<td class="n num">{formatUnits(st.expected_balance, st.decimals, st.decimals)}</td>
-									<td class="note">{when(st.as_of)}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				{/if}
-			</div>
+		<div class="top sec">
+			<h2>API keys</h2>
+			<button class="btn" type="button" disabled={!can('manager') || !data.links.length} onclick={() => (adding = true)}>New key</button>
 		</div>
-
-		{#if data.api.keys.length}
-			{#if msg('keys')?.error}<p class="error">{msg('keys')?.error}</p>{/if}
-			{#if msg('keys')?.ok}<p class="ok">{msg('keys')?.ok}</p>{/if}
+		<p class="note">Banks use a key to call the <a href="/developers">JEX API</a>. Representatives can make their own under Your country; you can make one for any country here. Only a hash is stored.</p>
+		{#if data.api.keys.length === 0}
+			<p class="note"><b>No keys yet.</b></p>
+		{:else}
 			<div class="scroll tbl">
 				<table>
 					<thead><tr><th>Country</th><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead>
@@ -114,10 +65,7 @@
 									{#if k.revoked_at}
 										<span class="pill warn">Revoked</span>
 									{:else}
-										<form method="POST" action="?/revokeKey" use:enhance={submit('keys')} onsubmit={(e) => { if (!confirm(`Revoke ${k.label} for ${k.nation_name}? Their bank stops working with JEX until it gets a new key.`)) e.preventDefault(); }}>
-											<input type="hidden" name="id" value={k.id} />
-											<button class="btn ghost" disabled={!can('manager')}>Revoke</button>
-										</form>
+										<button type="button" class="btn ghost sm" disabled={!can('manager')} onclick={() => (revoke = k)}>Revoke</button>
 									{/if}
 								</td>
 							</tr>
@@ -126,5 +74,43 @@
 				</table>
 			</div>
 		{/if}
+
+		<h2 class="sec">Balance statements</h2>
+		<p class="note">The latest balance each bank reported for JEX's account (by API or a connection test), against JEX's ledger.</p>
+		{#if data.api.statements.length === 0}
+			<p class="note"><b>No statements yet.</b></p>
+		{:else}
+			<div class="scroll tbl">
+				<table>
+					<thead><tr><th>Country</th><th class="n">Reported</th><th class="n">Ledger</th><th>When</th></tr></thead>
+					<tbody>
+						{#each data.api.statements as st}
+							<tr>
+								<td>{st.nation_name} {#if st.matches}<span class="pill good">Matches</span>{:else}<span class="pill warn">Differs</span>{/if}</td>
+								<td class="n num">{formatUnits(st.reported_balance, st.decimals, st.decimals)} {st.currency}</td>
+								<td class="n num">{formatUnits(st.expected_balance, st.decimals, st.decimals)}</td>
+								<td class="note">{when(st.as_of)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
 	</div>
 </section>
+
+<FormModal bind:open={adding} title="New API key" action="?/issueKey" submit="Create key" busyLabel="Creating…" disabled={!can('manager')} onsuccess={(d) => { newKey = String(d.key ?? ''); return true; }}>
+	<label>
+		Country
+		<select name="nation" required>
+			{#each data.links as l}<option value={l.code}>{l.name}</option>{/each}
+		</select>
+	</label>
+	<label>Name <input name="label" required minlength="2" maxlength="80" placeholder="Central bank server" /></label>
+</FormModal>
+<NewKeyModal bind:key={newKey} />
+
+<FormModal open={!!revoke} onclose={() => (revoke = null)} title="Revoke this key?" action="?/revokeKey" submit="Revoke key" busyLabel="Revoking…" danger disabled={!can('manager')}>
+	<p><b>{revoke?.label}</b> for {revoke?.nation_name}. Their bank stops working with JEX until it gets a new key.</p>
+	<input type="hidden" name="id" value={revoke?.id} />
+</FormModal>

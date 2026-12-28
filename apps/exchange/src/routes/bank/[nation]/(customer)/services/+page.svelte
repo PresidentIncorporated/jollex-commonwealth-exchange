@@ -2,6 +2,7 @@
 	import { label } from '@jex/core';
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, day, requestLabel, cardNumber } from '$lib/bank/money';
+	import FormModal from '$lib/components/FormModal.svelte';
 	import Flash from '$lib/bank/Flash.svelte';
 	let { data, form } = $props();
 	const t = $derived(bankTheme(data.site));
@@ -13,7 +14,9 @@
 	const pending = $derived(data.requests.filter((r) => r.status === 'pending'));
 	const past = $derived(data.requests.filter((r) => r.status !== 'pending'));
 	const STATUS: Record<string, string> = { pending: 'Waiting', approved: 'Approved', declined: 'Declined', withdrawn: 'Withdrawn', open: 'Open', resolved: 'Answered' };
-	let ask = $state<'card' | 'open_account' | 'close_account'>('card');
+	let ask = $state<'' | 'card' | 'open_account' | 'close_account'>('');
+	const ASK = { card: 'Ask for a debit card', open_account: 'Ask for another account', close_account: 'Ask to close an account' };
+	let naming = $state(false);
 	const fullName = $derived(data.me!.customer!.full_name.trim());
 	const initialName = $derived(
 		fullName.includes(' ') ? `${fullName.split(/\s+/)[0]} ${fullName.split(/\s+/).at(-1)![0].toUpperCase()}.` : fullName
@@ -68,33 +71,10 @@
 {#if !active}
 	<p class="alert">Your customer record is frozen, so you can't make new requests. Contact the central bank.</p>
 {:else}
-	<div class="panel plain" style="max-width:560px">
-		<div class="tabs" role="radiogroup" aria-label="What do you need?">
-			<label><input type="radio" bind:group={ask} value="card" /> A debit card</label>
-			<label><input type="radio" bind:group={ask} value="open_account" /> Another account</label>
-			<label><input type="radio" bind:group={ask} value="close_account" /> Close an account</label>
-		</div>
-		<form method="POST" action="?/request">
-			<input type="hidden" name="kind" value={ask} />
-			{#if ask === 'open_account'}
-				<label for="account_kind">Type of account</label>
-				<select id="account_kind" name="account_kind">
-					<option value="savings">{kindLabel('savings')}</option>
-					<option value="checking">{kindLabel('checking')}</option>
-				</select>
-			{:else}
-				<label for="account">{ask === 'card' ? 'Card paid from' : 'Account to close'}</label>
-				<select id="account" name="account" required>
-					{#each ask === 'card' ? open : accounts as a}
-						<option value={a.id}>{kindLabel(a.kind)} {a.number} · {money(t.theme, a.balance, dec)}</option>
-					{/each}
-				</select>
-				{#if ask === 'close_account'}<p class="muted small">The account must be empty. Send the money to another account first.</p>{/if}
-			{/if}
-			<label for="note">Note for the central bank (optional)</label>
-			<input id="note" name="note" maxlength="300" />
-			<p style="margin-top:14px"><button class="btn">Send request</button></p>
-		</form>
+	<div class="row">
+		<button type="button" class="btn" disabled={!open.length} onclick={() => (ask = 'card')}>Get a debit card</button>
+		<button type="button" class="btn ghost" onclick={() => (ask = 'open_account')}>Open another account</button>
+		<button type="button" class="btn ghost" disabled={!accounts.length} onclick={() => (ask = 'close_account')}>Close an account</button>
 	</div>
 {/if}
 
@@ -127,14 +107,8 @@
 {/if}
 
 <h2>How others see your name</h2>
-<form method="POST" action="?/nameDisplay" class="panel plain" style="max-width:560px">
-	<p class="muted">Shown to people you pay or who pay you, and when someone looks up your account. The central bank always sees your full name.</p>
-	<div class="tabs" role="radiogroup" aria-label="How others see your name">
-		<label><input type="radio" name="name_display" value="initial" checked={nameDisplay === 'initial'} /> {initialName} (first name and last initial)</label>
-		<label><input type="radio" name="name_display" value="full" checked={nameDisplay === 'full'} /> {fullName} (full name)</label>
-	</div>
-	<button class="btn small">Save</button>
-</form>
+<p>People see <b>{nameDisplay === 'full' ? fullName : initialName}</b> when they pay you, get paid by you or look up your account. The central bank always sees your full name.</p>
+<button type="button" class="btn small ghost" onclick={() => (naming = true)}>Change</button>
 
 <h2>Payments you reported</h2>
 {#if data.flags.length === 0}
@@ -161,6 +135,37 @@
 		</table>
 	</div>
 {/if}
+
+{#if ask}
+	<FormModal open onclose={() => (ask = '')} title={ASK[ask]} action="?/request" submit="Send request" busyLabel="Sending…">
+		<input type="hidden" name="kind" value={ask} />
+		{#if ask === 'open_account'}
+			<label>
+				Type of account
+				<select name="account_kind">
+					<option value="savings">{kindLabel('savings')}</option>
+					<option value="checking">{kindLabel('checking')}</option>
+				</select>
+			</label>
+		{:else}
+			<label>
+				{ask === 'card' ? 'Card paid from' : 'Account to close'}
+				<select name="account" required>
+					{#each ask === 'card' ? open : accounts as a}
+						<option value={a.id}>{kindLabel(a.kind)} {a.number} · {money(t.theme, a.balance, dec)}</option>
+					{/each}
+				</select>
+				{#if ask === 'close_account'}<span class="hint">The account must be empty. Send the money to another account first.</span>{/if}
+			</label>
+		{/if}
+		<label>Note for the central bank <input name="note" maxlength="300" /><span class="hint">Optional</span></label>
+	</FormModal>
+{/if}
+
+<FormModal bind:open={naming} title="How others see your name" action="?/nameDisplay" submit="Save">
+	<label class="check"><input type="radio" name="name_display" value="initial" checked={nameDisplay === 'initial'} /> {initialName} (first name and last initial)</label>
+	<label class="check"><input type="radio" name="name_display" value="full" checked={nameDisplay === 'full'} /> {fullName} (full name)</label>
+</FormModal>
 
 <style>
 	.cards {
@@ -197,25 +202,6 @@
 	}
 	.card-info p {
 		margin: 0 0 8px;
-	}
-	.tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 16px;
-		margin-bottom: 8px;
-	}
-	.tabs label {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		margin: 0;
-		font-weight: 600;
-	}
-	.tabs input {
-		width: auto;
-	}
-	.small {
-		font-size: 13px;
 	}
 	@media (max-width: 620px) {
 		.cards {

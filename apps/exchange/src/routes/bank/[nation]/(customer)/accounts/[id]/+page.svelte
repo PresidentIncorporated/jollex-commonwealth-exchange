@@ -2,8 +2,9 @@
 	import { accountName } from '$lib/bank/accounts';
 	import { bankTheme } from '$lib/bank/theme';
 	import { money, when } from '$lib/bank/money';
-	import Flash from '$lib/bank/Flash.svelte';
-	let { data, form } = $props();
+	import FormModal from '$lib/components/FormModal.svelte';
+	import Modal from '$lib/components/Modal.svelte';
+	let { data } = $props();
 	const t = $derived(bankTheme(data.site));
 	const dec = $derived(data.site.currency!.decimals);
 	const a = $derived(data.account);
@@ -12,7 +13,8 @@
 	const today = new Date();
 	let from = $state(iso(new Date(today.getFullYear(), today.getMonth() - 1, today.getDate())));
 	let to = $state(iso(today));
-	let reporting = $state<number | null>(null);
+	let reporting = $state<(typeof data.transfers)[number] | null>(null);
+	let statement = $state(false);
 	const rows = $derived(
 		data.transfers.filter((h) => !q || [h.other_name, h.other_number, h.note ?? '', h.ref].join(' ').toLowerCase().includes(q.toLowerCase()))
 	);
@@ -33,20 +35,11 @@
 	</div>
 </div>
 
-<Flash {form} />
 
-<details class="panel plain statement">
-	<summary><b>Download a statement</b></summary>
-	<form method="GET" action="{data.base}/accounts/{a.id}/statement" data-sveltekit-reload class="row" style="margin-top:10px;align-items:flex-end">
-		<div><label for="from">From</label><input id="from" name="from" type="date" bind:value={from} max={to} required /></div>
-		<div><label for="to">To</label><input id="to" name="to" type="date" bind:value={to} min={from} required /></div>
-		<button class="btn ghost">Download CSV</button>
-	</form>
-	<p class="muted" style="margin:8px 0 0;font-size:13px">Opens in any spreadsheet app. Shows every payment between the two dates with the running balance.</p>
-</details>
 
 <div class="spread">
 	<h2>Transactions</h2>
+	<button type="button" class="btn small ghost" onclick={() => (statement = true)}>Download a statement</button>
 	<input type="search" placeholder="Search name, number, note or reference" bind:value={q} style="max-width:340px" aria-label="Search transactions" />
 </div>
 {#if rows.length === 0}
@@ -64,23 +57,9 @@
 						<td class="mono muted">{h.ref}</td>
 						<td class="n" class:in={h.direction === 'in'}>{h.direction === 'in' ? '+' : '−'}{money(t.theme, h.amount, dec)}</td>
 						<td class="n">
-							{#if reporting !== h.id}
-								<button type="button" class="link" onclick={() => (reporting = h.id)}>Report</button>
-							{/if}
+							<button type="button" class="link" onclick={() => (reporting = h)}>Report</button>
 						</td>
 					</tr>
-					{#if reporting === h.id}
-						<tr class="report">
-							<td colspan="6">
-								<form method="POST" action="?/report" class="row">
-									<input type="hidden" name="transfer" value={h.id} />
-									<input name="reason" required minlength="5" maxlength="500" placeholder="What's wrong with this payment? (e.g. I didn't make it, wrong amount)" style="flex:1;min-width:220px" aria-label="What's wrong with payment {h.ref}" />
-									<button class="btn small">Send report</button>
-									<button type="button" class="btn small ghost" onclick={() => (reporting = null)}>Cancel</button>
-								</form>
-							</td>
-						</tr>
-					{/if}
 				{/each}
 			</tbody>
 		</table>
@@ -90,15 +69,26 @@
 	{/if}
 {/if}
 
+<Modal bind:open={statement} title="Download a statement">
+	<form class="st" method="GET" action="{data.base}/accounts/{a.id}/statement" data-sveltekit-reload onsubmit={() => setTimeout(() => (statement = false))}>
+		<label for="from">From</label><input id="from" name="from" type="date" bind:value={from} max={to} required />
+		<label for="to">To</label><input id="to" name="to" type="date" bind:value={to} min={from} required />
+		<p class="muted" style="margin:12px 0">Opens in any spreadsheet app. Shows every payment between the two dates with the running balance.</p>
+		<button class="btn">Download CSV</button>
+	</form>
+</Modal>
+
+<FormModal open={!!reporting} onclose={() => (reporting = null)} title="Report this payment" action="?/report" submit="Send report" busyLabel="Sending…">
+	{#if reporting}
+		<p><b>{money(t.theme, reporting.amount, dec)}</b> {reporting.direction === 'in' ? 'from' : 'to'} {reporting.other_name}, {when(reporting.created_at, t.theme.locale)}</p>
+		<input type="hidden" name="transfer" value={reporting.id} />
+	{/if}
+	<label>What's wrong with it? <textarea name="reason" required minlength="5" maxlength="500" placeholder="I didn't make it, wrong amount…"></textarea></label>
+</FormModal>
+
 <style>
-	.statement {
-		margin: var(--gap, 16px) 0;
-	}
-	.statement summary {
-		cursor: pointer;
-	}
-	.statement label {
-		margin-top: 0;
+	.st {
+		padding: 4px 20px 20px;
 	}
 	.link {
 		background: none;
@@ -109,8 +99,5 @@
 		font: inherit;
 		font-size: 13px;
 		text-decoration: underline;
-	}
-	.report td {
-		background: color-mix(in srgb, var(--n-primary) 6%, transparent);
 	}
 </style>

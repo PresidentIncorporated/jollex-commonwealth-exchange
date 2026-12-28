@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import FormModal from '$lib/components/FormModal.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { cwu, formatUnits, tierLabel } from '$lib/format';
 	import type { Tier } from '@jex/core';
 	import type { Check } from './+page.server';
 
-	let { data, form } = $props();
+	let { data } = $props();
+	let addMaintainer = $state(false);
+	let dropMaintainer = $state('');
 	const ops = $derived(data.ops);
 
 	const ago = (iso: string | null) => {
@@ -236,25 +238,43 @@
 				<p class="note">Admins run the exchange, each at their own <a href="/admin/team">level</a>. Maintainers can only see this page.</p>
 				<dl class="facts">
 					<dt>Admins</dt><dd>{ops.team.admins.join(', ') || '–'}</dd>
-					<dt>Maintainers</dt><dd>{ops.team.maintainers.map((m) => m.email).join(', ') || 'None yet'}</dd>
+					<dt>Maintainers</dt>
+					<dd>
+						{#each ops.team.maintainers as m}
+							<div class="mt">{m.email}{#if data.isDirector}{' '}<button type="button" class="btn ghost" onclick={() => (dropMaintainer = m.email)}>Remove</button>{/if}</div>
+						{:else}None yet{/each}
+					</dd>
 				</dl>
 				{#if data.isDirector}
-					<form class="form" method="POST" action="?/maintainer" use:enhance>
-						<label>Email of their JEX login <input name="email" type="email" required /></label>
-						<div class="row">
-							<button class="btn" name="on" value="1">Add maintainer</button>
-							<button class="btn ghost" name="on" value="0">Remove</button>
-						</div>
-						{#if form?.error}<p class="error">{form.error}</p>{/if}
-						{#if form && 'ok' in form}<p class="ok">{form.ok}</p>{/if}
-					</form>
+					<button type="button" class="btn ghost" onclick={() => (addMaintainer = true)}>Add maintainer</button>
 				{/if}
 			</div>
 		</div>
 	</section>
 {/if}
 
+<FormModal bind:open={addMaintainer} title="Add a maintainer" action="?/maintainer" submit="Add maintainer" busyLabel="Adding…">
+	<label>Email of their JEX login <input name="email" type="email" required /><span class="hint">They can see this page and nothing else.</span></label>
+	<input type="hidden" name="on" value="1" />
+</FormModal>
+<FormModal open={!!dropMaintainer} onclose={() => (dropMaintainer = '')} title="Remove this maintainer?" action="?/maintainer" submit="Remove" danger>
+	<p>{dropMaintainer} will no longer see the status page.</p>
+	<input type="hidden" name="email" value={dropMaintainer} />
+	<input type="hidden" name="on" value="0" />
+</FormModal>
+
 <style>
+	.mt {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 10px;
+	}
+	.mt .btn {
+		min-height: 26px !important;
+		padding: 0 10px;
+		font-size: 12px !important;
+	}
 	.sub {
 		margin-top: 24px;
 	}
