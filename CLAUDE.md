@@ -69,6 +69,13 @@ docs/proposal.html    The proposal page.
 - **Report cards:** `incidents` is append-only; appeals are new rows with `supersedes`.
 - **Nation branding:** 15 ready-made looks in `THEME_PRESETS` (`@jex/core` presets.ts; a test checks each passes `validateTheme`, dark included; applying one keeps the bank's name, symbol, format and labels). Themes are validated JSON (`NationTheme`: palette, allowed fonts, radius, density, layout, labels, locale, symbol). Nations never supply raw CSS, HTML or JS. Text contrast is checked (WCAG 4.5:1). Safety screens (swap/deal confirmations, warnings, fees, trust badges) are locked and not themable. Every published theme is kept in `nation_branding_history`.
 
+## Loading and speed
+
+- **Tabs answer the first click:** menus light up from `menuPath()` and ignore a second click on a page already loading with `onclick={once}` (`$lib/tabs.svelte.ts`). `TabContent.svelte` hides the old page and shows the new tab's title and "Loading…" (its label should match the page's `<h1>`); `LoadingBar.svelte` is in the root layout. New menus should use the same three.
+- **Forms can't be sent twice:** `$lib/formGuard.ts` (root layout) locks every plain POST form on its first submit, which matters most for `send` at hosted banks. Forms with `use:enhance` must keep their own `busy` flag.
+- **Loads:** `siteMe`/`requireMe` and `bankMe` ask the database once per request (`locals.me`, cleared by `siteAct`/`act`). Run calls that don't need each other with `Promise.all`. Under `/bank/[nation]` don't call `parent()` in server loads (it loads the whole bank again on every click): use `locals.getUser()`, `bankMe(locals)`, `bankBase(locals)`.
+- **Region:** the Vercel functions run in `cle1` (Ohio, `svelte.config.js`), next to the database in us-east-2. Keep them together.
+
 ## Database rules
 
 - Double-entry: every journal balances to zero **per currency** (deferred constraint trigger). Postings, journal entries and incidents are append-only. Account balances change only through postings (`_guard_account_update`); no overdrafts unless `allow_negative`.

@@ -7,6 +7,8 @@
 	import { fmtRate } from '$lib/rates';
 	import type { Snippet } from 'svelte';
 	import type { Ticker } from '$lib/types';
+	import TabContent from '$lib/components/TabContent.svelte';
+	import { menuPath, once } from '$lib/tabs.svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
@@ -40,7 +42,8 @@
 				]
 	);
 	const p = $derived(page.url.pathname);
-	const on = (href: string) => p === href || p.startsWith(href + '/');
+	const at = $derived(menuPath());
+	const on = (href: string) => at === href || at.startsWith(href + '/');
 	const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
 	// Two identical halves, each wide enough to fill the screen, so the tape loops without a gap.
 	const half = $derived(data.tickers.length ? Array.from({ length: Math.ceil(10 / data.tickers.length) }, () => data.tickers).flat() : []);
@@ -68,7 +71,8 @@
 	{:else}
 	<a class="skip" href="#main">Skip to content</a>
 
-	<header class="jx-top">
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<header class="jx-top" onclick={once}>
 		<div class="bar">
 			<a class="brand" href="/exchange" aria-label="JEX markets">
 				<img class="mark" src="/jex-logo.svg" alt="" width="30" height="30" />
@@ -134,7 +138,7 @@
 	{/if}
 
 	<main id="main">
-		{@render children()}
+		<TabContent tabs={main}>{@render children()}</TabContent>
 	</main>
 	{#if !data.user}<SiteFooter />{/if}
 </div>

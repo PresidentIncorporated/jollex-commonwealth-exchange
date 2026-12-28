@@ -5,7 +5,10 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, fetch }) => {
 	// Public, read-only for visitors; admins also see test jars.
-	const me = await siteMe(locals);
-	const [markets, bankSites] = await Promise.all([loadMarkets(locals, fetch, !!me?.is_admin), loadBankSites(locals)]);
-	return { ...markets, bankSites, isAdmin: !!me?.is_admin };
+	const load = async () => {
+		const isAdmin = !!(await siteMe(locals))?.is_admin;
+		return { ...(await loadMarkets(locals, fetch, isAdmin)), isAdmin };
+	};
+	const [markets, bankSites] = await Promise.all([load(), loadBankSites(locals)]);
+	return { ...markets, bankSites };
 };

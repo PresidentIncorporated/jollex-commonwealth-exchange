@@ -1,10 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { act, str } from '$lib/server/bank';
+import { act, bankHome, bankMe, str } from '$lib/server/bank';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ parent }) => {
-	const { me, base } = await parent();
-	if (me?.customer?.status !== 'active' && me?.customer?.status !== 'frozen') redirect(303, base);
+export const load: PageServerLoad = async ({ locals }) => {
+	const me = await bankMe(locals);
+	if (me?.customer?.status !== 'active' && me?.customer?.status !== 'frozen') redirect(303, bankHome(locals));
 };
 
 const AMOUNT = /^\d+(\.\d+)?$/;

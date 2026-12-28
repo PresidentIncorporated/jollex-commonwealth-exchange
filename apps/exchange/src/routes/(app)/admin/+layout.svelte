@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import TabContent from '$lib/components/TabContent.svelte';
+	import { menuPath, once } from '$lib/tabs.svelte';
 	import { LEVEL_INFO, type AdminLevel } from '$lib/adminLevel';
 	import { scrollFade } from '$lib/scrollFade';
 	import type { Snippet } from 'svelte';
@@ -15,11 +17,12 @@
 		{ href: '/admin/team', label: 'Team' }
 	]);
 	const level = $derived(page.data.user?.admin_level as AdminLevel | null | undefined);
-	const p = $derived(page.url.pathname);
+	const p = $derived(menuPath());
 	const on = (href: string) => (href === '/admin' ? p === '/admin' : p === href || p.startsWith(href + '/'));
 </script>
 
-<div class="adminbar">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="adminbar" onclick={once}>
 	<div class="wrap">
 		<span class="ttl">Exchange admin</span>
 		<nav class="fade-x" aria-label="Exchange admin" use:scrollFade>
@@ -35,7 +38,7 @@
 	<p class="lvl"><b>{LEVEL_INFO[level].label}.</b> {LEVEL_INFO[level].can} Anything else is greyed out.</p>
 {/if}
 
-<div class="adm">{@render children()}</div>
+<div class="adm"><TabContent {tabs}>{@render children()}</TabContent></div>
 
 <style>
 	/* Shared by every admin sub-tab. */

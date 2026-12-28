@@ -6,12 +6,14 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, fetch, params }) => {
 	// Public, read-only for visitors; admins also see test jars.
-	const me = await siteMe(locals);
 	const code = params.code.toUpperCase();
-	const { markets } = await loadMarkets(locals, fetch, !!me?.is_admin);
+	const [{ markets }, h, bankSites] = await Promise.all([
+		siteMe(locals).then((me) => loadMarkets(locals, fetch, !!me?.is_admin)),
+		locals.sb!.rpc('exchange_price_history', { p_code: code }),
+		loadBankSites(locals)
+	]);
 	const market = markets.find((m) => m.code === code);
 	if (!market) error(404, `There is no ${code} market.`);
-	const [h, bankSites] = await Promise.all([locals.sb!.rpc('exchange_price_history', { p_code: code }), loadBankSites(locals)]);
 	const hist = (h.data ?? { points: [], volume_24h_cwu: '0', trades_24h: 0 }) as {
 		points: [number, number | string][];
 		volume_24h_cwu: string;

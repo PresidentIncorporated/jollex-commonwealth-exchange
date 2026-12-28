@@ -37,9 +37,15 @@ export type SiteMe = {
 
 /** The signed-in person on the JEX site, or null. */
 export async function siteMe(locals: App.Locals): Promise<SiteMe | null> {
-	if (!(await locals.getUser!())) return null;
-	const { data, error } = await locals.sb!.rpc('jex_me');
-	return error ? null : (data as SiteMe);
+	if (!locals.hasSession) return null;
+	// Asked once per request, at the same time as the auth server confirms the login.
+	const ask = async () => {
+		const { data, error } = await locals.sb!.rpc('jex_me');
+		return error ? null : data;
+	};
+	locals.me ??= ask();
+	const [user, me] = await Promise.all([locals.getUser!(), locals.me]);
+	return user ? (me as SiteMe | null) : null;
 }
 
 /** Page loads that need a signed-in person: send others to sign in, then back. */
@@ -53,6 +59,7 @@ export async function requireMe(locals: App.Locals, url: URL): Promise<SiteMe> {
 export async function siteAct<T = unknown>(locals: App.Locals, fn: string, args: Record<string, unknown> = {}) {
 	if (!(await locals.getUser!())) return { failure: fail(401, { error: 'Your session has ended. Sign in again.' }) };
 	const { data, error } = await locals.sb!.rpc(fn, args);
+	locals.me = undefined;
 	if (error) return { failure: fail(400, { error: friendly(error.message) }) };
 	return { data: data as T };
 }

@@ -44,6 +44,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals.bankBase = base;
 		let cached: Promise<import('@supabase/supabase-js').User | null> | undefined;
 		event.locals.nation = code;
+		event.locals.hasSession = event.cookies.getAll().some((c) => c.name.startsWith(`jex-bank-${code}`));
 		event.locals.sb = sb;
 		event.locals.getUser = () =>
 			(cached ??= sb.auth.getUser().then(({ data, error }) => (error ? null : data.user)));
@@ -52,6 +53,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const hasSession = event.cookies.getAll().some((c) => c.name.startsWith(SITE_COOKIE));
 		let cached: Promise<import('@supabase/supabase-js').User | null> | undefined;
 		event.locals.sb = sb;
+		event.locals.hasSession = hasSession;
 		// Skip the auth server round trip for visitors who were never signed in.
 		event.locals.getUser = () =>
 			(cached ??= hasSession ? sb.auth.getUser().then(({ data, error }) => (error ? null : data.user)) : Promise.resolve(null));

@@ -19,13 +19,17 @@ export type CountryPeople = {
 
 export const load: PageServerLoad = async ({ locals, url, params }) => {
 	await requireMe(locals, url);
-	const { data, error: err } = await locals.sb!.rpc('jex_country', { p_code: params.code.toUpperCase() });
+	const code = params.code.toUpperCase();
+	const [{ data, error: err }, { data: people, error: pErr }, allSites] = await Promise.all([
+		locals.sb!.rpc('jex_country', { p_code: code }),
+		locals.sb!.rpc('jex_country_people', { p_code: code }),
+		loadBankSites(locals)
+	]);
 	if (err) error(err.message.includes('manage') ? 403 : 400, err.message.includes('manage') ? 'You don\'t manage this country on JEX.' : err.message);
 	const c = data as CountryView;
-	const { data: people, error: pErr } = await locals.sb!.rpc('jex_country_people', { p_code: c.code });
 	if (pErr) error(400, pErr.message);
 	const bank = c.membership === 'connected' ? oneClickBank(c.code) : null;
-	const sites = c.membership === 'connected' ? await loadBankSites(locals) : {};
+	const sites = c.membership === 'connected' ? allSites : {};
 	return { c, people: people as CountryPeople, oneClick: bank ? { name: bank.name } : null, bankWebsite: sites[c.code] ?? null };
 };
 

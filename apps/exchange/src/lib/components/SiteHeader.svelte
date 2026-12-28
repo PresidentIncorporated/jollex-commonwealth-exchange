@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The public site's header and tabs. Also used on the exchange pages for visitors (signed out),
 	// so the Exchange tab looks like any other tab.
-	import { page } from '$app/state';
+	import { menuPath, once } from '$lib/tabs.svelte';
 	import { scrollFade } from '$lib/scrollFade';
 
 	let { user }: { user: { email: string } | null } = $props();
@@ -19,12 +19,13 @@
 	];
 
 	const active = (href: string) =>
-		href === '/' ? page.url.pathname === '/' : page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+		href === '/' ? menuPath() === '/' : menuPath() === href || menuPath().startsWith(href + '/');
 </script>
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<header class="top" onclick={once}>
 	<div class="wrap bar">
 		<a class="brand" href="/" aria-label="Jollex Commonwealth Exchange, home">
 			<img class="mark" src="/jex-logo.svg" alt="" width="40" height="40" />

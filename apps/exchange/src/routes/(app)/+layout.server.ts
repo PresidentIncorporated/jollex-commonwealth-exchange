@@ -6,8 +6,11 @@ import type { LayoutServerLoad } from './$types';
 const isPublicExchange = (path: string) => path === '/exchange' || path.startsWith('/exchange/');
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
-	const me = isPublicExchange(url.pathname) ? await siteMe(locals) : await requireMe(locals, url);
-	const [tickers, { data: logos }] = await Promise.all([loadTickers(locals), locals.sb!.rpc('currency_logo_versions')]);
+	const [me, tickers, { data: logos }] = await Promise.all([
+		isPublicExchange(url.pathname) ? siteMe(locals) : requireMe(locals, url),
+		loadTickers(locals),
+		locals.sb!.rpc('currency_logo_versions')
+	]);
 	const open = !!me?.applications.some((a) => a.status === 'submitted' || a.status === 'reviewing');
 	return {
 		user: me ? { email: me.email, is_admin: me.is_admin, admin_level: me.admin_level ?? null, is_maintainer: !!me.is_maintainer } : null,

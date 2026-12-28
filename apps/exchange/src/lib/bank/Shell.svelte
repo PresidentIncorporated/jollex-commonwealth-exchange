@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import type { NationTheme } from '@jex/core';
-	import { page } from '$app/state';
+	import TabContent from '$lib/components/TabContent.svelte';
+	import { menuPath, once } from '$lib/tabs.svelte';
 	import { afterNavigate } from '$app/navigation';
 
 	interface Item {
@@ -40,7 +41,7 @@
 
 	// The first item is the area's home page: it only matches exactly.
 	const here = (href: string) =>
-		page.url.pathname === href || (href !== items[0]?.href && page.url.pathname.startsWith(href + '/'));
+		menuPath() === href || (href !== items[0]?.href && menuPath().startsWith(href + '/'));
 
 	// When the menu runs across the top (top-nav layout, or a narrow screen) and the tabs don't
 	// all fit, the ones that don't go into a "More" pop-up instead of a scrollbar.
@@ -104,7 +105,8 @@
 </script>
 
 <div class="shell" class:top={theme.layout === 'top-nav'}>
-	<aside class="side">
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+	<aside class="side" onclick={once}>
 		<div class="brand">
 			<b>{theme.displayName}</b>
 			{#if area}<span>{area}</span>{:else if theme.tagline}<span>{theme.tagline}</span>{/if}
@@ -155,7 +157,7 @@
 	<!-- Only this area scrolls: the menu, bank name and sign-out stay where they are. -->
 	<main class="main" id="main" bind:this={main}>
 		<div class="page">
-			{@render children()}
+			<TabContent tabs={items}>{@render children()}</TabContent>
 			<p class="jex">Hosted on the Jollex Commonwealth Exchange.</p>
 		</div>
 	</main>

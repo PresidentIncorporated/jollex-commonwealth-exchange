@@ -1,12 +1,14 @@
 import { redirect } from '@sveltejs/kit';
-import { act, rpc, str } from '$lib/server/bank';
+import { act, bankHome, bankMe, rpc, str } from '$lib/server/bank';
 import type { BankCard, BankFlag, BankRequest } from '$lib/bank/types';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ parent, locals }) => {
-	const { me, base } = await parent();
-	if (me?.customer?.status !== 'active' && me?.customer?.status !== 'frozen') redirect(303, base || '/');
-	return await rpc<{ requests: BankRequest[]; cards: BankCard[]; flags: BankFlag[] }>(locals, 'bank_services', {});
+export const load: PageServerLoad = async ({ locals }) => {
+	const services = rpc<{ requests: BankRequest[]; cards: BankCard[]; flags: BankFlag[] }>(locals, 'bank_services', {});
+	services.catch(() => {}); // someone without an account is sent home instead
+	const me = await bankMe(locals);
+	if (me?.customer?.status !== 'active' && me?.customer?.status !== 'frozen') redirect(303, bankHome(locals));
+	return await services;
 };
 
 const ASKED: Record<string, string> = {

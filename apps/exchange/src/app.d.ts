@@ -11,6 +11,10 @@ declare global {
 			sb?: SupabaseClient;
 			/** The signed-in user, verified with the auth server. */
 			getUser?: () => Promise<User | null>;
+			/** The browser sent a login cookie. Not proof of a login (use getUser); false means surely signed out. */
+			hasSession?: boolean;
+			/** This request's jex_me / bank_me answer, so layouts and pages share one call. Cleared by siteAct and act. */
+			me?: Promise<unknown>;
 		}
 	}
 }

@@ -1,4 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
+import type { BankMe } from '$lib/bank/types';
 
 type Locals = App.Locals;
 
@@ -24,10 +25,19 @@ export async function rpc<T = unknown>(locals: Locals, fn: string, args: Record<
 	return data as T;
 }
 
+/** The signed-in person at this bank, or null. Asked once per request, while the auth server confirms the login. */
+export async function bankMe(locals: Locals): Promise<BankMe | null> {
+	if (!locals.hasSession) return null;
+	const asked = (locals.me ??= rpc<BankMe>(locals, 'bank_me', {}));
+	asked.catch(() => {}); // when the login turns out to have ended, the refusal doesn't matter
+	return (await locals.getUser!()) ? ((await asked) as BankMe) : null;
+}
+
 /** For form actions: returns { ok, data } or a fail() with a friendly message. */
 export async function act<T = unknown>(locals: Locals, fn: string, args: Record<string, unknown>) {
 	if (!(await locals.getUser!())) return { failure: fail(401, { error: 'Your session has ended. Sign in again.' }) };
 	const { data, error: err } = await locals.sb!.rpc(fn, { p_nation: locals.nation, ...args });
+	locals.me = undefined;
 	if (err) return { failure: fail(400, { error: friendly(err.message) }) };
 	return { data: data as T };
 }
