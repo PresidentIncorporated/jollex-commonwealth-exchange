@@ -43,8 +43,9 @@
 					<td>{when(x.created_at, t.theme.locale)}</td>
 					<td class="mono">{x.ref}</td>
 					<td>{KIND[x.kind] ?? x.kind}{#if x.reverses}<br /><span class="muted">of {x.reverses}</span>{/if}</td>
-					<td>{x.from_name}<br /><span class="mono muted">{x.from_number}</span></td>
-					<td>{x.to_name}<br /><span class="mono muted">{x.to_number}</span></td>
+					<!-- Created/removed money has no account on the other side: "Money issued" is only a running total. -->
+					<td>{#if x.kind === 'mint'}New money{:else}{x.from_name}<br /><span class="mono muted">{x.from_number}</span>{/if}</td>
+					<td>{#if x.kind === 'burn'}Removed from circulation{:else}{x.to_name}<br /><span class="mono muted">{x.to_number}</span>{/if}</td>
 					<td>
 						{x.note ?? ''}
 						{#if x.reversed}<span class="chip warn">reversed</span>
