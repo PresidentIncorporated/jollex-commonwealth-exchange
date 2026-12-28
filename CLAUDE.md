@@ -27,7 +27,7 @@ Test DB: since 2026-12-26 JEX shares **one test database** with the federation a
 ## Hosting
 
 - **Vercel** (team Jollarian Federation, project `jollex-commonwealth-exchange`, `prj_LkepwfHCQKxHNEpecWOrge5nEqrX`), kept off the self-hosted TrueNAS/Coolify on purpose. Root directory `apps/exchange`, Node 22, framework SvelteKit.
-- Deploy from the repo root: `vercel deploy --prod --scope jollaria` (no Git integration yet).
+- **Every push to master goes live by itself** (about 30 s), and an auto-sync job commits and pushes this folder during the day. So apply a migration to the production database **before** saving code that needs it, and keep every save working. By hand: `vercel deploy --prod --scope jollaria` from the repo root.
 - **Public since 2026-12-26:** `jex.jollaria.org` is open to everyone; Vercel Authentication still covers all other deployment URLs (`ssoProtection: all_except_custom_domains`).
 - `svelte.config.js` uses `adapter-vercel` when `VERCEL=1`, otherwise `adapter-node` (the Dockerfile still works as a fallback). Stay on `@sveltejs/adapter-vercel@6`: v7 needs SvelteKit 3.
 - Local `VERCEL=1` builds fail on Windows (symlink EPERM). Let Vercel build.
