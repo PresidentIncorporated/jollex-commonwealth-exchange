@@ -60,7 +60,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const personal = isBank || event.url.pathname.startsWith('/admin') || event.cookies.getAll().some((c) => c.name.startsWith(SITE_COOKIE));
 	if (personal) {
 		// Personal pages (banks, admin, anyone signed in): never cache them anywhere.
-		response.headers.set('cache-control', 'private, no-store');
+		// A bank's tab icon is public and sets its own caching.
+		if (event.route.id !== '/bank/[nation]/icon') response.headers.set('cache-control', 'private, no-store');
 		response.headers.set('x-frame-options', 'DENY');
 	}
 	return response;

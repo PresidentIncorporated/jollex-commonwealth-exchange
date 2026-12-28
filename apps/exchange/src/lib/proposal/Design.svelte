@@ -10,6 +10,7 @@
         <li><b>Shape and spacing:</b> square, rounded or soft corners; compact or roomy spacing.</li>
         <li><b>Menu:</b> along the side or across the top.</li>
         <li><b>Your logo, bank name and tagline.</b></li>
+        <li><b>Your own favicon:</b> the small picture people see on the browser tab.</li>
         <li><b>Your money's look:</b> its symbol, whether it goes before or after the number, and how numbers are written (1,000.50 or 1.000,50).</li>
         <li><b>Your words:</b> rename menu items, like "Everyday account" instead of "Checking".</li>
         <li><b>Your own web address</b>, like bank.yourcountry.org.</li>

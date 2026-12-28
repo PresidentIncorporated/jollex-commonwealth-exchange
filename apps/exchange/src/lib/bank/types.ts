@@ -2,6 +2,8 @@ export interface BankSite {
 	nation: { code: string; name: string; sandbox: boolean; suspended: boolean };
 	currency: { code: string; name: string; symbol: string; decimals: number } | null;
 	theme: unknown;
+	/** Version of the bank's own browser-tab icon (null = the JEX icon). */
+	icon_v: number | null;
 	signups_open: boolean;
 	/** The bank has its system accounts (a representative or JEX set it up). */
 	set_up: boolean;
