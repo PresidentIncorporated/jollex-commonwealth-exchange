@@ -177,7 +177,7 @@
 				{/if}
 				<form class="form" method="POST" action="?/addNation" use:enhance={submit('nation')}>
 					<div class="row">
-						<label>Country code <input name="code" bind:value={nation.code} required maxlength="2" pattern={'[A-Za-z]{2}'} placeholder="JL" /><span class="hint">2 letters</span></label>
+						<label>Country code <input name="code" bind:value={nation.code} required minlength="2" maxlength="5" pattern={'[A-Za-z]{2,5}'} placeholder="JL" /><span class="hint">2 to 5 letters</span></label>
 						<label>Country name <input name="name" bind:value={nation.name} required maxlength="120" /></label>
 					</div>
 					<div class="row">
@@ -255,7 +255,7 @@
 									{#each testCountries as n}<option value={n.code}>{n.name} ({n.code})</option>{/each}
 								</select>
 							</label>
-							<label>Type its code to confirm <input name="confirm" bind:value={rmConfirm} required maxlength="2" autocomplete="off" /></label>
+							<label>Type its code to confirm <input name="confirm" bind:value={rmConfirm} required maxlength="5" autocomplete="off" /></label>
 						</div>
 						{#if msg('remove')?.error}<p class="error">{msg('remove')?.error}</p>{/if}
 						{#if msg('remove')?.ok}<p class="ok">{msg('remove')?.ok}</p>{/if}

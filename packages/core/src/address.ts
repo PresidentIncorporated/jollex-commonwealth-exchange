@@ -1,13 +1,13 @@
 /**
  * International account addresses: NATION-BANK-NUMBER-CHECK, e.g. XA-CB-0000123456-42.
  *
- * NATION: 2 letters, BANK: 2–4 letters/digits, NUMBER: 6–16 digits, CHECK: 2 digits.
+ * NATION: 2–5 letters, BANK: 2–4 letters/digits, NUMBER: 6–16 digits, CHECK: 2 digits.
  * Check digits use the IBAN method (ISO 7064 mod 97-10): letters become 10–35, the
  * check is 98 − (value × 100 mod 97). A single wrong character or two swapped
  * neighbours always fails the check.
  */
 
-const PATTERN = /^([A-Z]{2})-([A-Z0-9]{2,4})-(\d{6,16})-(\d{2})$/;
+const PATTERN = /^([A-Z]{2,5})-([A-Z0-9]{2,4})-(\d{6,16})-(\d{2})$/;
 
 function toDigits(s: string): string {
 	let out = '';

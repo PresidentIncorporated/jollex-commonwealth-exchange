@@ -9,5 +9,5 @@ export function bankFromHost(hostname: string, domain: string | undefined): stri
 	const h = hostname.toLowerCase();
 	if (!h.endsWith('.' + d)) return null;
 	const sub = h.slice(0, -(d.length + 1));
-	return /^[a-z]{2}$/.test(sub) ? sub : null;
+	return /^[a-z]{2,5}$/.test(sub) ? sub : null;
 }

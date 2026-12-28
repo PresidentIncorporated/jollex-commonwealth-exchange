@@ -94,6 +94,9 @@ test('addresses round-trip and catch typos', () => {
 	assert.equal(parseAddress(addr.replace('0000123456', '0000123457')), null, 'one wrong digit');
 	assert.equal(parseAddress(addr.replace('0000123456', '0000124356')), null, 'swapped digits');
 	assert.equal(parseAddress('XA-CB-12-00'), null);
+	const long = formatAddress('abcde', 'cb', '0000123456');
+	assert.deepEqual(parseAddress(long), { nation: 'ABCDE', bank: 'CB', number: '0000123456' });
+	assert.throws(() => formatAddress('abcdef', 'cb', '0000123456'), 'country codes stop at 5 letters');
 	assert.equal(checkDigits('XA', 'CB', '0000123456').length, 2);
 });
 

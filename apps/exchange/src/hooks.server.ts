@@ -8,7 +8,7 @@ import { bankFromHost } from '$lib/bankHost';
 // /bank/<code>/… is a hosted nation's bank. Each nation gets its OWN session:
 // a cookie named for the nation and limited to that nation's path, so signing in
 // at one country's bank never signs you in (or out) at another's.
-const BANK_PATH = /^\/bank\/([a-zA-Z]{2})(?=\/|$)/;
+const BANK_PATH = /^\/bank\/([a-zA-Z]{2,5})(?=\/|$)/;
 // The JEX site itself (applications, admin) has its own session cookie, separate from every bank.
 const SITE_COOKIE = 'jex-site';
 
