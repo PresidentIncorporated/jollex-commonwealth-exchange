@@ -14,7 +14,7 @@
 	const change = $derived(t?.change_24h ?? 0);
 	const paidIn = $derived(BigInt(m.paid_in_cwu));
 	const limit = $derived(TIER_RULES[m.tier].tradingLimit);
-	const used = $derived(limit > 0n ? Number((paidIn * 10000n) / limit) / 100 : 0);
+	const used = $derived(limit ? Number((paidIn * 10000n) / limit) / 100 : 0);
 	const others = $derived(data.markets.filter((x) => x.code !== m.code && x.status === 'active'));
 	// The ticket: sell this currency for the first other open one (the user can change it).
 	let from = $state('');
@@ -89,9 +89,14 @@
 			</div>
 			<div class="panel">
 				<h2>Trading limit</h2>
+				{#if limit === null}
+				<p class="note">{m.nation_name} is at the <b>{tierLabel(m.tier)}</b> level: no limit on how much CWU can be paid in.</p>
+				<p class="note num">{cwu(paidIn, 0)} CWU paid in</p>
+				{:else}
 				<p class="note">{m.nation_name} is at the <b>{tierLabel(m.tier)}</b> level: up to {cwu(limit, 0)} CWU can be paid in. At the cap, buying {m.code} pauses.</p>
 				<div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow={used} aria-label="Share of the trading limit used"><span style="width:{Math.min(used, 100)}%"></span></div>
 				<p class="note num">{used.toFixed(2)}% used · {cwu(paidIn, 0)} of {cwu(limit, 0)} CWU</p>
+				{/if}
 			</div>
 			</div>
 		</div>

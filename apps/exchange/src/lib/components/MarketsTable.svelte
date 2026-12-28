@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { TIER_RULES } from '@jex/core';
-	import { cwu, formatUnits, priceInCwu, tierLabel } from '$lib/format';
+	import { cwu, formatUnits, priceInCwu, tierLabel, tierLimit } from '$lib/format';
 	import type { Market } from '$lib/types';
 	let { markets }: { markets: (Market & { is_sandbox?: boolean; paused_reason?: string | null })[] } = $props();
 </script>
@@ -21,7 +20,7 @@
 					<td class="n">{priceInCwu(m.cwu_reserve, m.currency_reserve, m.decimals)}</td>
 					<td class="n">{formatUnits(m.currency_reserve, m.decimals, 0)} {m.code}<br /><span class="note">{cwu(m.cwu_reserve, 0)} CWU</span></td>
 					<td class="n">{cwu(m.paid_in_cwu, 0)}</td>
-					<td class="n">{cwu(TIER_RULES[m.tier].tradingLimit, 0)}</td>
+					<td class="n">{tierLimit(m.tier)}</td>
 					<td>
 						{#if m.status === 'active'}<span class="pill good">Open</span>{:else}<span class="pill warn">Paused</span>{#if m.paused_reason}<br /><span class="note">{m.paused_reason}</span>{/if}{/if}
 					</td>

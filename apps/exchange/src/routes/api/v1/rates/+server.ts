@@ -1,5 +1,5 @@
-import { CWU_DECIMALS, TIER_RULES } from '@jex/core';
-import { ok, problem, unitsToString } from '$lib/server/api';
+import { CWU_DECIMALS } from '@jex/core';
+import { ok, problem, tradingLimitCwu, unitsToString } from '$lib/server/api';
 import { loadSnapshot } from '$lib/server/snapshot';
 import { crossRate, priceInCwuNumber } from '$lib/rates';
 import type { RequestHandler } from './$types';
@@ -30,7 +30,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 					currency: unitsToString(BigInt(m.currency_reserve), m.decimals),
 					cwu: unitsToString(BigInt(m.cwu_reserve), CWU_DECIMALS),
 					paid_in_cwu: unitsToString(BigInt(m.paid_in_cwu), CWU_DECIMALS),
-					trading_limit_cwu: unitsToString(BigInt(TIER_RULES[m.tier].tradingLimit), CWU_DECIMALS)
+					trading_limit_cwu: tradingLimitCwu(m.tier)
 				},
 				opened_at: m.opened_at
 			})),

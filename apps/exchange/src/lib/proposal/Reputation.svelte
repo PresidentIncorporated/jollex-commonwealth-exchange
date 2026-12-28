@@ -21,7 +21,7 @@ el('meters').innerHTML=scores.map(([k,v])=>`<div class="meter"><span>${k}</span>
         <li><b>On time:</b> how often payments and deals finish when they should</li>
         <li><b>Steady prices:</b> how much the currency's price jumps around</li>
         <li><b>Honest reports:</b> whether money reports and balances match what we see</li>
-        <li><b>Room to grow:</b> how much of its trading limit the country is using</li>
+        <li><b>Room to grow:</b> how much of its trading limit the country is using (Trusted countries have none)</li>
         <li><b>Problems:</b> brakes, suspensions and complaints that turned out to be true</li>
         <li><b>Helpfulness:</b> how fast the country answers problems</li>
       </ul>
@@ -41,7 +41,7 @@ el('meters').innerHTML=scores.map(([k,v])=>`<div class="meter"><span>${k}</span>
           <tbody>
             <tr><td data-l="Level">Probation</td><td data-l="How">Moved down after warnings</td><td data-l="Daily limit">2%</td><td data-l="Trading limit">10,000 CWU</td></tr>
             <tr><td data-l="Level">Member</td><td data-l="How">Just joined</td><td data-l="Daily limit">10%</td><td data-l="Trading limit">100,000 CWU</td></tr>
-            <tr><td data-l="Level">Trusted</td><td data-l="How">12 months, high score</td><td data-l="Daily limit">20%</td><td data-l="Trading limit">1,000,000 CWU</td></tr>
+            <tr><td data-l="Level">Trusted</td><td data-l="How">12 months, high score</td><td data-l="Daily limit">20%</td><td data-l="Trading limit">No limit</td></tr>
             <tr><td data-l="Level">Suspended</td><td data-l="How">Flagged for a serious problem</td><td data-l="Daily limit">Paused</td><td data-l="Trading limit">Buying paused</td></tr>
           </tbody>
         </table>

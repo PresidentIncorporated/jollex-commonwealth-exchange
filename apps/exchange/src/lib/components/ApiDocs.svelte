@@ -71,11 +71,11 @@
 		<ul>
 			<li><code>amount_in</code> can be a little less than you asked: it is the least that buys the same whole-unit payout, so nothing is left behind in the jar.</li>
 			<li><code>capped</code>: a jar only pays out CWU that buyers paid in plus a quarter of its starting CWU, so a big sale may be cut down. <code>amount_in</code> then shows what would really be sold. A swap is only made when the whole amount fits.</li>
-			<li><code>within_trading_limit</code>: false if the swap would push the <code>to</code> country past its trading limit. Such a swap would be refused.</li>
+			<li><code>within_trading_limit</code>: false if the swap would push the <code>to</code> country past its trading limit. Such a swap would be refused. Always true for Trusted countries, which have no limit.</li>
 		</ul>
 
 		<h2 id="nation"><span class="verb">GET</span> /nation <span class="pill">Key</span></h2>
-		<p>Your country's profile, its jar, and JEX's account at your central bank.</p>
+		<p>Your country's profile, its jar, and JEX's account at your central bank. <code>trading_limit_cwu</code> is <code>null</code> for Trusted countries: they have no trading limit.</p>
 		<pre>{`{
   "code": "JL", "name": "…", "membership": "connected", "tier": "member",
   "trading_limit_cwu": "100000.000000",

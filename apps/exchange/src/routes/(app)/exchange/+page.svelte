@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { logoUrl } from '$lib/logos';
 	import { goto } from '$app/navigation';
-	import { TIER_RULES } from '@jex/core';
-	import { cwu, formatUnits, tierLabel } from '$lib/format';
+	import { cwu, formatUnits, tierLabel, tierLimit } from '$lib/format';
 	import { fmtRate } from '$lib/rates';
 	import Spark from '$lib/components/Spark.svelte';
 	import { bankLinkAttrs } from '$lib/bankSite';
@@ -120,7 +119,7 @@
 									<td class="n num hide-s">{t ? cwu(t.volume_24h_cwu, 0) : '–'}</td>
 									<td class="n num hide-s">{formatUnits(m.currency_reserve, m.decimals, 0)} {m.code}<br /><span class="note">{cwu(m.cwu_reserve, 0)} CWU</span></td>
 									<td class="hide-m"><Spark points={t?.spark ?? []} /></td>
-									<td class="hide-m"><span class="pill" class:warn={m.tier === 'suspended' || m.tier === 'probation'}>{tierLabel(m.tier)}</span><br /><span class="note">limit {cwu(TIER_RULES[m.tier].tradingLimit, 0)}</span></td>
+									<td class="hide-m"><span class="pill" class:warn={m.tier === 'suspended' || m.tier === 'probation'}>{tierLabel(m.tier)}</span><br /><span class="note">{m.tier === 'trusted' ? 'no limit' : `limit ${tierLimit(m.tier)}`}</span></td>
 									<td class="n">
 										{#if m.status === 'active'}<a class="btn ghost trade" href="/swap?from={m.code}" onclick={(e) => e.stopPropagation()}>Swap</a>{:else}<span class="pill warn" title={m.paused_reason ?? ''}>Paused</span>{/if}
 									</td>

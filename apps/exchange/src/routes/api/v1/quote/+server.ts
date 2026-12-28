@@ -1,4 +1,4 @@
-import { CWU_DECIMALS, TIER_RULES, quoteLeastInput } from '@jex/core';
+import { CWU_DECIMALS, quoteLeastInput, withinTradingLimit } from '@jex/core';
 import { ok, parseUnits, problem, unitsToString } from '$lib/server/api';
 import { loadSnapshot } from '$lib/server/snapshot';
 import { crossRate, poolOf } from '$lib/rates';
@@ -33,7 +33,6 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 
 	// Buying B pays CWU into B's jar; paid-in CWU may not pass B's trading limit.
 	const paidInAfter = q.to.pool.cwuReserve - q.to.pool.startingCwu;
-	const limit = TIER_RULES[b.tier].tradingLimit;
 	const mid = crossRate(a, b);
 	const got = Number(unitsToString(q.amountOut, b.decimals));
 	const paid = Number(unitsToString(q.from.amountIn, a.decimals));
@@ -49,7 +48,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		fees_bps: { [a.code]: a.fee_bps, [b.code]: b.fee_bps },
 		via_cwu: unitsToString(q.from.amountOut, CWU_DECIMALS),
 		capped: q.capped,
-		within_trading_limit: paidInAfter <= limit,
+		within_trading_limit: withinTradingLimit(b.tier, paidInAfter),
 		note: q.capped
 			? `Only part of the amount can be sold: the ${a.code} jar pays out only CWU that buyers paid in.`
 			: 'A quote, not a promise: prices move with every trade.'

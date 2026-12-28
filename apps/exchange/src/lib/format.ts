@@ -24,6 +24,12 @@ export function priceInCwu(cwuReserveMicro: string, currencyReserveMinor: string
 
 export const tierLabel = (t: Tier) => TIER_RULES[t]?.label ?? t;
 
+/** A level's trading limit for people to read: "100,000", or "No limit" for Trusted. */
+export const tierLimit = (t: Tier) => {
+	const limit = TIER_RULES[t].tradingLimit;
+	return limit === null ? 'No limit' : cwu(limit, 0);
+};
+
 export const date = (iso: string) =>
 	new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 

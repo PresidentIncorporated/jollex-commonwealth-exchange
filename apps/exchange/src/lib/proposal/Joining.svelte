@@ -13,7 +13,7 @@
         <li><div><b>First trade</b>Alice in Jollaria starts a swap of <b>1,000 Jollars</b> and pays them into JEX's account at the Jollar Central Bank with her swap's reference. The Jollar jar turns them into about <b>987 CWU</b>, and the Aurel jar turns those into about <b>975 AUR</b>, which JEX pays into her account at Aurelia's central bank. The 987 CWU is now "paid-in" CWU in Aurelia's jar.</div></li>
         <li><div><b>Selling back</b>When someone sells Aurels, they can take out paid-in CWU plus what's left of the quarter, never the locked 75,000.</div></li>
         <li><div><b>The limit keeps it safe</b>As a Member, buyers can put in at most <b>100,000 CWU</b>. When the jar reaches that, buying Aurels pauses until Aurelia moves up a level. So even if Aurelia cheated, the loss has a ceiling, and the insurance fund would pay those people back.</div></li>
-        <li><div><b>Growing up</b>After 12 months with a high score, Aurelia becomes <b>Trusted</b> (1,000,000 CWU limit). It may also leave an optional bond to move up sooner. A country with warnings can be moved down to <b>Probation</b> (10,000 CWU).</div></li>
+        <li><div><b>Growing up</b>After 12 months with a high score, Aurelia becomes <b>Trusted</b>, with no trading limit: any amount can be traded. It may also leave an optional bond to move up sooner. A country with warnings can be moved down to <b>Probation</b> (10,000 CWU).</div></li>
         <li><div><b>Leaving</b>Aurelia can leave with 30 days' notice. Anyone holding Aurels gets time to swap them back first. Then the starting CWU goes back to the Reserve, the leftover Aurels go back to Aurelia's central bank, and any optional bond is returned.</div></li>
       </ol>
       <div>

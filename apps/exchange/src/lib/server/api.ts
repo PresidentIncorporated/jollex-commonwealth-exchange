@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { CWU_DECIMALS, TIER_RULES, type Tier } from '@jex/core';
 import { env } from '$env/dynamic/private';
 import { dbSchema } from '$lib/server/dbSchema';
 
@@ -63,6 +64,12 @@ export function parseUnits(s: string | null, decimals: number): bigint | null {
 	const frac = m[2] ?? '';
 	if (frac.length > decimals) return null;
 	return BigInt(m[1]) * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, '0') || '0');
+}
+
+/** A level's trading limit in CWU as an exact decimal string; null = no limit (Trusted). */
+export function tradingLimitCwu(tier: Tier): string | null {
+	const limit = TIER_RULES[tier].tradingLimit;
+	return limit === null ? null : unitsToString(limit, CWU_DECIMALS);
 }
 
 /** 1250n with 2 decimals → '12.50'. Exact, no rounding, no thousands separators. */

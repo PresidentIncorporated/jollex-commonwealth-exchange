@@ -1,7 +1,6 @@
 <script lang="ts">
 	import '$lib/proposal/proposal.css';
-	import { TIER_RULES } from '@jex/core';
-	import { cwu } from '$lib/format';
+	import { tierLimit } from '$lib/format';
 	import type { Component } from 'svelte';
 	import { tick } from 'svelte';
 	import ApiDocs from '$lib/components/ApiDocs.svelte';
@@ -124,7 +123,7 @@
 						<li>An existing member who vouches for it</li>
 						<li>A law at home protecting JEX's account at its central bank</li>
 					</ul>
-					<p>No deposit is needed. New countries start as Members with a trading limit of {cwu(TIER_RULES.member.tradingLimit, 0)} CWU.</p>
+					<p>No deposit is needed. New countries start as Members with a trading limit of {tierLimit('member')} CWU.</p>
 					{#if !data.hasOpenApplication}<p><a class="btn" href="/apply">Apply to join</a></p>{/if}
 				</div>
 				<Joining />

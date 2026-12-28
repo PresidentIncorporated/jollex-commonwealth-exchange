@@ -4,7 +4,7 @@
 	// /swap?/start, which checks the account with the receiving bank and makes the swap.
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { TIER_RULES, quoteLeastInput } from '@jex/core';
+	import { quoteLeastInput, withinTradingLimit } from '@jex/core';
 	import { crossRate, fmtRate, poolOf } from '$lib/rates';
 	import type { Market } from '$lib/types';
 
@@ -52,7 +52,7 @@
 				mid,
 				impact: mid ? 1 - got / paid / mid : 0,
 				capped: r.capped,
-				withinLimit: r.to.pool.cwuReserve - r.to.pool.startingCwu <= TIER_RULES[b.tier].tradingLimit
+				withinLimit: withinTradingLimit(b.tier, r.to.pool.cwuReserve - r.to.pool.startingCwu)
 			};
 		} catch (e) {
 			return { error: e instanceof Error ? e.message : 'That amount cannot be quoted.' };

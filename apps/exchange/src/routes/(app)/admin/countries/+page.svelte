@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import { hasLevel, type AdminLevel } from '$lib/adminLevel';
 	import FormModal from '$lib/components/FormModal.svelte';
-	import { TIER_RULES, type Tier } from '@jex/core';
-	import { cwu, tierLabel } from '$lib/format';
+	import type { Tier } from '@jex/core';
+	import { tierLabel, tierLimit } from '$lib/format';
 
 	let { data } = $props();
 	const can = (need: AdminLevel) => hasLevel(page.data.user?.admin_level, need);
@@ -181,7 +181,7 @@
 
 {#if sel}
 	<FormModal open={modal === 'tier'} onclose={close} title="Change {sel.name}'s level" action="?/setTier" submit="Save level" danger={newTier === 'suspended'} disabled={!can('manager') || newTier === sel.tier}>
-		<p class="note">The level sets the trading limit: {TIERS.filter((t) => t !== 'suspended').map((t) => `${tierLabel(t)} ${cwu(TIER_RULES[t].tradingLimit, 0)}`).join(', ')} CWU.</p>
+		<p class="note">The level sets the trading limit in CWU: {TIERS.filter((t) => t !== 'suspended').map((t) => `${tierLabel(t)} ${tierLimit(t).toLowerCase()}`).join(', ')}.</p>
 		<input type="hidden" name="nation" value={sel.code} />
 		<label>
 			Level

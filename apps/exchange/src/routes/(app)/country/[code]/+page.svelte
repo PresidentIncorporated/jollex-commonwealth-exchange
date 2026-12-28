@@ -3,8 +3,7 @@
 	import { page } from '$app/state';
 	import FormModal from '$lib/components/FormModal.svelte';
 	import NewKeyModal from '$lib/components/NewKeyModal.svelte';
-	import { TIER_RULES } from '@jex/core';
-	import { cwu, date, formatUnits, tierLabel } from '$lib/format';
+	import { cwu, date, formatUnits, tierLabel, tierLimit } from '$lib/format';
 	import { countrySteps } from '$lib/country';
 
 	let { data, form } = $props();
@@ -182,7 +181,7 @@
 						<dl class="facts">
 							<dt>{c.currency?.code} in the jar</dt><dd class="num">{money(c.jar.currency_reserve)}</dd>
 							<dt>CWU in the jar</dt><dd class="num">{cwu(c.jar.cwu_reserve, 2)}</dd>
-							<dt>Trading limit</dt><dd class="num">{cwu(TIER_RULES[c.tier].tradingLimit, 0)} CWU paid in</dd>
+							<dt>Trading limit</dt><dd class="num">{tierLimit(c.tier)}{c.tier === 'trusted' ? '' : ' CWU paid in'}</dd>
 							{@render owed()}
 						</dl>
 					{:else if c.listing_blocker}

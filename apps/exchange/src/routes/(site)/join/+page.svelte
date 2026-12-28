@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { TIER_RULES } from '@jex/core';
-	import { cwu } from '$lib/format';
+	import { tierLimit } from '$lib/format';
 	import Founding from '$lib/proposal/Founding.svelte';
 	import Joining from '$lib/proposal/Joining.svelte';
 </script>
@@ -19,7 +18,7 @@
 				<li>An existing member who vouches for it</li>
 				<li>A law at home protecting JEX's account at its central bank</li>
 			</ul>
-			<p>No deposit is needed. New countries start as Members with a trading limit of {cwu(TIER_RULES.member.tradingLimit, 0)} CWU.</p>
+			<p>No deposit is needed. New countries start as Members with a trading limit of {tierLimit('member')} CWU.</p>
 		</div>
 		<div>
 			<h2>How to apply</h2>
