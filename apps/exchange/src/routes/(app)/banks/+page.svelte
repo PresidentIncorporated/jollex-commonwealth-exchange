@@ -4,7 +4,7 @@
 	import { logoUrl } from '$lib/logos';
 
 	let { data } = $props();
-	// What people would type to get there: bank.jollaria.org, or jex.jollaria.org/bank/xa.
+	// What people would type to get there: bank.jollaria.org, or jex.exchange/bank/xa.
 	const shown = (url: string) => (url.startsWith('/') ? page.url.host + url : url.replace(/^https?:\/\//, '').replace(/\/$/, ''));
 </script>
 

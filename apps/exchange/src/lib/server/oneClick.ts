@@ -8,7 +8,7 @@
  * appears in a URL. Other banks keep the manual form (address + key).
  *
  * Only the Jollar Central Bank supports it so far. Its console screen is /jex-link/authorize and
- * it only sends codes back to https://jex.jollaria.org (or http://localhost:5180 in dev).
+ * it only sends codes back to https://jex.exchange (or http://localhost:5180 in dev).
  */
 import { env } from '$env/dynamic/private';
 

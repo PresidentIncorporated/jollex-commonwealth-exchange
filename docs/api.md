@@ -1,7 +1,7 @@
 # JEX API v1
 
 The JEX API connects member countries' central banks to the Jollex Commonwealth Exchange.
-Base URL: `https://jex.jollaria.org/api/v1`. Everything is JSON over HTTPS.
+Base URL: `https://jex.exchange/api/v1`. Everything is JSON over HTTPS.
 
 ## Keys
 
@@ -133,10 +133,10 @@ Optional: tell JEX at once that someone paid into JEX's account at your bank. JE
 ## Example
 
 ```bash
-curl https://jex.jollaria.org/api/v1/rates
-curl -H "Authorization: Bearer $JEX_API_KEY" https://jex.jollaria.org/api/v1/nation
+curl https://jex.exchange/api/v1/rates
+curl -H "Authorization: Bearer $JEX_API_KEY" https://jex.exchange/api/v1/nation
 curl -X POST -H "Authorization: Bearer $JEX_API_KEY" -H "Content-Type: application/json" \
-     -d '{"balance":"500000.00"}' https://jex.jollaria.org/api/v1/statements
+     -d '{"balance":"500000.00"}' https://jex.exchange/api/v1/statements
 ```
 
 ## Bank protocol (jex-bank/2)
